@@ -344,7 +344,7 @@ export function Integrations() {
               content: (
                 <DataState queries={[connections]}>
                   {(rows) => (
-                    <div className="grid gap-4 xs:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 xl:grid-cols-3">
                       {rows.map((c) => (
                         <Card
                           key={c.id}
@@ -459,7 +459,7 @@ export function Integrations() {
                           label="Abstentions, flags and errors"
                         />
                       </StatGrid>
-                      <div className="grid gap-4 xl:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                         <Card title="By channel">
                           <BarList
                             label="Conversations by channel"

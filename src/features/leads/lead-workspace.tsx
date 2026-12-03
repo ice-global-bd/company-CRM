@@ -97,6 +97,7 @@ function BoardCard({
   task,
   handoff,
   owner,
+  occupation,
   onOpen,
   onMove,
   onDrag,
@@ -105,6 +106,7 @@ function BoardCard({
   task?: Task;
   handoff?: Handoff;
   owner: string;
+  occupation?: string;
   onOpen: () => void;
   onMove: (stage: string) => void;
   onDrag: (e: React.DragEvent) => void;
@@ -134,7 +136,7 @@ function BoardCard({
             {lead.fullName}
           </span>
           <span className="block text-xs text-ink-2">
-            {[lead.destination, lead.type === "work" ? "Work" : lead.level]
+            {[lead.destination, lead.type === "work" ? occupation : lead.level]
               .filter(Boolean)
               .join(" • ") || "Not sure"}
           </span>
@@ -206,6 +208,7 @@ function Board({
 }) {
   const { move, dialog } = useStageChange();
   const { nameOf } = useStaff();
+  const work = useList("workProfiles").data ?? [];
   const [over, setOver] = useState("");
   const [phoneColumn, setPhoneColumn] = useState("new");
   return (
@@ -269,6 +272,10 @@ function Board({
                     key={lead.id}
                     lead={lead}
                     owner={nameOf(lead.ownerId)}
+                    occupation={
+                      work.find((p) => p.id === lead.id)?.occupation.value ??
+                      undefined
+                    }
                     task={openTask(tasks, lead.id)}
                     handoff={handoffs.find(
                       (h) => h.leadId === lead.id && h.status !== "Resolved",
@@ -426,6 +433,7 @@ export function LeadWorkspace() {
   const access = useAccess("leads");
   const [view, setView] = useState<"board" | "table">("board");
   const [filters, setFilters] = useState<Filters>(noFilters);
+  const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState("");
   const canAdd = access !== "none";
@@ -501,6 +509,16 @@ export function LeadWorkspace() {
           ]}
           onChange={setView}
         />
+        {view === "board" ? (
+          <input
+            type="search"
+            aria-label="Search the board"
+            placeholder="Search name or ID…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="control !min-h-9 !w-56 max-w-full"
+          />
+        ) : null}
         <FilterSelect
           label="Owner"
           value={filters.owner}
@@ -547,8 +565,10 @@ export function LeadWorkspace() {
       </div>
       <DataState queries={[leads, tasks, handoffs]}>
         {(rows, taskRows, handoffRows) => {
+          const term = view === "board" ? search.trim().toLowerCase() : "";
           const filtered = rows.filter(
             (l) =>
+              `${l.fullName} ${l.id}`.toLowerCase().includes(term) &&
               (!filters.owner ||
                 (filters.owner === "none"
                   ? !l.ownerId

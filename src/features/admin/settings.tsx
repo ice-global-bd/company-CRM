@@ -136,7 +136,7 @@ const followUps = [
 
 export function SettingsView() {
   const readOnly = useAccess("settings") !== "full";
-  const grid = "grid items-start gap-4 xl:grid-cols-2";
+  const grid = "grid grid-cols-1 items-start gap-4 xl:grid-cols-2";
   return (
     <>
       <PageHeader

@@ -43,12 +43,14 @@ import { TaskDialog } from "@/features/tasks/task-dialogs";
 import {
   cn,
   dayKey,
+  fromDhakaInput,
   formatDate,
   formatDateTime,
   formatMoney,
   maskEmail,
 } from "@/lib/format";
 import { LeadDialog } from "./lead-dialog";
+import { StudyProfileDialog, WorkProfileDialog } from "./profile-dialog";
 import { RevealPhone } from "./lead-workspace";
 import { useStageChange } from "./use-stage-change";
 
@@ -78,6 +80,42 @@ function NoteDialog({
             },
           }),
           "Note added",
+        );
+      }}
+    />
+  );
+}
+
+function CounsellingDialog({
+  leadId,
+  onClose,
+}: {
+  leadId: string;
+  onClose: () => void;
+}) {
+  const save = useSave("activities");
+  return (
+    <FormDialog
+      open
+      onClose={onClose}
+      title="Record counselling session"
+      submitLabel="Add record"
+      fields={[
+        { name: "at", label: "Session date and time", type: "datetime" },
+        { name: "text", label: "What was discussed", type: "textarea" },
+      ]}
+      onSubmit={async (v) => {
+        await withToast(
+          save.mutateAsync({
+            create: {
+              leadId,
+              kind: "counselling",
+              text: String(v.text),
+              actor: "You",
+              at: fromDhakaInput(String(v.at)),
+            },
+          }),
+          "Counselling record added",
         );
       }}
     />
@@ -125,6 +163,7 @@ function ProfileValue({
 }
 
 function ProfileTab({ lead }: { lead: Lead }) {
+  const [editing, setEditing] = useState(false);
   const study = useList("studyProfiles");
   const work = useList("workProfiles");
   const docs = useList("documents");
@@ -143,6 +182,16 @@ function ProfileTab({ lead }: { lead: Lead }) {
           const p = works.find((w) => w.id === lead.id);
           return (
             <>
+              <Button onClick={() => setEditing(true)}>
+                Edit work profile
+              </Button>
+              {editing ? (
+                <WorkProfileDialog
+                  leadId={lead.id}
+                  profile={p}
+                  onClose={() => setEditing(false)}
+                />
+              ) : null}
               <Card title="Personal information">
                 <DetailList
                   items={[...personal, ["Preferred country", lead.destination]]}
@@ -208,6 +257,14 @@ function ProfileTab({ lead }: { lead: Lead }) {
         const p = studies.find((s) => s.id === lead.id);
         return (
           <>
+            <Button onClick={() => setEditing(true)}>Edit study profile</Button>
+            {editing ? (
+              <StudyProfileDialog
+                leadId={lead.id}
+                profile={p}
+                onClose={() => setEditing(false)}
+              />
+            ) : null}
             <Card title="Personal information">
               <DetailList items={personal} />
             </Card>
@@ -386,9 +443,9 @@ export function LeadSummary({
   const { nameOf, counsellors } = useStaff();
   const { move, assign, dialog } = useStageChange();
   const finance = useAccess("finance") !== "none";
-  const [open, setOpen] = useState<"task" | "book" | "note" | "edit" | null>(
-    null,
-  );
+  const [open, setOpen] = useState<
+    "task" | "book" | "note" | "edit" | "counselling" | null
+  >(null);
   const close = () => setOpen(null);
 
   const mine = (tasks.data ?? []).filter((t) => t.leadId === lead.id);
@@ -665,7 +722,14 @@ export function LeadSummary({
           id: "counselling",
           label: "Counselling",
           content: (
-            <Card title="Counselling history">
+            <Card
+              title="Counselling history"
+              action={
+                <Button size="sm" onClick={() => setOpen("counselling")}>
+                  Add record
+                </Button>
+              }
+            >
               <Timeline
                 items={[
                   ...timeline
@@ -848,6 +912,9 @@ export function LeadSummary({
         <AppointmentDialog open onClose={close} leadId={lead.id} />
       ) : null}
       {open === "note" ? <NoteDialog leadId={lead.id} onClose={close} /> : null}
+      {open === "counselling" ? (
+        <CounsellingDialog leadId={lead.id} onClose={close} />
+      ) : null}
       {open === "edit" ? <LeadDialog open onClose={close} lead={lead} /> : null}
     </div>
   );

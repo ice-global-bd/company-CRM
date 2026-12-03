@@ -748,7 +748,9 @@ export function Overview() {
             </Card>
           );
           const grid = (...children: ReactNode[]) => (
-            <div className="grid gap-4 xl:grid-cols-2">{children}</div>
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              {children}
+            </div>
           );
 
           if (role === "counsellor") {
@@ -852,7 +854,7 @@ export function Overview() {
               </StatGrid>
               {role === "owner" ? financeCards : null}
               {role === "owner" ? (
-                <div className="grid gap-4 2xl:grid-cols-[3fr_2fr]">
+                <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[3fr_2fr]">
                   <TransactionsTable />
                   <PermissionSummary />
                 </div>
@@ -867,7 +869,7 @@ export function Overview() {
                 <div key="w">{workload}</div>,
                 <div key="ap">{applications}</div>,
               )}
-              <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
                 {sourceCard}
                 {destinationCard}
                 {serviceCard}

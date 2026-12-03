@@ -155,7 +155,14 @@ function Context({
               columns={1}
               items={[
                 ["Destination", lead.destination],
-                ["Enquiry type", lead.type],
+                [
+                  "Enquiry type",
+                  lead.type === "work"
+                    ? "Work"
+                    : lead.type === "study"
+                      ? "Study"
+                      : "General",
+                ],
                 ["Intake", lead.intake],
                 [
                   "Next task",

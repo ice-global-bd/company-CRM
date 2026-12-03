@@ -157,7 +157,7 @@ export function CashFlow() {
           );
           return (
             <>
-              <div className="grid gap-4 xs:grid-cols-2 2xl:grid-cols-5">
+              <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 2xl:grid-cols-5">
                 {card(
                   "Money received",
                   s.received,
@@ -194,7 +194,7 @@ export function CashFlow() {
                   "/reports/cash-movement",
                 )}
               </div>
-              <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
                 <Card title="Cash movement">
                   <ColumnChart
                     label="Money received and expenses by week"
@@ -217,7 +217,7 @@ export function CashFlow() {
               </div>
               <h2 className="text-[22px] font-bold">Transactions</h2>
               <DataTable label="transactions" rows={rows} columns={columns} />
-              <div className="grid gap-4 2xl:grid-cols-[3fr_2fr]">
+              <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[3fr_2fr]">
                 <TransactionsTable />
                 <PermissionSummary />
               </div>

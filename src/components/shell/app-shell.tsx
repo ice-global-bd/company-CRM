@@ -305,7 +305,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   const router = useRouter();
   const { role } = usePreferences();
   const me = useCurrentUserId();
-  const { nameOf } = useStaff();
+  const { users, nameOf } = useStaff();
   const unread = (useList("notifications").data ?? []).filter(
     (n) => !n.read,
   ).length;
@@ -341,7 +341,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   const create = options
     .filter(([, , ok]) => ok)
     .map(([id, label]) => ({ label, onSelect: () => setCreating(id) }));
-  const name = me ? nameOf(me) : "";
+  const name = users.length ? nameOf(me) : "";
 
   return (
     <header className="sticky top-0 z-30 flex h-[72px] items-center gap-2 border-b border-line bg-surface px-3.5 md:px-5">

@@ -141,7 +141,7 @@ export function DocumentReview({ id }: { id: string }) {
               Personal document — not part of the shared knowledge base.
               Restricted access.
             </Notice>
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               <Card
                 title="Document"
                 action={<StatusBadge status={doc.status} />}

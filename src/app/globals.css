@@ -108,6 +108,15 @@ body {
   }
 }
 
+@layer base {
+  /* Keeps absolutely positioned (screen-reader) text inside its scroll area. */
+  .overflow-x-auto,
+  .overflow-auto,
+  .md\:overflow-x-auto {
+    position: relative;
+  }
+}
+
 @layer components {
   .control {
     width: 100%;

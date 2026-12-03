@@ -38,7 +38,7 @@ export function Profile() {
           const u = rows.find((r) => r.id === me);
           if (!u) return <NotFoundState what="Profile" />;
           return (
-            <div className="grid items-start gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
               <Card title="Details" action={<StatusBadge status={u.status} />}>
                 <div className="mb-3">
                   <Avatar name={u.name} size="lg" />
