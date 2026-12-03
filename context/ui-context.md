@@ -37,6 +37,7 @@ The first look read as generic. These rules replace parts of spec 3.2–3.8 and 
 - No eyebrow labels, no all-caps labels, no decorative dots or sparkles in tags.
 - Colour marks what needs attention (overdue, due, consent, handoff).
 - Board cards: no avatar circles; flags are short coloured text.
+- An overdue lead (open task past its due day) is a solid red card with white text (`.card-urgent`) and sorts to the top of its column.
 
 ## Typography
 

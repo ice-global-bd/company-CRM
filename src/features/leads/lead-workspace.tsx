@@ -56,6 +56,10 @@ const noFilters: Filters = {
 
 const typeLabel = (l: Lead) =>
   l.type === "work" ? "Work" : l.type === "study" ? "Study" : "General";
+const isOverdue = (tasks: Task[], leadId: string) => {
+  const task = openTask(tasks, leadId);
+  return !!task && dayKey(task.dueAt) < dayKey(new Date());
+};
 const openTask = (tasks: Task[], leadId: string) =>
   tasks
     .filter((t) => t.leadId === leadId && t.state !== "Done")
@@ -125,8 +129,10 @@ function BoardCard({
       draggable
       onDragStart={onDrag}
       className={cn(
-        "cursor-grab rounded-card bg-surface py-2 pl-3 pr-1 shadow-card hover:shadow-raised",
-        due === "Overdue" && "border-l-[3px] border-red pl-2.5",
+        "cursor-grab rounded-card py-2 pl-3 pr-1",
+        due === "Overdue"
+          ? "card-urgent"
+          : "bg-surface shadow-card hover:shadow-raised",
       )}
     >
       <div className="flex items-start gap-1">
@@ -293,9 +299,10 @@ function Board({
         }}
       >
         {boardColumns.map((column) => {
-          const items = leads.filter(
-            (l) =>
-              leadStages.find((s) => s.id === l.stageId)?.column === column.id,
+          // Overdue leads come first so they are seen without scrolling.
+          const items = inColumn(column.id).sort(
+            (a, b) =>
+              Number(isOverdue(tasks, b.id)) - Number(isOverdue(tasks, a.id)),
           );
           const width = dragging[column.id] ?? boardWidths[column.id];
           return (
