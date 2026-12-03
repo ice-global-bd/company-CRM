@@ -11,9 +11,12 @@ or making any architectural decision:
 6. `context/progress-tracker.md` — current phase, completed work, open questions, and next steps
 
 Build order: `context/specs/00-build-plan.md`.
-UI source of truth: `ICE_Global_CRM_Frontend_UI_UX_Spec.md` and `reference/`.
+UI source of truth: `docs/spec/ICE_Global_CRM_Frontend_UI_UX_Spec.md` and `docs/spec/reference/`.
+Methodology: `docs/methodology/guide.md`.
 
 Update `context/progress-tracker.md` after each meaningful implementation change.
+At the end of each working day, add or update `everyday-report/DD-mmm-YYYY.md`
+(non-technical summary first, then technical detail).
 
 If implementation changes the architecture, scope, or standards documented in the
 context files, update the relevant file before continuing.

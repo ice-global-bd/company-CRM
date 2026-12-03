@@ -56,7 +56,7 @@ Leads are lightweight enquiries. Clients have started working with us and have a
 ## Requirement sources and precedence
 
 1. Owner's master prompt (3 December 2026) — scope, stack, priorities.
-2. `ICE_Global_CRM_Frontend_UI_UX_Spec.md` — UI/UX, navigation, modules. (The prompt calls it a PDF; the file supplied is Markdown with images in `reference/`.)
-3. `Six-File_Context_Methodology/` — how this project is organised.
+2. `docs/spec/ICE_Global_CRM_Frontend_UI_UX_Spec.md` — UI/UX, navigation, modules. (The prompt calls it a PDF; the file supplied is Markdown with images in `docs/spec/reference/`.)
+3. `docs/methodology/guide.md` — how this project is organised.
 
 Conflicts between 1 and 2 are listed in `progress-tracker.md`.
