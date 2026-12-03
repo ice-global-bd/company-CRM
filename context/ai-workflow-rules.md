@@ -4,7 +4,7 @@
 Build incrementally, spec-driven. Implement against these files and the UI spec; do not invent behaviour.
 
 ## Scoping Rules
-- Work on one unit from `context/specs/00-build-plan.md` at a time, directly on `main` (see code-standards.md, Git).
+- Work on one unit from `context/specs/00-build-plan.md` at a time, on the `beta` branch (see code-standards.md, Git).
 - Do not mix unrelated modules in one commit.
 
 ## Handling Missing Requirements

@@ -26,5 +26,6 @@
 - `npm run check` must pass before a unit is merged.
 
 ## Git
-- Work directly on `main` (owner decision, 3 December 2026). Do not create feature branches unless the owner asks.
-- Commit each change with a clear message. Push when the owner asks.
+- Two branches only (owner decision, 3 December 2026): `beta` for all new work, `main` for what the owner has reviewed.
+- Commit and push every update to `beta`. Never commit or push to `main`; the owner merges `beta` into `main`.
+- Do not create other branches unless the owner asks. Never delete `beta`.

@@ -89,7 +89,7 @@ Spec section 18 items 1–15 are all unresolved. Additional ones from the owner'
 
 ## Session Notes
 
-- All work is on `main` (merged 3 December 2026). Older `feat/*` branches are fully contained in it.
+- Branches: `beta` (new work) and `main` (reviewed, merged by the owner). Older branches were deleted on 3 December 2026 after being merged into `main`.
 - Run: `npm run dev` (port 3100). Demo controls: yellow "Demo data" button in the top bar.
 - The website project at `Documents/ice-global-site` was read only.
 - An earlier, interrupted session created the initial config, `reference/` and `public/`; they were reviewed and reused.
