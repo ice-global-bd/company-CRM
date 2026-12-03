@@ -1,0 +1,461 @@
+"use client";
+import {
+  type ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  type RowSelectionState,
+  type SortingState,
+  useReactTable,
+  type VisibilityState,
+} from "@tanstack/react-table";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Columns3,
+  Rows3,
+  Search,
+  X,
+} from "lucide-react";
+import { DropdownMenu } from "radix-ui";
+import { type ReactNode, useState } from "react";
+import { setPreferences, usePreferences } from "@/data/preferences";
+import { cn } from "@/lib/format";
+import { Button, IconButton } from "./button";
+import { FilterSelect } from "./card";
+import { EmptyState } from "./states";
+
+export interface Column<T> {
+  id: string;
+  header: string;
+  /** Plain value used for sorting, searching and filtering. */
+  value: (row: T) => string | number;
+  cell?: (row: T) => ReactNode;
+  filter?: boolean;
+  align?: "right";
+  hidden?: boolean;
+}
+
+export function DataTable<T extends { id: string }>({
+  label,
+  rows,
+  columns,
+  onOpen,
+  rowActions,
+  bulkActions,
+  empty,
+  toolbar,
+  pageSize = 10,
+}: {
+  label: string;
+  rows: T[];
+  columns: Column<T>[];
+  onOpen?: (row: T) => void;
+  rowActions?: (row: T) => ReactNode;
+  bulkActions?: (rows: T[], clear: () => void) => ReactNode;
+  empty?: string;
+  toolbar?: ReactNode;
+  pageSize?: number;
+}) {
+  const { compact } = usePreferences();
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [visibility, setVisibility] = useState<VisibilityState>(() =>
+    Object.fromEntries(
+      columns.filter((c) => c.hidden).map((c) => [c.id, false]),
+    ),
+  );
+  const [selection, setSelection] = useState<RowSelectionState>({});
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize });
+
+  const filtered = rows.filter((row) =>
+    columns.every(
+      (c) => !filters[c.id] || String(c.value(row)) === filters[c.id],
+    ),
+  );
+  const defs: ColumnDef<T>[] = columns.map((c) => ({
+    id: c.id,
+    header: c.header,
+    accessorFn: c.value,
+    cell: ({ row }) =>
+      c.cell ? c.cell(row.original) : c.value(row.original) || "—",
+  }));
+
+  const table = useReactTable({
+    data: filtered,
+    columns: defs,
+    state: {
+      sorting,
+      globalFilter: search,
+      columnVisibility: visibility,
+      rowSelection: selection,
+      pagination,
+    },
+    getRowId: (row) => row.id,
+    autoResetPageIndex: false,
+    globalFilterFn: (row, _id, term) =>
+      columns.some((c) =>
+        String(c.value(row.original))
+          .toLowerCase()
+          .includes(String(term).toLowerCase()),
+      ),
+    getColumnCanGlobalFilter: () => true,
+    onSortingChange: setSorting,
+    onColumnVisibilityChange: setVisibility,
+    onRowSelectionChange: setSelection,
+    onPaginationChange: setPagination,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
+  const total = table.getFilteredRowModel().rows.length;
+  const pages = Math.max(table.getPageCount(), 1);
+  if (pagination.pageIndex >= pages)
+    setPagination((p) => ({ ...p, pageIndex: pages - 1 }));
+  const visible = table.getRowModel().rows;
+  const selected = table.getSelectedRowModel().rows.map((r) => r.original);
+  const byId = new Map(columns.map((c) => [c.id, c]));
+  const active = Object.entries(filters).filter(([, v]) => v);
+  const reset = () => setPagination((p) => ({ ...p, pageIndex: 0 }));
+
+  return (
+    <div className="min-w-0 rounded-card border border-line bg-surface">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
+        <label className="relative min-w-44 flex-1 sm:max-w-72">
+          <Search
+            className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-2"
+            aria-hidden
+          />
+          <span className="sr-only">Search {label}</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              reset();
+            }}
+            placeholder={`Search ${label}…`}
+            className="control !min-h-9 !pl-8"
+          />
+        </label>
+        {columns
+          .filter((c) => c.filter)
+          .map((c) => (
+            <FilterSelect
+              key={c.id}
+              label={c.header}
+              value={filters[c.id] ?? ""}
+              options={[...new Set(rows.map((r) => String(c.value(r))))]
+                .filter(Boolean)
+                .sort()}
+              onChange={(v) => {
+                setFilters((f) => ({ ...f, [c.id]: v }));
+                reset();
+              }}
+            />
+          ))}
+        <div className="ml-auto flex items-center gap-1">
+          {toolbar}
+          <IconButton
+            label={compact ? "Comfortable rows" : "Compact rows"}
+            icon={Rows3}
+            onClick={() => setPreferences({ compact: !compact })}
+            className="max-md:hidden"
+          />
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger asChild>
+              <IconButton
+                label="Choose columns"
+                icon={Columns3}
+                className="max-md:hidden"
+              />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                className="z-60 max-h-[60vh] overflow-y-auto rounded-card border border-line bg-surface p-1 shadow-overlay"
+              >
+                {table.getAllLeafColumns().map((c) => (
+                  <DropdownMenu.CheckboxItem
+                    key={c.id}
+                    checked={c.getIsVisible()}
+                    onCheckedChange={(v) => c.toggleVisibility(!!v)}
+                    onSelect={(e) => e.preventDefault()}
+                    className="flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 text-[14px] outline-none data-highlighted:bg-pale"
+                  >
+                    <span className="w-4">{c.getIsVisible() ? "✓" : ""}</span>
+                    {byId.get(c.id)?.header}
+                  </DropdownMenu.CheckboxItem>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        </div>
+      </div>
+      {active.length ? (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+          {active.map(([key, value]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFilters((f) => ({ ...f, [key]: "" }))}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-pale px-3 py-1 text-xs font-semibold text-navy"
+            >
+              {byId.get(key)?.header}: {value}
+              <X className="size-3" aria-label="Remove filter" />
+            </button>
+          ))}
+          <Button variant="ghost" size="sm" onClick={() => setFilters({})}>
+            Clear all
+          </Button>
+        </div>
+      ) : null}
+      {bulkActions && selected.length ? (
+        <div className="flex flex-wrap items-center gap-2 bg-pale px-3 py-2 text-[13px] font-semibold">
+          {selected.length} selected{" "}
+          {bulkActions(selected, () => setSelection({}))}
+        </div>
+      ) : null}
+
+      {!visible.length ? (
+        <EmptyState
+          title={search || active.length ? "No matches" : "Nothing here yet"}
+          text={
+            search || active.length
+              ? "Try a different search or clear the filters."
+              : empty
+          }
+        />
+      ) : (
+        <>
+          <div className="hidden max-h-[70vh] overflow-auto md:block">
+            <table className="w-full border-collapse text-[13px]">
+              <caption className="sr-only">{label}</caption>
+              <thead className="sticky top-0 z-10 bg-page">
+                <tr>
+                  {bulkActions ? (
+                    <th className="w-10 px-3 py-2">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all rows on this page"
+                        checked={table.getIsAllPageRowsSelected()}
+                        onChange={table.getToggleAllPageRowsSelectedHandler()}
+                      />
+                    </th>
+                  ) : null}
+                  {table.getFlatHeaders().map((h) => {
+                    const sorted = h.column.getIsSorted();
+                    const Icon =
+                      sorted === "asc"
+                        ? ArrowUp
+                        : sorted === "desc"
+                          ? ArrowDown
+                          : ArrowUpDown;
+                    const right = byId.get(h.column.id)?.align === "right";
+                    return (
+                      <th
+                        key={h.id}
+                        scope="col"
+                        aria-sort={
+                          sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : "none"
+                        }
+                        className={cn(
+                          "whitespace-nowrap px-3 py-2 text-xs font-semibold first:sticky first:left-0 first:bg-page",
+                          right ? "text-right" : "text-left",
+                        )}
+                      >
+                        <button
+                          type="button"
+                          onClick={h.column.getToggleSortingHandler()}
+                          className="inline-flex min-h-7 cursor-pointer items-center gap-1"
+                        >
+                          {flexRender(
+                            h.column.columnDef.header,
+                            h.getContext(),
+                          )}
+                          <Icon
+                            className={cn("size-3", !sorted && "opacity-40")}
+                            aria-hidden
+                          />
+                        </button>
+                      </th>
+                    );
+                  })}
+                  {rowActions ? (
+                    <th className="w-12 px-2">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((row) => (
+                  <tr
+                    key={row.id}
+                    className={cn(
+                      "group border-t border-line hover:bg-pale",
+                      compact ? "h-10" : "h-[52px]",
+                    )}
+                  >
+                    {bulkActions ? (
+                      <td className="px-3 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label="Select row"
+                          checked={row.getIsSelected()}
+                          onChange={row.getToggleSelectedHandler()}
+                        />
+                      </td>
+                    ) : null}
+                    {row.getVisibleCells().map((cell, i) => (
+                      <td
+                        key={cell.id}
+                        className={cn(
+                          "max-w-72 px-3 py-1 first:sticky first:left-0 first:bg-surface group-hover:first:bg-pale",
+                          byId.get(cell.column.id)?.align === "right" &&
+                            "text-right tabular-nums",
+                        )}
+                      >
+                        {i === 0 && onOpen ? (
+                          <button
+                            type="button"
+                            onClick={() => onOpen(row.original)}
+                            className="cursor-pointer text-left font-semibold text-navy hover:underline"
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </button>
+                        ) : (
+                          flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )
+                        )}
+                      </td>
+                    ))}
+                    {rowActions ? (
+                      <td className="px-2 text-right">
+                        {rowActions(row.original)}
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="divide-y divide-line md:hidden">
+            {visible.map((row) => {
+              const [first, ...rest] = row.getVisibleCells();
+              if (!first) return null;
+              return (
+                <li key={row.id} className="p-3">
+                  <div className="flex items-start gap-2">
+                    {bulkActions ? (
+                      <input
+                        type="checkbox"
+                        aria-label="Select row"
+                        checked={row.getIsSelected()}
+                        onChange={row.getToggleSelectedHandler()}
+                        className="mt-1.5 size-5"
+                      />
+                    ) : null}
+                    <div className="min-w-0 flex-1 font-semibold">
+                      {onOpen ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpen(row.original)}
+                          className="min-h-11 cursor-pointer text-left text-navy underline-offset-2 hover:underline"
+                        >
+                          {flexRender(
+                            first.column.columnDef.cell,
+                            first.getContext(),
+                          )}
+                        </button>
+                      ) : (
+                        flexRender(
+                          first.column.columnDef.cell,
+                          first.getContext(),
+                        )
+                      )}
+                    </div>
+                    {rowActions?.(row.original)}
+                  </div>
+                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
+                    {rest.slice(0, 6).map((cell) => (
+                      <div key={cell.id} className="min-w-0 break-words">
+                        <dt className="text-xs text-ink-2">
+                          {byId.get(cell.column.id)?.header}
+                        </dt>
+                        <dd>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[13px] text-ink-2">
+        <span>
+          {total} {total === 1 ? "record" : "records"} · Demo data
+        </span>
+        <div className="flex items-center gap-2">
+          <label className="flex items-center gap-1">
+            Rows
+            <select
+              value={pagination.pageSize}
+              onChange={(e) =>
+                setPagination({
+                  pageIndex: 0,
+                  pageSize: Number(e.target.value),
+                })
+              }
+              className="rounded-control border border-line-3 bg-surface px-1 py-1"
+            >
+              {[...new Set([pageSize, 10, 25, 50])]
+                .sort((a, b) => a - b)
+                .map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+            </select>
+          </label>
+          <IconButton
+            label="Previous page"
+            icon={ChevronLeft}
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          />
+          <span>
+            {pagination.pageIndex + 1} / {pages}
+          </span>
+          <IconButton
+            label="Next page"
+            icon={ChevronRight}
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
