@@ -1,11 +1,13 @@
 /** Obviously fictional demonstration records. No real people, prices or results. */
 import { destinations, intakes } from "@/config/lists";
+import { defaultVisaTypes, visaLabels } from "@/config/visa";
 import type { FinanceSummary } from "../adapter";
 import type {
   Appointment,
   Channel,
   CrmRecords,
   ExtractedField,
+  VisaCategoryId,
   Field,
   Invoice,
   KnowledgeRecord,
@@ -123,6 +125,222 @@ const field = <T>(
   origin: Origin = "self_reported",
 ): Field<T> => ({ value, origin, updatedAt: at(-3) });
 
+/** Visa categories for each client, in order. Some clients have two cases. */
+const clientPlan: VisaCategoryId[][] = [
+  ["student"],
+  ["work"],
+  ["student", "tourist"],
+  ["business"],
+  ["family"],
+  ["nomad"],
+  ["work", "family"],
+  ["tourist"],
+  ["student"],
+  ["business"],
+];
+const clientPeople: Lead[] = clientPlan.map((plan, i) => ({
+  id: `LD-${2001 + i}`,
+  contactId: `CT-${2001 + i}`,
+  clientId: `CL-${3001 + i}`,
+  fullName: `Demo Client ${pad(i + 1)}`,
+  phone: `+880 1X00-0001${pad(i + 1)}`,
+  email: `client${pad(i + 1)}@example.com`,
+  type:
+    plan[0] === "work" ? "work" : plan[0] === "student" ? "study" : "general",
+  stageId: "won",
+  ownerId: pick(counsellors, i),
+  destination: pick(destinations, i + 2),
+  level:
+    plan[0] === "student" ? pick(["Master's", "Bachelor's"], i) : undefined,
+  intake: plan[0] === "student" ? pick(intakes, i) : undefined,
+  service: visaLabels[plan[0] as VisaCategoryId],
+  source: pick(channels, i + 1),
+  consent: { status: "Given", noticeVersion: "demo-v1", at: at(-60) },
+  createdAt: at(-90 + i * 4),
+  lastActivityAt: at(-(i % 6), 12),
+}));
+leads.push(...clientPeople);
+
+const clients: CrmRecords["clients"][] = clientPeople.map((l, i) => ({
+  id: l.clientId as string,
+  leadId: l.id,
+  fullName: l.fullName,
+  phone: l.phone,
+  email: l.email,
+  dateOfBirth: `199${i % 10}-0${(i % 8) + 1}-15`,
+  nationality: "Bangladeshi (demo)",
+  passportNumber: `DEMO${String(100000 + i * 137)}`,
+  passportExpiry: at(i === 2 ? 40 : 400 + i * 90),
+  address: "Demo address, Dhaka",
+  emergencyContact: "Demo relative, +880 1X00-000999",
+  counsellorId: l.ownerId as string,
+  teamIds: i % 3 === 0 ? ["u-ops"] : [],
+  priority: pick(["High", "Normal", "Normal", "Low"] as const, i),
+  status: i === 7 ? "On hold" : i === 9 ? "Completed" : "Active",
+  since: at(-60 + i * 4),
+  convertedFromLead: i !== 5,
+}));
+
+const cases: CrmRecords["cases"][] = clientPlan.flatMap((plan, i) =>
+  plan.map((category, n) => {
+    const client = clients[i] as CrmRecords["clients"];
+    const stages =
+      defaultVisaTypes.find((t) => t.id === category)?.stages ?? [];
+    const step =
+      client.status === "Completed"
+        ? stages.length - 1
+        : (i + n * 2) % (stages.length - 1);
+    return {
+      id: `SC-${401 + clientPlan.slice(0, i).flat().length + n}`,
+      clientId: client.id,
+      leadId: client.leadId,
+      category,
+      serviceType: visaLabels[category],
+      country: pick(destinations, i + n),
+      university:
+        category === "student"
+          ? `Demo University ${pick(["A", "B", "C"], i)}`
+          : undefined,
+      programme:
+        category === "student"
+          ? "Demo programme"
+          : category === "work"
+            ? "Demo occupation"
+            : undefined,
+      stage: stages[step] as string,
+      ownerId: client.counsellorId,
+      priority: client.priority,
+      status:
+        client.status === "Completed"
+          ? "Completed"
+          : client.status === "On hold"
+            ? "On hold"
+            : "Active",
+      createdAt: at(-50 + i * 3),
+      deadlines:
+        client.status === "Completed"
+          ? []
+          : [
+              {
+                id: "d1",
+                label: "Collect remaining documents",
+                date: at(
+                  [-2, 5, 12, 25, 3, 40, 9, 60, -6, 18][(i + n) % 10] as number,
+                ),
+                done: false,
+              },
+              {
+                id: "d2",
+                label: "Submit application",
+                date: at(30 + i * 3 + n * 7),
+                done: false,
+              },
+            ],
+      history: [
+        {
+          at: at(-50 + i * 3),
+          text: "Case opened",
+          actor: "Demo Counsellor A",
+        },
+        ...stages.slice(1, step + 1).map((s, k) => ({
+          at: at(-40 + i * 2 + k * 3),
+          text: `Stage changed to ${s}`,
+          actor: "Demo Counsellor A",
+        })),
+      ],
+    };
+  }),
+);
+
+const extracted: ExtractedField[] = [
+  {
+    id: "x1",
+    section: "Education",
+    label: "Qualification",
+    value: "Diploma in Engineering",
+    confidence: "High",
+    state: "Pending",
+  },
+  {
+    id: "x2",
+    section: "Experience",
+    label: "Latest role",
+    value: "Technician, Demo Company",
+    confidence: "Medium",
+    state: "Pending",
+  },
+];
+
+/** A document for most requirements of each case, in a spread of states. */
+const reviewMix = [
+  "Approved",
+  "Approved",
+  "Submitted",
+  "Approved",
+  "Needs correction",
+  "Under review",
+  "Approved",
+  "Rejected",
+] as const;
+const documents: CrmRecords["documents"][] = cases.flatMap((c, ci) =>
+  (
+    defaultVisaTypes.find((t) => t.id === c.category)?.requirements ?? []
+  ).flatMap((r, ri) => {
+    if ((ci + ri) % 4 === 3 || (!r.required && ci % 2 === 1)) return [];
+    const type = r.label.includes("photograph")
+      ? ("image" as const)
+      : ("pdf" as const);
+    const status = pick(reviewMix, ci * 3 + ri);
+    const fileName = `demo-${r.label.toLowerCase().split(" ").join("-")}.${type === "image" ? "jpg" : "pdf"}`;
+    const when = at(-30 + ((ci + ri) % 25));
+    const by = ri % 2 ? "Demo Counsellor A" : "Client";
+    return [
+      {
+        id: `DC-${c.id.slice(3)}-${ri + 1}`,
+        leadId: c.leadId,
+        clientId: c.clientId,
+        caseId: c.id,
+        requirementId: r.id,
+        name: r.label,
+        category: r.category,
+        description: "Demonstration record",
+        type,
+        sizeKb: 90 + ((ci * 13 + ri * 41) % 600),
+        status,
+        expiresAt: r.expires
+          ? at([200, -3, 25, 400, 55][(ci + ri) % 5] as number)
+          : undefined,
+        uploadedAt: when,
+        uploadedBy: by,
+        uploadedVia: "Staff upload",
+        versions: [
+          {
+            n: 1,
+            fileName,
+            sizeKb: 90 + ((ci * 13 + ri * 41) % 600),
+            at: when,
+            by,
+          },
+        ],
+        comments:
+          status === "Needs correction"
+            ? [
+                {
+                  at: when,
+                  by: "Demo Counsellor A",
+                  text: "Demo note: the scan is cut off at the edge. Ask for a clearer copy.",
+                },
+              ]
+            : [],
+        log: [{ at: when, by, action: "Uploaded version 1" }],
+        extracted: r.label.startsWith("CV")
+          ? extracted.map((e) => ({ ...e }))
+          : undefined,
+      },
+    ];
+  }),
+);
+
 const studyProfiles: CrmRecords["studyProfiles"][] = leads
   .filter((l) => l.type !== "work")
   .map((l, i) => ({
@@ -208,7 +426,9 @@ const activities: CrmRecords["activities"][] = leads.flatMap((l, i) => [
           id: `AC-${i}-3`,
           leadId: l.id,
           kind: "stage" as const,
-          text: "Marked as contacted",
+          text: l.clientId
+            ? "Converted from lead to client"
+            : "Marked as contacted",
           actor: "Demo Counsellor A",
           at: at(-(i % 4), 11, 3),
         },
@@ -239,21 +459,34 @@ const notes: CrmRecords["notes"][] = leads.slice(0, 12).map((l, i) => ({
   text: "Demo note: prefers a call in the afternoon. Asked about documents needed.",
 }));
 
-const tasks: CrmRecords["tasks"][] = leads.slice(0, 20).map((l, i) => {
+const tasks: CrmRecords["tasks"][] = [
+  ...leads.slice(0, 20),
+  ...clientPeople,
+].map((l, i) => {
   const done = i % 6 === 5;
   return {
     id: `TK-${201 + i}`,
-    title: pick(
-      [
-        "WhatsApp follow-up",
-        "Call back about intake",
-        "Collect transcript",
-        "Send consultation reminder",
-        "Proposal follow-up",
-      ],
-      i,
-    ),
-    kind: i % 5 === 2 ? "task" : "follow_up",
+    title: l.clientId
+      ? pick(
+          [
+            "Request missing documents",
+            "Check passport validity",
+            "Prepare application form",
+            "Update client on progress",
+          ],
+          i,
+        )
+      : pick(
+          [
+            "WhatsApp follow-up",
+            "Call back about intake",
+            "Collect transcript",
+            "Send consultation reminder",
+            "Proposal follow-up",
+          ],
+          i,
+        ),
+    kind: l.clientId || i % 5 === 2 ? "task" : "follow_up",
     leadId: l.id,
     dueAt: at(pick([0, -2, 1, 0, 3, -1, 5], i), 10 + (i % 7)),
     ownerId: l.ownerId,
@@ -308,134 +541,6 @@ const appointments: Appointment[] = appointmentPlan.map(
       { at: at(day - 3), text: "Requested" },
       ...(status === "Requested" ? [] : [{ at: at(day - 2), text: status }]),
     ],
-  }),
-);
-
-const cases: CrmRecords["cases"][] = leads
-  .filter((l) => ["booked", "proposal", "won", "qualified"].includes(l.stageId))
-  .map((l, i) => ({
-    id: `SC-${401 + i}`,
-    leadId: l.id,
-    serviceType: l.type === "work" ? "Work visa case" : "Student application",
-    country: l.destination ?? "Canada",
-    university:
-      l.type === "work"
-        ? undefined
-        : `Demo University ${pick(["A", "B", "C"], i)}`,
-    programme:
-      l.type === "work"
-        ? "Demo occupation pathway"
-        : `Demo ${l.level ?? "Bachelor's"} programme`,
-    stage: pick(
-      [
-        "Preparing",
-        "Documents pending",
-        "Submitted",
-        "Decision pending",
-        "Completed",
-      ],
-      i,
-    ),
-    ownerId: l.ownerId ?? "u-c1",
-    createdAt: at(-30 + i),
-    milestones: [
-      "Profile review",
-      "Document collection",
-      "Submission",
-      "Decision received",
-    ].map((label, n) => ({
-      label,
-      due: at(n * 7 - 10 + i),
-      done: n <= i % 4,
-    })),
-    checklist: [
-      {
-        label: "Academic certificate",
-        documentId: i === 0 ? "DC-502" : undefined,
-      },
-      { label: "Transcript" },
-      { label: "CV", documentId: i === 0 ? "DC-501" : undefined },
-      { label: "English test result" },
-    ],
-  }));
-
-const extracted: ExtractedField[] = [
-  {
-    id: "x1",
-    section: "Education",
-    label: "Qualification",
-    value: "Diploma in Engineering",
-    confidence: "High",
-    state: "Pending",
-  },
-  {
-    id: "x2",
-    section: "Education",
-    label: "Passing year",
-    value: "2022",
-    confidence: "Medium",
-    state: "Pending",
-  },
-  {
-    id: "x3",
-    section: "Experience",
-    label: "Latest role",
-    value: "Technician, Demo Company",
-    confidence: "Medium",
-    state: "Pending",
-  },
-  {
-    id: "x4",
-    section: "Skills",
-    label: "Skills",
-    value: "Wiring, Safety procedures",
-    confidence: "Low",
-    state: "Pending",
-  },
-];
-const documentStates = [
-  "Awaiting staff review",
-  "Confirmed",
-  "Uploaded",
-  "Processing",
-  "Awaiting client confirmation",
-  "Extraction failed",
-  "Unsupported file",
-  "Confirmed",
-];
-const documents: CrmRecords["documents"][] = documentStates.map(
-  (status, i) => ({
-    id: `DC-${501 + i}`,
-    leadId: pick(leads, i === 0 ? 2 : i + 5).id,
-    caseId: i < 4 ? "SC-401" : undefined,
-    name: pick(
-      [
-        "demo-cv.pdf",
-        "demo-certificate.pdf",
-        "demo-transcript.pdf",
-        "demo-test-result.jpg",
-        "demo-experience-letter.docx",
-      ],
-      i,
-    ),
-    category: pick(
-      [
-        "CV",
-        "Academic certificate",
-        "Transcript",
-        "English test result",
-        "Experience letter",
-      ],
-      i,
-    ),
-    type: pick(["pdf", "pdf", "pdf", "image", "docx"] as const, i),
-    sizeKb: 120 + i * 85,
-    status,
-    verification: status === "Confirmed" ? "Verified" : "Unverified",
-    uploadedAt: at(-i - 1),
-    uploadedBy: i % 2 ? "Demo Counsellor A" : "Client",
-    uploadedVia: i % 2 ? "Staff upload" : "Website chat",
-    extracted: i % 5 === 0 ? extracted.map((e) => ({ ...e })) : undefined,
   }),
 );
 
@@ -1036,6 +1141,8 @@ export const fixtures: { [K in ResourceName]: CrmRecords[K][] } = {
   leads,
   studyProfiles,
   workProfiles,
+  clients,
+  visaTypes: structuredClone(defaultVisaTypes),
   activities,
   notes,
   tasks,

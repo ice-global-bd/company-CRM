@@ -5,12 +5,14 @@ import { toast, withToast } from "@/components/ui/toast";
 import { leadStages, lostReasons } from "@/config/lists";
 import { useSave } from "@/data";
 import type { Lead } from "@/data/types";
+import { ConvertDialog } from "@/features/clients/client-dialogs";
 
 /** Stage and owner changes with an activity entry. Closing as lost requires a reason. */
 export function useStageChange() {
   const save = useSave("leads");
   const log = useSave("activities");
   const [losing, setLosing] = useState<Lead | null>(null);
+  const [converting, setConverting] = useState<Lead | null>(null);
 
   const apply = async (lead: Lead, stageId: string, lostReason?: string) => {
     const label = leadStages.find((s) => s.id === stageId)?.label ?? stageId;
@@ -34,7 +36,8 @@ export function useStageChange() {
   };
 
   const move = (lead: Lead, stageId: string) => {
-    if (stageId === "lost") setLosing(lead);
+    if (stageId === "won") setConverting(lead);
+    else if (stageId === "lost") setLosing(lead);
     else void apply(lead, stageId).catch(() => {});
   };
 
@@ -59,7 +62,9 @@ export function useStageChange() {
     }
   };
 
-  const dialog = losing ? (
+  const dialog = converting ? (
+    <ConvertDialog lead={converting} onClose={() => setConverting(null)} />
+  ) : losing ? (
     <FormDialog
       open
       onClose={() => setLosing(null)}

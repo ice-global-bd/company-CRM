@@ -77,6 +77,51 @@ export interface Lead {
   fromChatbot?: boolean;
   preferredHours?: string;
   optOut?: string;
+  /** Set once the lead has been converted. The lead record is then history. */
+  clientId?: string;
+}
+
+export type VisaCategoryId =
+  | "business"
+  | "student"
+  | "tourist"
+  | "work"
+  | "family"
+  | "nomad";
+
+export interface VisaRequirement {
+  id: string;
+  label: string;
+  category: string;
+  required: boolean;
+  expires: boolean;
+}
+
+export interface VisaType {
+  id: VisaCategoryId;
+  stages: string[];
+  requirements: VisaRequirement[];
+}
+
+export interface Client {
+  id: string;
+  /** The person record that tasks, appointments and history are attached to. */
+  leadId: string;
+  fullName: string;
+  phone?: string;
+  email?: string;
+  dateOfBirth?: string;
+  nationality?: string;
+  passportNumber?: string;
+  passportExpiry?: string;
+  address?: string;
+  emergencyContact?: string;
+  counsellorId: string;
+  teamIds: string[];
+  priority: "Low" | "Normal" | "High";
+  status: "Active" | "On hold" | "Completed" | "Closed";
+  since: string;
+  convertedFromLead: boolean;
 }
 
 export interface StudyProfile {
@@ -170,20 +215,25 @@ export interface Appointment {
   history: { at: string; text: string }[];
 }
 
+/** One visa application. A client may have several. */
 export interface ServiceCase {
   id: string;
+  clientId: string;
   leadId: string;
+  category: VisaCategoryId;
   serviceType: string;
   country: string;
   university?: string;
   programme?: string;
   stage: string;
   ownerId: string;
+  priority: "Low" | "Normal" | "High";
+  status: "Active" | "On hold" | "Completed" | "Withdrawn";
   fee?: Money;
   scope?: string;
-  milestones: { label: string; due?: string; done: boolean }[];
-  checklist: { label: string; documentId?: string }[];
   createdAt: string;
+  deadlines: { id: string; label: string; date: string; done: boolean }[];
+  history: { at: string; text: string; actor: string }[];
 }
 
 export interface ExtractedField {
@@ -195,19 +245,43 @@ export interface ExtractedField {
   state: "Pending" | "Confirmed" | "Rejected";
 }
 
+export type ReviewStatus =
+  | "Submitted"
+  | "Under review"
+  | "Needs correction"
+  | "Rejected"
+  | "Approved";
+
+export interface DocumentVersion {
+  n: number;
+  fileName: string;
+  sizeKb: number;
+  at: string;
+  by: string;
+  /** In-memory address of an uploaded file. Demo records generate a sample. */
+  url?: string;
+}
+
 export interface CrmDocument {
   id: string;
   leadId: string;
+  clientId?: string;
   caseId?: string;
+  requirementId?: string;
   name: string;
   category: string;
+  description?: string;
   type: "pdf" | "image" | "docx";
   sizeKb: number;
-  status: string;
-  verification: "Unverified" | "Verified" | "Rejected";
+  status: ReviewStatus;
+  expiresAt?: string;
   uploadedAt: string;
   uploadedBy: string;
   uploadedVia: string;
+  versions: DocumentVersion[];
+  comments: { at: string; by: string; text: string }[];
+  log: { at: string; by: string; action: string }[];
+  extractionState?: string;
   extracted?: ExtractedField[];
 }
 
@@ -457,6 +531,8 @@ export interface CrmRecords {
   leads: Lead;
   studyProfiles: StudyProfile;
   workProfiles: WorkProfile;
+  clients: Client;
+  visaTypes: VisaType;
   activities: Activity;
   notes: Note;
   tasks: Task;

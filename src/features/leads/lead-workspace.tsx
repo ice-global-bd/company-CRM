@@ -558,7 +558,8 @@ export function LeadWorkspace() {
   const [openId, setOpenId] = useState("");
   const canAdd = access !== "none";
   const today = dayKey(new Date());
-  const all = leads.data ?? [];
+  // Converted people live under Clients.
+  const all = (leads.data ?? []).filter((l) => !l.clientId);
   const some = (n: number) => (all.length ? n : undefined);
   const set = (key: keyof Filters) => (v: string) =>
     setFilters((f) => ({ ...f, [key]: v }));
@@ -568,7 +569,7 @@ export function LeadWorkspace() {
     <>
       <PageHeader
         title="Lead workspace"
-        subtitle="Manage and move leads through your counselling pipeline"
+        subtitle="Enquiries that have not become clients yet"
         actions={
           canAdd ? (
             <Button
@@ -680,7 +681,8 @@ export function LeadWorkspace() {
         ) : null}
       </div>
       <DataState queries={[leads, tasks, handoffs]}>
-        {(rows, taskRows, handoffRows) => {
+        {(everyone, taskRows, handoffRows) => {
+          const rows = everyone.filter((l) => !l.clientId);
           const term = view === "board" ? search.trim().toLowerCase() : "";
           const filtered = rows.filter(
             (l) =>

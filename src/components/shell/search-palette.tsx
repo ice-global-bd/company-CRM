@@ -24,17 +24,25 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
   const records = [
     ...(accessFor(role, "leads") === "none"
       ? []
-      : leads.map((l) => ({
-          href: `/leads/${l.id}`,
-          title: l.fullName,
-          meta: `${l.type === "work" ? "Work client" : "Lead"} · ${l.id}`,
-        }))),
+      : leads.map((l) =>
+          l.clientId
+            ? {
+                href: `/clients/${l.clientId}`,
+                title: l.fullName,
+                meta: `Client, ${l.clientId}`,
+              }
+            : {
+                href: `/leads/${l.id}`,
+                title: l.fullName,
+                meta: `Lead, ${l.id}`,
+              },
+        )),
     ...(accessFor(role, "applications") === "none"
       ? []
       : cases.map((c) => ({
-          href: `/applications/${c.id}`,
+          href: `/clients/${c.clientId}?case=${c.id}`,
           title: `${c.serviceType}: ${c.country}`,
-          meta: `Application · ${c.id}`,
+          meta: `Visa case, ${c.id}`,
         }))),
   ];
   const results = q

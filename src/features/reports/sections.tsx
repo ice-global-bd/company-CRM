@@ -618,27 +618,21 @@ function StageConversion({ d }: { d: ReportData }) {
 
 function Services({ d }: { d: ReportData }) {
   const base = d.cases.length;
-  const done = (c: CrmRecords["cases"]) =>
-    c.milestones.filter((m) => m.done).length;
   return (
     <>
       {figures([
         ["Service cases", base || undefined],
         [
-          "Student applications",
-          base
-            ? count(d.cases, (c) => c.serviceType === "Student application")
-            : undefined,
+          "Clients with a case",
+          base ? new Set(d.cases.map((c) => c.clientId)).size : undefined,
         ],
         [
-          "Work visa cases",
-          base
-            ? count(d.cases, (c) => c.serviceType === "Work visa case")
-            : undefined,
+          "Active cases",
+          base ? count(d.cases, (c) => c.status === "Active") : undefined,
         ],
         [
           "Completed",
-          base ? count(d.cases, (c) => c.stage === "Completed") : undefined,
+          base ? count(d.cases, (c) => c.status === "Completed") : undefined,
           base ? `of ${base}` : undefined,
         ],
       ])}
@@ -665,12 +659,9 @@ function Services({ d }: { d: ReportData }) {
           unit="cases"
         />
         <BarPanel
-          title="Milestones completed per case"
-          name="Milestones"
-          data={group(
-            d.cases,
-            (c) => `${done(c)} of ${c.milestones.length}`,
-          ).sort((a, b) => a.label.localeCompare(b.label))}
+          title="Cases by case status"
+          name="Status"
+          data={group(d.cases, (c) => c.status)}
           base={base}
           unit="cases"
         />

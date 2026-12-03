@@ -52,6 +52,13 @@
 - Totals, rates, scores and permissions are computed by the server, never by the UI.
 - `NEXT_PUBLIC_API_BASE_URL` is reserved in `src/config/env.ts`; unused today.
 
+## Leads, clients, cases
+
+- `Lead` is also the person record. A converted lead has `clientId`; lead screens exclude it.
+- `Client` 1..n `ServiceCase`; each case reads its checklist and stages from its own `VisaType`.
+- `CrmDocument` belongs to a person and, once a client, to a case and optionally a requirement. Replacing adds a version; nothing is overwritten.
+- Reminders are derived on screen (`features/clients/model.ts`). A server must own them later, with the document access log.
+
 ## Invariants
 
 1. Screens import `@/data` hooks only — never fixtures.

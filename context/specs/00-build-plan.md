@@ -15,5 +15,6 @@
 | 11 | Knowledge base, chatbot settings, integrations | 3 | 03 |
 | 12 | Team and access, audit log, settings, profile | 3 | 03 |
 | 13 | Responsive, accessibility, QA, handover | 4–5 | all |
+| 14 | Separate lead and client management, visa cases, client documents | owner change | 05, 07 |
 
 Phase 6 (backend) is not planned here and must not start without approval.

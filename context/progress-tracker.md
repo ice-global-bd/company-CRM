@@ -26,6 +26,10 @@ Owner review feedback: visual redesign to remove a generic look (see ui-context.
 
 Owner review feedback: all reports on one page with detailed charts.
 
+Unit 14: leads and clients separated, with client workspace, visa cases, document management and visa requirements. Branch `feat/client-management`.
+Open: approved checklists and stages per visa category; document retention and who may view or delete files; whether converted leads should be listed anywhere under Leads.
+Not built: deleting documents, bulk upload, email or message reminders, real file storage.
+
 ## In Progress
 
 - None.

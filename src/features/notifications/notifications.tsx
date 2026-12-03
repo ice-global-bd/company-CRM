@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Notice, PageHeader, Tabs } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { useList, useSave } from "@/data";
+import { ClientReminders } from "./client-reminders";
 import { NotificationList } from "./notification-list";
 
 const events = [
@@ -108,6 +109,11 @@ export function Notifications() {
       </Notice>
       <Tabs
         items={[
+          {
+            id: "clients",
+            label: "Client reminders",
+            content: <ClientReminders />,
+          },
           {
             id: "immediate",
             label: "Immediate",

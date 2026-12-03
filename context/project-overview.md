@@ -33,6 +33,10 @@ The current milestone is a **frontend-only client demonstration** on mock data.
 - **AI and channels:** knowledge base, chatbot settings, integrations and logs (display and configuration UI only).
 - **Admin:** team and access, audit log, settings, notifications, profile, auth screens.
 
+## Leads and clients (owner change, 3 December 2026)
+
+Leads are lightweight enquiries. Clients have started working with us and have a full workspace with visa cases and documents. Conversion is an explicit step. See `specs/14-client-management.md`.
+
 ## Scope
 
 ### In Scope

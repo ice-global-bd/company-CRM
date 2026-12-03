@@ -37,14 +37,14 @@ import { channelLabels, leadStages } from "@/config/lists";
 import { useList, useSave } from "@/data";
 import type { Field, Lead } from "@/data/types";
 import { AppointmentDialog } from "@/features/appointments/appointment-dialog";
+import { ConvertDialog } from "@/features/clients/client-dialogs";
 import { AssessmentCard } from "@/features/inbox/ai-cards";
-import { useAccess, useScopedLeads, useStaff } from "@/features/shared/lookups";
+import { useScopedLeads, useStaff } from "@/features/shared/lookups";
 import { TaskDialog } from "@/features/tasks/task-dialogs";
 import {
   cn,
   dayKey,
   fromDhakaInput,
-  formatDate,
   formatDateTime,
   formatMoney,
   maskEmail,
@@ -162,7 +162,7 @@ function ProfileValue({
   );
 }
 
-function ProfileTab({ lead }: { lead: Lead }) {
+export function ProfileTab({ lead }: { lead: Lead }) {
   const [editing, setEditing] = useState(false);
   const study = useList("studyProfiles");
   const work = useList("workProfiles");
@@ -435,16 +435,12 @@ export function LeadSummary({
   const tasks = useList("tasks");
   const activities = useList("activities");
   const notes = useList("notes");
-  const cases = useList("cases");
-  const documents = useList("documents");
   const conversations = useList("conversations");
-  const invoices = useList("invoices");
   const appointments = useList("appointments");
   const { nameOf, counsellors } = useStaff();
   const { move, assign, dialog } = useStageChange();
-  const finance = useAccess("finance") !== "none";
   const [open, setOpen] = useState<
-    "task" | "book" | "note" | "edit" | "counselling" | null
+    "task" | "book" | "note" | "edit" | "counselling" | "convert" | null
   >(null);
   const close = () => setOpen(null);
 
@@ -503,6 +499,56 @@ export function LeadSummary({
           </details>
         </Notice>
       ) : null}
+      <Card title="Conversion progress">
+        {lead.clientId ? (
+          <Notice
+            tone="success"
+            action={
+              <LinkButton
+                size="sm"
+                variant="secondary"
+                href={`/clients/${lead.clientId}`}
+              >
+                Open client profile
+              </LinkButton>
+            }
+          >
+            This lead is now a client. Work on cases and documents in the client
+            profile.
+          </Notice>
+        ) : (
+          <>
+            <ol aria-label="Lead progress" className="mb-3 flex gap-1">
+              {leadStages
+                .filter((s) => !["lost", "nurture"].includes(s.id))
+                .map((s, i, all) => {
+                  const current = all.findIndex((x) => x.id === lead.stageId);
+                  return (
+                    <li
+                      key={s.id}
+                      title={s.label}
+                      aria-current={i === current ? "step" : undefined}
+                      className={cn(
+                        "h-2 flex-1",
+                        i <= current ? "bg-navy" : "bg-neutral-bg",
+                      )}
+                    >
+                      <span className="sr-only">{s.label}</span>
+                    </li>
+                  );
+                })}
+            </ol>
+            <p className="mb-2 text-[13px] text-ink-2">
+              {leadStages.find((s) => s.id === lead.stageId)?.label}.{" "}
+              {mine.filter((t) => t.state === "Done").length} follow-ups
+              completed, {mine.filter((t) => t.state !== "Done").length} open.
+            </p>
+            <Button variant="secondary" onClick={() => setOpen("convert")}>
+              Convert to client
+            </Button>
+          </>
+        )}
+      </Card>
       <Card title="Next task">
         {next ? (
           <p className="mb-3 flex flex-wrap items-center gap-2">
@@ -607,34 +653,6 @@ export function LeadSummary({
       />
     </Card>
   );
-  const applications = (
-    <DataState queries={[cases]}>
-      {(rows) => {
-        const own = rows.filter((c) => c.leadId === lead.id);
-        return own.length ? (
-          <ul className="space-y-3">
-            {own.map((c) => (
-              <li key={c.id} className="rounded-card border border-line-2 p-3">
-                <Link
-                  href={`/applications/${c.id}`}
-                  className="font-semibold text-navy underline"
-                >
-                  {c.serviceType} · {c.country}
-                </Link>
-                <p className="text-[13px] text-ink-2">{c.programme}</p>
-                <StatusBadge status={c.stage} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title="No applications"
-            text="Create one from the Applications page."
-          />
-        );
-      }}
-    </DataState>
-  );
   const noteList = (
     <>
       <Button icon={StickyNote} onClick={() => setOpen("note")}>
@@ -667,7 +685,6 @@ export function LeadSummary({
     ? [
         ...base,
         { id: "activity", label: "Activity", content: activity },
-        { id: "applications", label: "Applications", content: applications },
         { id: "notes", label: "Notes", content: noteList },
       ]
     : [
@@ -754,83 +771,7 @@ export function LeadSummary({
           ),
         },
         { id: "activity", label: "Activity", content: activity },
-        { id: "applications", label: "Applications", content: applications },
-        {
-          id: "documents",
-          label: "Documents",
-          content: (
-            <>
-              <Notice>Personal documents — restricted. Mock files only.</Notice>
-              <DataState queries={[documents]}>
-                {(rows) => {
-                  const own = rows.filter((d) => d.leadId === lead.id);
-                  return own.length ? (
-                    <ul className="divide-y divide-line rounded-card border border-line-2">
-                      {own.map((d) => (
-                        <li
-                          key={d.id}
-                          className="flex flex-wrap justify-between gap-2 p-3"
-                        >
-                          <span>
-                            <Link
-                              href={`/documents/${d.id}`}
-                              className="font-semibold text-navy underline"
-                            >
-                              {d.name}
-                            </Link>
-                            <span className="block text-xs text-ink-2">
-                              {d.category} · {d.sizeKb} KB · {d.uploadedVia}
-                            </span>
-                          </span>
-                          <StatusBadge status={d.status} />
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <EmptyState title="No documents" />
-                  );
-                }}
-              </DataState>
-              <LinkButton href="/documents">Go to documents</LinkButton>
-            </>
-          ),
-        },
         { id: "notes", label: "Notes", content: noteList },
-        ...(finance
-          ? [
-              {
-                id: "finance",
-                label: "Finance",
-                content: (
-                  <DataState queries={[invoices]}>
-                    {(rows) => {
-                      const own = rows.filter((i) => i.leadId === lead.id);
-                      return own.length ? (
-                        <ul className="divide-y divide-line rounded-card border border-line-2">
-                          {own.map((i) => (
-                            <li
-                              key={i.id}
-                              className="flex flex-wrap justify-between gap-2 p-3"
-                            >
-                              <span>
-                                {i.number} · due {formatDate(i.dueAt)}
-                              </span>
-                              <span className="flex gap-2">
-                                {formatMoney(i.total)}{" "}
-                                <StatusBadge status={i.status} />
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <EmptyState title="No invoices or receipts" />
-                      );
-                    }}
-                  </DataState>
-                ),
-              },
-            ]
-          : []),
         {
           id: "consent",
           label: "Consent & privacy",
@@ -912,6 +853,9 @@ export function LeadSummary({
         <AppointmentDialog open onClose={close} leadId={lead.id} />
       ) : null}
       {open === "note" ? <NoteDialog leadId={lead.id} onClose={close} /> : null}
+      {open === "convert" ? (
+        <ConvertDialog lead={lead} onClose={close} />
+      ) : null}
       {open === "counselling" ? (
         <CounsellingDialog leadId={lead.id} onClose={close} />
       ) : null}
@@ -959,9 +903,9 @@ function Record({
               title={lead.fullName}
               subtitle={[
                 lead.type === "work"
-                  ? "Work visa client"
+                  ? "Work enquiry"
                   : lead.type === "study"
-                    ? "Student"
+                    ? "Study enquiry"
                     : "General enquiry",
                 lead.destination,
                 lead.level,
@@ -980,15 +924,4 @@ function Record({
 
 export const LeadPage = ({ id }: { id: string }) => (
   <Record id={id} back={["Leads", "/leads"]} />
-);
-export const StudentPage = ({ id }: { id: string }) => (
-  <Record id={id} back={["Students", "/students"]} initialTab="profile" />
-);
-export const WorkClientPage = ({ id }: { id: string }) => (
-  <Record
-    id={id}
-    back={["Work visa clients", "/work-clients"]}
-    initialTab="profile"
-    only="work"
-  />
 );

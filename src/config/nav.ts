@@ -2,12 +2,11 @@ import {
   BarChart3,
   BookOpen,
   Bot,
-  Briefcase,
   CalendarDays,
   CreditCard,
   FileText,
   FolderOpen,
-  GraduationCap,
+  ListChecks,
   Handshake,
   Home,
   type LucideIcon,
@@ -18,6 +17,7 @@ import {
   Settings,
   ShieldCheck,
   SquareCheckBig,
+  UserCheck,
   UserCog,
   Users,
   Wallet,
@@ -26,6 +26,7 @@ import type { ModuleKey } from "./roles";
 
 export type BadgeKey =
   | "unassigned"
+  | "clientAlerts"
   | "unread"
   | "handoffs"
   | "overdueTasks"
@@ -64,10 +65,6 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
     title: "Work",
     items: [
       item("Overview", "/", Home, "overview"),
-      item("Leads & clients", "/leads", Users, "leads", "unassigned"),
-      // Students, Work visa clients and Documents are additions for owner prompt 4.3, 4.4 and 4.8.
-      item("Students", "/students", GraduationCap, "leads"),
-      item("Work visa clients", "/work-clients", Briefcase, "leads"),
       item("Inbox", "/inbox", MessageSquare, "inbox", "unread"),
       item("Handoffs", "/handoffs", Handshake, "inbox", "handoffs"),
       item(
@@ -84,8 +81,20 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
         "tasks",
         "todayAppointments",
       ),
-      item("Applications", "/applications", FileText, "applications"),
+    ],
+  },
+  // Leads and clients are kept apart (owner request): different records, pages and workflows.
+  {
+    title: "Lead management",
+    items: [item("Leads", "/leads", Users, "leads", "unassigned")],
+  },
+  {
+    title: "Client management",
+    items: [
+      item("Clients", "/clients", UserCheck, "clients", "clientAlerts"),
+      item("Visa cases", "/applications", FileText, "applications"),
       item("Documents", "/documents", FolderOpen, "applications"),
+      item("Visa requirements", "/clients/requirements", ListChecks, "clients"),
     ],
   },
   {

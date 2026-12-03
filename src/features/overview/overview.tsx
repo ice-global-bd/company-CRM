@@ -137,11 +137,10 @@ export function Overview() {
           const fresh = allLeads.filter(
             (l) => l.stageId === "new" && inRange(l.createdAt),
           );
-          const unassigned = allLeads.filter((l) => !l.ownerId);
-          const won = allLeads.filter((l) => l.stageId === "won");
-          const active = allLeads.filter(
-            (l) => !["lost", "nurture"].includes(l.stageId),
-          );
+          const unassigned = allLeads.filter((l) => !l.ownerId && !l.clientId);
+          const won = allLeads.filter((l) => !!l.clientId);
+          const active = allLeads.filter((l) => !!l.clientId);
+          const open = allLeads.filter((l) => !l.clientId);
           const count = (n: number) =>
             allLeads.length || allTasks.length || appts.length ? n : undefined;
           const stat = (
@@ -163,11 +162,7 @@ export function Overview() {
 
           const cards: Record<string, ReactNode[]> = {
             operations: [
-              stat(
-                "Total leads",
-                count(allLeads.filter((l) => inRange(l.createdAt)).length),
-                "/leads",
-              ),
+              stat("Open leads", count(open.length), "/leads"),
               stat(
                 "New leads",
                 count(fresh.length),
@@ -196,12 +191,12 @@ export function Overview() {
                 "danger",
               ),
               stat("Appointments today", count(todays.length), "/appointments"),
-              stat("Active clients", count(active.length), "/leads"),
+              stat("Clients", count(active.length), "/clients"),
               stat(
                 "Converted leads",
                 count(won.length),
                 "/leads",
-                "Leads in the Won stage; not an admission or visa result",
+                "Clients on record; not an admission or visa result",
                 "success",
               ),
             ],
@@ -403,7 +398,7 @@ export function Overview() {
               <BarList
                 label="Leads by stage"
                 data={countBy(
-                  allLeads,
+                  allLeads.filter((l) => !l.clientId),
                   leadStages.map((s) => [s.id, s.label]),
                   (l) => l.stageId,
                 )}

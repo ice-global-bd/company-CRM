@@ -4,6 +4,7 @@ export type Access = "full" | "limited" | "none";
 export type ModuleKey =
   | "overview"
   | "leads"
+  | "clients"
   | "inbox"
   | "tasks"
   | "applications"
@@ -35,6 +36,7 @@ export const roleIds: RoleId[] = [
 const matrix: Record<ModuleKey, Access[]> = {
   overview: [F, L, F, L, L, L, L],
   leads: [F, N, F, L, L, N, N],
+  clients: [F, N, F, L, L, N, N],
   inbox: [F, N, F, L, N, N, N],
   tasks: [F, N, F, L, L, N, N],
   applications: [F, N, F, L, L, N, N],

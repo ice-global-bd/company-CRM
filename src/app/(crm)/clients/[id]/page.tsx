@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { WorkClientPage } from "@/features/leads/lead-detail";
+import { ClientProfile } from "@/features/clients/client-profile";
 
-export const metadata: Metadata = { title: "Work visa client" };
+export const metadata: Metadata = { title: "Client" };
 
 export default async function Page({
   params,
@@ -9,5 +9,5 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <WorkClientPage id={id} />;
+  return <ClientProfile id={id} />;
 }

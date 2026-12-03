@@ -39,6 +39,7 @@ import {
 } from "@/data/preferences";
 import type { RoleId } from "@/data/types";
 import { AppointmentDialog } from "@/features/appointments/appointment-dialog";
+import { useClientViews } from "@/features/clients/model";
 import { InvoiceDialog } from "@/features/finance/invoice-dialog";
 import { LeadDialog } from "@/features/leads/lead-dialog";
 import { NotificationList } from "@/features/notifications/notification-list";
@@ -62,13 +63,16 @@ function useNavBadges(): Partial<Record<BadgeKey, number>> {
   const knowledge = useList("knowledge").data ?? [];
   const failures = useList("failures").data ?? [];
   const users = useList("users").data ?? [];
+  const clientViews = useClientViews().data ?? [];
   const { role } = usePreferences();
   const me = useCurrentUserId();
   const mine = <T extends { ownerId?: string }>(rows: T[]) =>
     role === "counsellor" ? rows.filter((r) => r.ownerId === me) : rows;
   const today = dayKey(new Date());
   return {
-    unassigned: leads.filter((l) => !l.ownerId).length,
+    unassigned: leads.filter((l) => !l.ownerId && !l.clientId).length,
+    clientAlerts: clientViews.filter((v) => v.alerts.some((a) => a.urgent))
+      .length,
     unread: conversations.reduce((n, c) => n + c.unread, 0),
     handoffs: handoffs.filter((h) => h.status !== "Resolved").length,
     overdueTasks: mine(tasks).filter(

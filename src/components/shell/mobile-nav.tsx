@@ -26,6 +26,8 @@ type Badges = Partial<Record<BadgeKey, number>>;
 export const isActive = (path: string, href: string) => {
   if (href === "/" || href === "/finance") return path === href;
   if (href === "/leads" && path.startsWith("/contacts")) return true;
+  if (href === "/clients" && path.startsWith("/clients/requirements"))
+    return false;
   return path === href || path.startsWith(`${href}/`);
 };
 
@@ -34,8 +36,9 @@ const allItems = navGroups.flatMap((g) => g.items);
 const tabOrder = [
   "/",
   "/leads",
-  "/inbox",
+  "/clients",
   "/tasks",
+  "/inbox",
   "/appointments",
   "/applications",
   "/finance",
