@@ -23,6 +23,7 @@ import {
   StatCard,
   StatGrid,
 } from "@/components/ui/card";
+import { ColumnResizer } from "@/components/ui/column-resizer";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { Drawer, Menu } from "@/components/ui/overlay";
 import { DataState, EmptyState } from "@/components/ui/states";
@@ -50,7 +51,6 @@ import {
   maskPhone,
   relativeTime,
 } from "@/lib/format";
-import { ColumnResizer } from "./column-resizer";
 import { LeadDialog } from "./lead-dialog";
 import { LeadSummary } from "./lead-detail";
 import { useStageChange } from "./use-stage-change";
@@ -337,6 +337,9 @@ function Board({
               <ColumnResizer
                 label={column.label}
                 width={width}
+                min={200}
+                max={560}
+                className="-right-2.5 w-4"
                 onResize={(px) => setDragging({ [column.id]: px })}
                 onCommit={(px) => commitWidth(column.id, px)}
               />

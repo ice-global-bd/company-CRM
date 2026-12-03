@@ -12,6 +12,8 @@ export interface Preferences {
   demoFigures: boolean;
   /** Board column widths the user has set, in pixels. Absent means automatic. */
   boardWidths: Record<string, number>;
+  /** Column widths per table, once the user has resized one. */
+  tableWidths: Record<string, Record<string, number>>;
 }
 
 const defaults: Preferences = {
@@ -22,6 +24,7 @@ const defaults: Preferences = {
   forceEmpty: false,
   demoFigures: false,
   boardWidths: {},
+  tableWidths: {},
 };
 
 const KEY = "ice-crm-demo";

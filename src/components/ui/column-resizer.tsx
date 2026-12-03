@@ -1,31 +1,37 @@
 "use client";
 import { useRef } from "react";
+import { cn } from "@/lib/format";
 
-export const MIN_COLUMN = 200;
-export const MAX_COLUMN = 560;
 const STEP = 20;
 
-const clamp = (width: number) =>
-  Math.round(Math.min(MAX_COLUMN, Math.max(MIN_COLUMN, width)));
-
 /**
- * Drag handle on a board column's right edge. Arrow keys resize it too,
- * and double-click or Enter returns it to the automatic width.
+ * Drag handle on a column's right edge. Arrow keys resize it too, and
+ * double-click or Enter asks for the automatic width back. It measures its
+ * parent element, which must be the column and be positioned.
  */
 export function ColumnResizer({
   label,
   width,
+  min,
+  max,
+  className,
   onResize,
   onCommit,
 }: {
   label: string;
   width?: number;
+  min: number;
+  max: number;
+  /** Position of the handle on its column. */
+  className: string;
   onResize: (width: number) => void;
   onCommit: (width: number | undefined) => void;
 }) {
   const drag = useRef<{ x: number; from: number; to?: number } | null>(null);
+  const clamp = (value: number) =>
+    Math.round(Math.min(max, Math.max(min, value)));
   const measure = (el: HTMLElement) =>
-    el.parentElement?.getBoundingClientRect().width ?? MIN_COLUMN;
+    el.parentElement?.getBoundingClientRect().width ?? min;
   const end = () => {
     if (drag.current?.to !== undefined) onCommit(drag.current.to);
     drag.current = null;
@@ -36,13 +42,16 @@ export function ColumnResizer({
       role="separator"
       aria-orientation="vertical"
       aria-label={`Resize ${label} column`}
-      aria-valuemin={MIN_COLUMN}
-      aria-valuemax={MAX_COLUMN}
-      aria-valuenow={width ?? 240}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={width ?? min}
       aria-valuetext={width ? `${width} pixels` : "Automatic"}
       tabIndex={0}
       title="Drag to resize. Double-click to reset."
-      className="group absolute inset-y-0 -right-2.5 z-10 flex w-4 cursor-col-resize touch-none justify-center max-md:hidden"
+      className={cn(
+        "group/resize absolute inset-y-0 z-10 flex cursor-col-resize touch-none justify-center max-md:hidden",
+        className,
+      )}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.preventDefault();
@@ -67,7 +76,7 @@ export function ColumnResizer({
     >
       <span
         aria-hidden
-        className="my-1 w-1 rounded-full bg-line-2 group-hover:bg-navy group-focus-visible:bg-navy group-active:bg-navy"
+        className="my-1 w-1 rounded-full bg-line-2 group-hover/resize:bg-navy group-focus-visible/resize:bg-navy group-active/resize:bg-navy"
       />
     </div>
   );

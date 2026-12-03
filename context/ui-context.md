@@ -45,6 +45,7 @@ Own components in `src/components/ui/` on Radix primitives. Preview all of them 
 - Top bar 72px: demo ribbon, search (Ctrl/Cmd+K), Create menu, notifications, user menu.
 - Drawer 440px, right side; full screen on phones. (Spec asks "beside content at 1400px+"; currently overlays at all widths — see tracker.)
 - Lead board columns are resizable from 768px up (drag, arrow keys, double-click to reset; 200–560px).
+- Table columns are resizable from 768px up (shared `DataTable`): automatic until first resize; 80–640px; double-click a bar or use Reset column widths.
 - Tables become cards below 768px.
 
 ## Icons

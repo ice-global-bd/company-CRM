@@ -28,7 +28,9 @@ import { setPreferences, usePreferences } from "@/data/preferences";
 import { cn } from "@/lib/format";
 import { Button, IconButton } from "./button";
 import { FilterSelect } from "./card";
+import { ColumnResizer } from "./column-resizer";
 import { EmptyState } from "./states";
+import { TABLE_COLUMN, useColumnWidths } from "./use-column-widths";
 
 export interface Column<T> {
   id: string;
@@ -63,6 +65,7 @@ export function DataTable<T extends { id: string }>({
   pageSize?: number;
 }) {
   const { compact } = usePreferences();
+  const sizing = useColumnWidths(label);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
@@ -125,6 +128,16 @@ export function DataTable<T extends { id: string }>({
   const byId = new Map(columns.map((c) => [c.id, c]));
   const active = Object.entries(filters).filter(([, v]) => v);
   const reset = () => setPagination((p) => ({ ...p, pageIndex: 0 }));
+  const fixed = sizing.widths;
+  const widthOf = (id: string) => fixed?.[id] ?? TABLE_COLUMN.fallback;
+  const totalWidth = fixed
+    ? table
+        .getVisibleLeafColumns()
+        .reduce(
+          (sum, c) => sum + widthOf(c.id),
+          (bulkActions ? 40 : 0) + (rowActions ? widthOf("_actions") : 0),
+        )
+    : 0;
 
   return (
     <div className="min-w-0 rounded-card border border-line bg-surface">
@@ -164,6 +177,16 @@ export function DataTable<T extends { id: string }>({
           ))}
         <div className="ml-auto flex items-center gap-1">
           {toolbar}
+          {fixed ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={sizing.reset}
+              className="max-md:hidden"
+            >
+              Reset column widths
+            </Button>
+          ) : null}
           <IconButton
             label={compact ? "Comfortable rows" : "Compact rows"}
             icon={Rows3}
@@ -237,10 +260,18 @@ export function DataTable<T extends { id: string }>({
       ) : (
         <>
           <div className="hidden max-h-[70vh] overflow-auto md:block">
-            <table className="w-full border-collapse text-[13px]">
+            <table
+              className={cn(
+                "w-full border-collapse text-[13px]",
+                fixed && "table-fixed",
+              )}
+              style={
+                fixed ? { width: totalWidth, minWidth: "100%" } : undefined
+              }
+            >
               <caption className="sr-only">{label}</caption>
               <thead className="sticky top-0 z-10 bg-page">
-                <tr>
+                <tr ref={sizing.head}>
                   {bulkActions ? (
                     <th className="w-10 px-3 py-2">
                       <input
@@ -264,6 +295,10 @@ export function DataTable<T extends { id: string }>({
                       <th
                         key={h.id}
                         scope="col"
+                        data-column={h.column.id}
+                        style={
+                          fixed ? { width: widthOf(h.column.id) } : undefined
+                        }
                         aria-sort={
                           sorted === "asc"
                             ? "ascending"
@@ -272,14 +307,14 @@ export function DataTable<T extends { id: string }>({
                               : "none"
                         }
                         className={cn(
-                          "whitespace-nowrap px-3 py-2 text-xs font-semibold first:sticky first:left-0 first:bg-page",
+                          "relative whitespace-nowrap px-3 py-2 text-xs font-semibold first:sticky first:left-0 first:bg-page",
                           right ? "text-right" : "text-left",
                         )}
                       >
                         <button
                           type="button"
                           onClick={h.column.getToggleSortingHandler()}
-                          className="inline-flex min-h-7 cursor-pointer items-center gap-1"
+                          className="inline-flex min-h-7 max-w-full cursor-pointer items-center gap-1 overflow-hidden"
                         >
                           {flexRender(
                             h.column.columnDef.header,
@@ -290,14 +325,29 @@ export function DataTable<T extends { id: string }>({
                             aria-hidden
                           />
                         </button>
+                        <ColumnResizer
+                          label={byId.get(h.column.id)?.header ?? h.column.id}
+                          width={fixed?.[h.column.id]}
+                          min={TABLE_COLUMN.min}
+                          max={TABLE_COLUMN.max}
+                          className="right-0 w-2.5"
+                          onResize={(px) => sizing.resize(h.column.id, px)}
+                          onCommit={(px) => sizing.commit(h.column.id, px)}
+                        />
                       </th>
                     );
                   })}
                   {rowActions ? (
-                    <th className="w-12 px-2">
+                    <th
+                      className="w-12 px-2"
+                      data-column="_actions"
+                      style={fixed ? { width: widthOf("_actions") } : undefined}
+                    >
                       <span className="sr-only">Actions</span>
                     </th>
                   ) : null}
+                  {/* Takes up any spare room so resized columns keep their width. */}
+                  {fixed ? <th aria-hidden /> : null}
                 </tr>
               </thead>
               <tbody>
@@ -323,7 +373,8 @@ export function DataTable<T extends { id: string }>({
                       <td
                         key={cell.id}
                         className={cn(
-                          "max-w-72 px-3 py-1 first:sticky first:left-0 first:bg-surface group-hover:first:bg-pale",
+                          "px-3 py-1 first:sticky first:left-0 first:bg-surface group-hover:first:bg-pale",
+                          fixed ? "overflow-hidden break-words" : "max-w-72",
                           byId.get(cell.column.id)?.align === "right" &&
                             "text-right tabular-nums",
                         )}
@@ -352,6 +403,7 @@ export function DataTable<T extends { id: string }>({
                         {rowActions(row.original)}
                       </td>
                     ) : null}
+                    {fixed ? <td aria-hidden /> : null}
                   </tr>
                 ))}
               </tbody>

@@ -14,7 +14,7 @@ Update this file after every meaningful implementation change.
 
 Units 01–12 in `specs/00-build-plan.md`, and the unit 13 checks listed in `handover-frontend-milestone-1.md`.
 
-Owner review feedback: lead board columns can be resized (added beyond the spec, at the owner's request). Fixed avatar initials showing “S0”.
+Owner review feedback: lead board columns can be resized (added beyond the spec, at the owner's request). Table columns can be resized too, in every data table. Fixed avatar initials showing “S0”.
 
 ## In Progress
 
