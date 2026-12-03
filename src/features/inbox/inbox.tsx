@@ -289,7 +289,7 @@ function Thread({
           label="Back to threads"
           icon={ArrowLeft}
           onClick={onBack}
-          className="md:hidden"
+          className="sm:hidden"
         />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{c.name}</p>
@@ -465,14 +465,14 @@ export function Inbox() {
             (t) => t.leadId === lead?.id && t.state !== "Done",
           );
           return (
-            <div className="grid h-[calc(100dvh-230px)] min-h-[480px] min-w-0 overflow-hidden rounded-card border border-line bg-surface md:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_320px]">
+            <div className="grid h-[calc(100dvh-250px)] min-h-[420px] lg:h-[calc(100dvh-230px)] lg:min-h-[480px] min-w-0 overflow-hidden rounded-card border border-line bg-surface sm:grid-cols-[240px_minmax(0,1fr)] md:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_320px]">
               <div
                 className={cn(
-                  "flex min-h-0 min-w-0 flex-col border-line md:border-r",
-                  current && "max-md:hidden",
+                  "flex min-h-0 min-w-0 flex-col border-line sm:border-r",
+                  current && "max-sm:hidden",
                 )}
               >
-                <div className="flex flex-wrap gap-1.5 border-b border-line p-2">
+                <div className="swipe-row flex flex-wrap gap-1.5 border-b border-line p-2">
                   <FilterSelect
                     label="Channel"
                     value={filter.channel}
@@ -561,7 +561,9 @@ export function Inbox() {
               <div
                 className={cn(
                   "flex min-h-0 min-w-0 flex-col",
-                  !current && "max-md:hidden",
+                  !current && "max-sm:hidden",
+                  current &&
+                    "max-sm:fixed max-sm:inset-0 max-sm:z-40 max-sm:bg-surface max-sm:pb-[env(safe-area-inset-bottom)] max-sm:pt-[env(safe-area-inset-top)]",
                 )}
               >
                 {current ? (

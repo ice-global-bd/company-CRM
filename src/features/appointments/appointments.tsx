@@ -557,7 +557,7 @@ export function Appointments() {
           </Button>
         }
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="swipe-row flex flex-wrap gap-2">
         <FilterSelect
           label="Counsellor"
           value={filter.counsellor}

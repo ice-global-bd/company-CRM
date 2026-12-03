@@ -4,18 +4,15 @@ import {
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
-  Menu as MenuIcon,
-  MoreHorizontal,
   Plus,
   Search,
   WifiOff,
   Wrench,
-  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Dialog as RadixDialog, Popover } from "radix-ui";
+import { Popover } from "radix-ui";
 import {
   type ReactNode,
   useEffect,
@@ -49,6 +46,7 @@ import { useStaff } from "@/features/shared/lookups";
 import { TaskDialog } from "@/features/tasks/task-dialogs";
 import { t } from "@/i18n/en";
 import { cn, dayKey } from "@/lib/format";
+import { BottomTabs, CreateButton, HeaderLead, isActive } from "./mobile-nav";
 import { SearchPalette } from "./search-palette";
 
 function useNavBadges(): Partial<Record<BadgeKey, number>> {
@@ -89,27 +87,13 @@ function useNavBadges(): Partial<Record<BadgeKey, number>> {
   };
 }
 
-const isActive = (path: string, href: string) => {
-  if (href === "/" || href === "/finance") return path === href;
-  if (href === "/leads" && path.startsWith("/contacts")) return true;
-  return path === href || path.startsWith(`${href}/`);
-};
-
 /** `rail` = icons only. "auto" shows the rail between 992 and 1199 px. */
-function Sidebar({
-  rail,
-  onNavigate,
-  drawer,
-}: {
-  rail: boolean;
-  onNavigate?: () => void;
-  drawer?: boolean;
-}) {
+function Sidebar({ rail }: { rail: boolean }) {
   const path = usePathname();
   const { role } = usePreferences();
   const badges = useNavBadges();
-  const wide = drawer ? "" : rail ? "hidden" : "lg:max-xl:hidden";
-  const narrow = drawer ? "hidden" : rail ? "" : "hidden lg:max-xl:block";
+  const wide = rail ? "hidden" : "lg:max-xl:hidden";
+  const narrow = rail ? "" : "hidden lg:max-xl:block";
   const link = (item: NavItem) => {
     const active = isActive(path, item.href);
     const count = item.badge ? badges[item.badge] : 0;
@@ -117,7 +101,6 @@ function Sidebar({
       <li key={item.href}>
         <Link
           href={item.href}
-          onClick={onNavigate}
           title={item.label}
           aria-current={active ? "page" : undefined}
           className={cn(
@@ -131,8 +114,8 @@ function Sidebar({
           <span
             className={cn(
               "min-w-0 flex-1 truncate",
-              rail && !drawer && "sr-only",
-              !rail && !drawer && "lg:max-xl:sr-only",
+              rail && "sr-only",
+              !rail && "lg:max-xl:sr-only",
             )}
           >
             {item.label}
@@ -165,7 +148,6 @@ function Sidebar({
     <div className="on-navy flex h-full flex-col bg-navy text-surface">
       <Link
         href="/"
-        onClick={onNavigate}
         className="m-3 flex h-14 shrink-0 items-center justify-center rounded-control bg-surface px-2"
       >
         <Image
@@ -301,7 +283,7 @@ function OfflineBanner() {
 
 type Creating = "lead" | "task" | "appointment" | "invoice" | null;
 
-function TopBar({ onMenu }: { onMenu: () => void }) {
+function TopBar() {
   const router = useRouter();
   const { role } = usePreferences();
   const me = useCurrentUserId();
@@ -344,34 +326,32 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   const name = users.length ? nameOf(me) : "";
 
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] items-center gap-2 border-b border-line bg-surface px-3.5 md:px-5">
-      <IconButton
-        label="Open navigation"
-        icon={MenuIcon}
-        onClick={onMenu}
-        className="lg:hidden"
-      />
+    <header className="app-chrome sticky top-0 z-30 flex h-[calc(56px+env(safe-area-inset-top))] items-center gap-1 border-b border-line bg-surface px-3 pt-[env(safe-area-inset-top)] md:gap-2 md:px-5 lg:h-[72px] lg:pt-0">
+      <HeaderLead />
       <button
         type="button"
         onClick={() => setSearching(true)}
-        className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-control bg-page px-3 text-[14px] text-ink-2 md:max-w-md md:flex-1"
+        aria-label={t.search}
+        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[14px] text-ink-2 lg:max-w-md lg:flex-1 lg:justify-start lg:rounded-control lg:bg-page lg:px-3"
       >
         <Search className="size-4 shrink-0" aria-hidden />
-        <span className="truncate max-md:sr-only">{t.search}</span>
+        <span className="truncate max-lg:sr-only">{t.search}</span>
         <kbd className="ml-auto text-xs max-lg:hidden">Ctrl K</kbd>
       </button>
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+      <div className="flex items-center gap-0.5 sm:gap-2 lg:ml-auto">
         <DevTools />
         {create.length ? (
-          <Menu
-            label={t.create}
-            items={create}
-            trigger={
-              <Button variant="outline" icon={Plus} aria-label={t.create}>
-                <span className="max-md:sr-only">{t.create}</span>
-              </Button>
-            }
-          />
+          <div className="max-lg:hidden">
+            <Menu
+              label={t.create}
+              items={create}
+              trigger={
+                <Button variant="outline" icon={Plus} aria-label={t.create}>
+                  <span className="max-md:sr-only">{t.create}</span>
+                </Button>
+              }
+            />
+          </div>
         ) : null}
         <Popover.Root>
           <Popover.Trigger asChild>
@@ -435,6 +415,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           }
         />
       </div>
+      <CreateButton items={create} />
       {searching ? <SearchPalette onClose={() => setSearching(false)} /> : null}
       {creating === "lead" ? <LeadDialog open onClose={close} /> : null}
       {creating === "task" ? <TaskDialog open onClose={close} /> : null}
@@ -446,19 +427,11 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   );
 }
 
-const bottomItems = ["/", "/leads", "/inbox", "/tasks"];
-
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { role, collapsed } = usePreferences();
-  const [menu, setMenu] = useState(false);
+  const badges = useNavBadges();
   const allowed = accessFor(role, moduleForPath(path)) !== "none";
-  const bottom = navGroups
-    .flatMap((g) => g.items)
-    .filter(
-      (i) =>
-        bottomItems.includes(i.href) && accessFor(role, i.module) !== "none",
-    );
 
   return (
     <div className="min-h-screen">
@@ -489,70 +462,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </aside>
 
-      <RadixDialog.Root open={menu} onOpenChange={setMenu}>
-        <RadixDialog.Portal>
-          <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
-          <RadixDialog.Content
-            aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 w-[min(280px,85vw)] shadow-overlay"
-          >
-            <RadixDialog.Title className="sr-only">
-              Navigation
-            </RadixDialog.Title>
-            <Sidebar rail={false} drawer onNavigate={() => setMenu(false)} />
-            <RadixDialog.Close
-              className="absolute -right-11 top-3 flex size-9 items-center justify-center rounded-control bg-surface"
-              aria-label="Close navigation"
-            >
-              <X className="size-5" aria-hidden />
-            </RadixDialog.Close>
-          </RadixDialog.Content>
-        </RadixDialog.Portal>
-      </RadixDialog.Root>
-
       <div
         className={cn(
           "flex min-w-0 flex-col",
           collapsed ? "lg:pl-[72px]" : "lg:pl-[72px] xl:pl-[264px]",
         )}
       >
-        <TopBar onMenu={() => setMenu(true)} />
+        <TopBar />
         <OfflineBanner />
         <main
           id="main"
-          className="min-w-0 space-y-5 p-3.5 pb-24 sm:pb-8 md:p-5 xl:p-8"
+          className="min-w-0 p-3.5 pb-[calc(env(safe-area-inset-bottom)+160px)] md:p-5 md:pb-[calc(env(safe-area-inset-bottom)+160px)] lg:pb-8 xl:p-8"
         >
           {allowed ? children : <PermissionDenied />}
         </main>
       </div>
 
-      <nav
-        aria-label="Quick"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface sm:hidden"
-      >
-        {bottom.map((i) => (
-          <Link
-            key={i.href}
-            href={i.href}
-            aria-current={isActive(path, i.href) ? "page" : undefined}
-            className={cn(
-              "flex min-h-14 flex-1 flex-col items-center justify-center text-[11px] font-semibold text-navy",
-              isActive(path, i.href) && "border-t-[3px] border-gold bg-pale",
-            )}
-          >
-            <i.icon className="size-5" aria-hidden />
-            {i.label.split(" ")[0]}
-          </Link>
-        ))}
-        <button
-          type="button"
-          onClick={() => setMenu(true)}
-          className="flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center text-[11px] font-semibold text-navy"
-        >
-          <MoreHorizontal className="size-5" aria-hidden />
-          More
-        </button>
-      </nav>
+      <BottomTabs badges={badges} />
     </div>
   );
 }

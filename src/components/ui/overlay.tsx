@@ -4,6 +4,7 @@ import { Dialog as RadixDialog, DropdownMenu } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/format";
 import { Button, IconButton } from "./button";
+import { useSwipeDown } from "./overlay-sheet";
 
 interface OverlayProps {
   open: boolean;
@@ -21,17 +22,30 @@ function Overlay({
   children,
   className,
 }: OverlayProps & { className: string }) {
+  const swipe = useSwipeDown(onClose);
   return (
     <RadixDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
         <RadixDialog.Content
           className={cn(
-            "fixed z-50 flex flex-col bg-surface shadow-overlay",
+            "sheet fixed z-50 flex flex-col bg-surface shadow-overlay",
+            // Below tablet width every overlay is a bottom sheet.
+            "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:rounded-t-[20px]",
             className,
           )}
+          style={swipe.style}
+          onOpenAutoFocus={(e) => {
+            // On touch screens, focus the sheet itself so no keyboard or focus ring pops up.
+            if (!window.matchMedia("(pointer: coarse)").matches) return;
+            e.preventDefault();
+            (e.currentTarget as HTMLElement | null)?.focus();
+          }}
           {...(description ? {} : { "aria-describedby": undefined })}
         >
+          <div {...swipe.handlers} className="touch-none md:hidden" aria-hidden>
+            <span className="mx-auto mt-2 block h-1.5 w-11 rounded-full bg-line-2" />
+          </div>
           <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3">
             <div className="min-w-0">
               <RadixDialog.Title className="text-lg font-bold">
@@ -45,7 +59,9 @@ function Overlay({
             </div>
             <IconButton label="Close" icon={X} onClick={onClose} />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 max-md:pb-[calc(env(safe-area-inset-bottom)+20px)]">
+            {children}
+          </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>
@@ -57,7 +73,7 @@ export function Dialog({ wide, ...props }: OverlayProps & { wide?: boolean }) {
     <Overlay
       {...props}
       className={cn(
-        "inset-0 md:inset-auto md:left-1/2 md:top-1/2 md:max-h-[90vh] md:w-[calc(100vw-40px)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-card",
+        "md:left-1/2 md:top-1/2 md:max-h-[90vh] md:w-[calc(100vw-40px)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-card",
         wide ? "md:max-w-3xl" : "md:max-w-xl",
       )}
     />
@@ -68,7 +84,7 @@ export function Drawer(props: OverlayProps) {
   return (
     <Overlay
       {...props}
-      className="inset-y-0 right-0 w-full md:w-[440px] md:rounded-l-card"
+      className="max-md:h-[92dvh] md:inset-y-0 md:right-0 md:w-[440px] md:rounded-l-card"
     />
   );
 }

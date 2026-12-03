@@ -142,7 +142,7 @@ export function DataTable<T extends { id: string }>({
   return (
     <div className="min-w-0 rounded-card border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
-        <label className="relative min-w-44 flex-1 sm:max-w-72">
+        <label className="relative min-w-44 flex-1 max-sm:basis-full sm:max-w-72">
           <Search
             className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-2"
             aria-hidden
@@ -159,22 +159,26 @@ export function DataTable<T extends { id: string }>({
             className="control !min-h-9 !pl-8"
           />
         </label>
-        {columns
-          .filter((c) => c.filter)
-          .map((c) => (
-            <FilterSelect
-              key={c.id}
-              label={c.header}
-              value={filters[c.id] ?? ""}
-              options={[...new Set(rows.map((r) => String(c.value(r))))]
-                .filter(Boolean)
-                .sort()}
-              onChange={(v) => {
-                setFilters((f) => ({ ...f, [c.id]: v }));
-                reset();
-              }}
-            />
-          ))}
+        {columns.some((c) => c.filter) ? (
+          <div className="swipe-row max-lg:basis-full max-lg:gap-2 lg:contents">
+            {columns
+              .filter((c) => c.filter)
+              .map((c) => (
+                <FilterSelect
+                  key={c.id}
+                  label={c.header}
+                  value={filters[c.id] ?? ""}
+                  options={[...new Set(rows.map((r) => String(c.value(r))))]
+                    .filter(Boolean)
+                    .sort()}
+                  onChange={(v) => {
+                    setFilters((f) => ({ ...f, [c.id]: v }));
+                    reset();
+                  }}
+                />
+              ))}
+          </div>
+        ) : null}
         <div className="ml-auto flex items-center gap-1">
           {toolbar}
           {fixed ? (
@@ -409,12 +413,29 @@ export function DataTable<T extends { id: string }>({
               </tbody>
             </table>
           </div>
-          <ul className="divide-y divide-line md:hidden">
+          <ul className="grid gap-2.5 bg-page p-2.5 sm:grid-cols-2 md:hidden">
             {visible.map((row) => {
               const [first, ...rest] = row.getVisibleCells();
               if (!first) return null;
               return (
-                <li key={row.id} className="p-3">
+                // biome-ignore lint/a11y/useKeyWithClickEvents: the title button is the keyboard route
+                <li
+                  key={row.id}
+                  onClick={(e) => {
+                    const target = e.target as HTMLElement;
+                    if (
+                      !target.closest(
+                        "button, a, input, select, label, [role=menu]",
+                      ) &&
+                      e.currentTarget.contains(target)
+                    )
+                      onOpen?.(row.original);
+                  }}
+                  className={cn(
+                    "min-w-0 rounded-2xl bg-surface p-3.5 shadow-card",
+                    onOpen && "pressable cursor-pointer",
+                  )}
+                >
                   <div className="flex items-start gap-2">
                     {bulkActions ? (
                       <input
@@ -467,11 +488,27 @@ export function DataTable<T extends { id: string }>({
           </ul>
         </>
       )}
+      {total > pagination.pageSize ? (
+        <div className="p-2.5 md:hidden">
+          <Button
+            className="w-full"
+            size="lg"
+            onClick={() =>
+              setPagination((p) => ({
+                pageIndex: 0,
+                pageSize: p.pageSize + 10,
+              }))
+            }
+          >
+            Show more
+          </Button>
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[13px] text-ink-2">
         <span>
           {total} {total === 1 ? "record" : "records"} · Demo data
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-md:hidden">
           <label className="flex items-center gap-1">
             Rows
             <select

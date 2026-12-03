@@ -421,7 +421,7 @@ export function Overview() {
                   href="/finance"
                 />
               </StatGrid>
-              <div className="mt-4 grid gap-4 xs:grid-cols-2">
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4">
                 <StatCard
                   icon={Minus}
                   tone="neutral"

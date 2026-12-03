@@ -157,7 +157,7 @@ export function CashFlow() {
           );
           return (
             <>
-              <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 2xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 2xl:grid-cols-5">
                 {card(
                   "Money received",
                   s.received,

@@ -1,0 +1,94 @@
+/* App-like behaviour on phones, foldables and tablets. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  /* Stops pull-to-refresh and rubber-banding the whole page, like a native app. */
+  overscroll-behavior-y: contain;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+label,
+select,
+[role="tab"],
+[role="menuitem"] {
+  touch-action: manipulation;
+}
+
+/* Navigation and controls should not select text on a long press. */
+.app-chrome,
+.app-chrome a,
+.app-chrome button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  button:not(:disabled):active,
+  .pressable:active {
+    scale: 0.97;
+  }
+}
+
+.no-scrollbar {
+  position: relative;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A single swipeable row of filters below the tablet-landscape width. */
+@media (max-width: 61.99rem) {
+  .swipe-row {
+    /* Keeps screen-reader text inside the row so it cannot widen the page. */
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 2px;
+  }
+  .swipe-row::-webkit-scrollbar {
+    display: none;
+  }
+  .swipe-row > * {
+    flex-shrink: 0;
+  }
+  .swipe-row select {
+    border-radius: 999px;
+    padding-inline: 12px;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.page-enter {
+  animation: page-in 0.18s ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .sheet {
+    animation: sheet-up 0.22s ease-out;
+  }
+}

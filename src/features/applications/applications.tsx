@@ -221,7 +221,7 @@ export function Applications() {
               />
             );
           return (
-            <div className="flex flex-col gap-3 md:flex-row md:overflow-x-auto md:pb-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:snap-x sm:overflow-x-auto sm:pb-2">
               {caseStages.map((stage) => (
                 <section
                   key={stage}
@@ -233,7 +233,7 @@ export function Applications() {
                     );
                     if (c && c.stage !== stage) move(c, stage);
                   }}
-                  className="rounded-card border border-line bg-light md:w-64 md:shrink-0"
+                  className="rounded-card border border-line bg-light sm:w-64 sm:shrink-0 sm:snap-start"
                 >
                   <h2 className="flex justify-between rounded-t-card bg-info-bg px-3 py-2 text-[14px] font-bold">
                     {stage}

@@ -16,6 +16,10 @@ Units 01–12 in `specs/00-build-plan.md`, and the unit 13 checks listed in `han
 
 Owner review feedback: lead board columns can be resized (added beyond the spec, at the owner's request). Table columns can be resized too, in every data table. Fixed avatar initials showing “S0”.
 
+Owner review feedback: app-like layout for phones, foldables and tablets (see ui-context.md).
+Not verified: real devices, touch swipe gestures, home-screen install, dual-screen devices with a hinge gap (no special handling).
+Installing needs HTTPS (a deployment) on Android; no deployment exists yet.
+
 ## In Progress
 
 - None.
@@ -30,7 +34,7 @@ Owner review feedback: lead board columns can be resized (added beyond the spec,
 
 | # | Gap | Source |
 |---|---|---|
-| 1 | Detail drawer always overlays; spec asks for "beside content" at 1400 px and wider | spec 4.1, 12 |
+| 1 | Detail drawer overlays from 768px up (bottom sheet below); spec asks for "beside content" at 1400 px and wider | spec 4.1, 12 |
 | 2 | Only shell strings are in `src/i18n/en.ts`; module text is inline; no Bangla translation | spec 14 |
 | 3 | Table "saved views" not built | spec 3.7 |
 | 4 | Date ranges are presets; no custom range picker | spec 3.9 |

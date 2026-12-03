@@ -26,10 +26,12 @@ export function PageHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-[26px] font-bold leading-9 md:text-[30px] md:leading-[38px]">
+        <h1 className="text-[22px] font-bold leading-8 md:text-[30px] md:leading-[38px]">
           {title}
         </h1>
-        {subtitle ? <p className="text-ink-2">{subtitle}</p> : null}
+        {subtitle ? (
+          <p className="text-ink-2 max-sm:hidden">{subtitle}</p>
+        ) : null}
       </div>
       {actions ? (
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
@@ -54,7 +56,7 @@ export function Card({
   return (
     <section
       className={cn(
-        "min-w-0 rounded-card bg-surface p-4 shadow-card md:p-5",
+        "min-w-0 rounded-2xl bg-surface p-4 shadow-card md:rounded-card md:p-5",
         className,
       )}
     >
@@ -97,11 +99,11 @@ export function StatCard({
     <>
       <span
         className={cn(
-          "flex size-14 shrink-0 items-center justify-center rounded-full",
+          "flex size-9 shrink-0 items-center justify-center rounded-full sm:size-14",
           toneClass[tone],
         )}
       >
-        <Icon className="size-6" aria-hidden />
+        <Icon className="size-5 sm:size-6" aria-hidden />
       </span>
       <span className="min-w-0">
         <span className="flex items-center gap-1 text-[13px] text-ink-2">
@@ -113,7 +115,7 @@ export function StatCard({
             </span>
           ) : null}
         </span>
-        <span className="block break-words text-[26px] font-bold leading-9 tabular-nums 2xl:text-[32px]">
+        <span className="block break-words text-[22px] font-bold leading-8 tabular-nums sm:text-[26px] sm:leading-9 2xl:text-[32px]">
           {value ?? EMPTY}
         </span>
         {hint ? <span className="block text-xs text-ink-2">{hint}</span> : null}
@@ -121,7 +123,7 @@ export function StatCard({
     </>
   );
   const box = cn(
-    "flex min-w-0 items-center gap-3 rounded-card p-4 shadow-card",
+    "pressable flex min-w-0 items-center gap-2.5 rounded-2xl p-3 shadow-card sm:gap-3 sm:rounded-card sm:p-4",
     tinted ? toneClass[tone].split(" ")[0] : "bg-surface",
   );
   return href ? (
@@ -134,7 +136,7 @@ export function StatCard({
 }
 
 export const StatGrid = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 xl:grid-cols-4">
+  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
     {children}
   </div>
 );
@@ -234,7 +236,7 @@ export function Tabs({
       defaultValue={value ? undefined : (initial ?? items[0]?.id)}
       className="min-w-0"
     >
-      <RadixTabs.List className="flex gap-1 overflow-x-auto border-b border-line-2">
+      <RadixTabs.List className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line-2">
         {items.map((t) => (
           <RadixTabs.Trigger
             key={t.id}

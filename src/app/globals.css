@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/mobile.css";
 
 @theme inline {
   --color-navy: var(--brand-navy);
@@ -84,9 +85,12 @@ body {
     color 0.4s;
 }
 
-.btn-fill:hover:not(:disabled) {
-  background-size: 202% 202%;
-  color: var(--surface);
+/* Only where a pointer can hover, so a tapped button does not stay dark. */
+@media (hover: hover) {
+  .btn-fill:hover:not(:disabled) {
+    background-size: 202% 202%;
+    color: var(--surface);
+  }
 }
 
 @media (pointer: coarse) {

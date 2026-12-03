@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Bengali } from "next/font/google";
 import type { ReactNode } from "react";
 import { Providers } from "./providers";
@@ -18,7 +18,19 @@ const bengali = Noto_Sans_Bengali({
 export const metadata: Metadata = {
   title: { default: "ICE Global CRM", template: "%s | ICE Global CRM" },
   robots: { index: false, follow: false },
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: "/favicon.ico", apple: "/icons/apple-180.png" },
+  appleWebApp: { capable: true, title: "ICE CRM", statusBarStyle: "default" },
+  other: { "apple-mobile-web-app-capable": "yes" },
+  formatDetection: { telephone: false },
+};
+
+/** Zoom stays enabled for accessibility. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

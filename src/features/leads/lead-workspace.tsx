@@ -8,7 +8,7 @@ import {
   UserPlus,
   UserRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Avatar,
   ChannelLabel,
@@ -222,15 +222,55 @@ function Board({
     setPreferences({ boardWidths: next });
     setDragging({});
   };
+  const inColumn = (id: string) =>
+    leads.filter(
+      (l) => leadStages.find((s) => s.id === l.stageId)?.column === id,
+    );
+  const countIn = (id: string) => inColumn(id).length;
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  /** On phones a sideways swipe moves to the neighbouring stage. */
+  const swipeStage = (x: number, y: number) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start || window.innerWidth >= 576) return;
+    const dx = x - start.x;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(y - start.y) * 1.5) return;
+    const index =
+      boardColumns.findIndex((c) => c.id === phoneColumn) + (dx < 0 ? 1 : -1);
+    const column = boardColumns[index];
+    if (column) setPhoneColumn(column.id);
+  };
   return (
     <>
-      <div className="md:hidden">
-        <FilterSelect
-          label="Stage"
-          value={phoneColumn}
-          options={boardColumns.map((c): [string, string] => [c.id, c.label])}
-          onChange={(v) => setPhoneColumn(v || "new")}
-        />
+      <div
+        role="tablist"
+        aria-label="Stage"
+        className="app-chrome no-scrollbar -mx-3.5 flex gap-2 overflow-x-auto px-3.5 sm:hidden"
+      >
+        {boardColumns.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="tab"
+            aria-selected={phoneColumn === c.id}
+            onClick={(e) => {
+              setPhoneColumn(c.id);
+              e.currentTarget.scrollIntoView({
+                inline: "center",
+                block: "nearest",
+                behavior: "smooth",
+              });
+            }}
+            className={cn(
+              "min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-semibold",
+              phoneColumn === c.id
+                ? "bg-navy text-surface"
+                : "bg-surface text-ink shadow-card",
+            )}
+          >
+            {c.label} · {countIn(c.id)}
+          </button>
+        ))}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-2 max-md:hidden">
         <p>
@@ -247,7 +287,17 @@ function Board({
           </Button>
         ) : null}
       </div>
-      <div className="flex gap-3 overflow-x-auto pb-2">
+      <div
+        className="flex gap-3 overflow-x-auto pb-2 sm:max-lg:snap-x sm:max-lg:snap-proximity"
+        onTouchStart={(e) => {
+          const point = e.touches[0];
+          touch.current = point ? { x: point.clientX, y: point.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const point = e.changedTouches[0];
+          if (point) swipeStage(point.clientX, point.clientY);
+        }}
+      >
         {boardColumns.map((column) => {
           const items = leads.filter(
             (l) =>
@@ -263,11 +313,11 @@ function Board({
                   : undefined
               }
               className={cn(
-                "relative flex min-w-0 shrink-0 flex-col",
+                "relative flex min-w-0 shrink-0 snap-start flex-col",
                 width
-                  ? "md:w-(--column)"
-                  : "md:w-60 2xl:w-auto 2xl:min-w-52 2xl:flex-1",
-                column.id === phoneColumn ? "w-full" : "max-md:hidden",
+                  ? "sm:w-64 md:w-(--column)"
+                  : "sm:w-64 md:w-60 2xl:w-auto 2xl:min-w-52 2xl:flex-1",
+                column.id === phoneColumn ? "w-full" : "max-sm:hidden",
               )}
             >
               <section
@@ -549,7 +599,7 @@ export function LeadWorkspace() {
           value={some(all.filter((l) => !l.ownerId).length)}
         />
       </StatGrid>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="swipe-row flex flex-wrap items-center gap-2">
         <Segmented
           label="View"
           value={view}

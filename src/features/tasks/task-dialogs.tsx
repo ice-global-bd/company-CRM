@@ -246,7 +246,7 @@ export function CompleteTaskDialog({
         />
       ) : null}
       {next ? (
-        <div className="fixed bottom-20 right-3 z-30 max-w-sm rounded-card border border-line bg-surface p-4 shadow-overlay sm:bottom-4">
+        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+150px)] right-3 z-30 max-w-sm rounded-card border border-line bg-surface p-4 shadow-overlay lg:bottom-4">
           <p className="font-bold">Create next follow-up?</p>
           <div className="mt-2 flex justify-end gap-3">
             <button

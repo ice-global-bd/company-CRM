@@ -41,8 +41,13 @@ Own components in `src/components/ui/` on Radix primitives. Preview all of them 
 
 ## Layout Patterns
 
-- Sidebar 264px, collapses to 72px; off-canvas below 992px; bottom bar at 575px and below.
-- Top bar 72px: demo ribbon, search (Ctrl/Cmd+K), Create menu, notifications, user menu.
+- Sidebar 264px, collapses to 72px, from 992px up.
+- Below 992px the CRM behaves like an app (owner request, replaces the spec's off-canvas menu): compact header with back button, bottom tab bar (4 tabs on phones, 6 from 576px) plus "More" menu sheet, floating Create button, safe-area padding.
+- Below 768px dialogs and drawers are bottom sheets with swipe-down to close.
+- Below 576px: lead board shows one stage with stage tabs and sideways swipe; an open inbox thread is full screen. From 576px (unfolded foldables) the inbox has two panes and boards scroll sideways.
+- Installable: `src/app/manifest.ts`, icons in `public/icons/` (made from the official mark on white; needs owner approval). No offline mode.
+- App-like CSS lives in `src/styles/mobile.css`.
+- Top bar 72px (desktop): demo ribbon, search (Ctrl/Cmd+K), Create menu, notifications, user menu.
 - Drawer 440px, right side; full screen on phones. (Spec asks "beside content at 1400px+"; currently overlays at all widths — see tracker.)
 - Lead board columns are resizable from 768px up (drag, arrow keys, double-click to reset; 200–560px).
 - Table columns are resizable from 768px up (shared `DataTable`): automatic until first resize; 80–640px; double-click a bar or use Reset column widths.

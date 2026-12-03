@@ -56,7 +56,7 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-3 bottom-20 z-70 flex flex-col items-end gap-2 sm:bottom-4"
+      className="pointer-events-none fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-70 flex flex-col items-end gap-2 lg:bottom-4"
     >
       {list.map((t) => (
         <div
