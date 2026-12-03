@@ -1,5 +1,4 @@
 "use client";
-import { Users } from "lucide-react";
 import { useState } from "react";
 import {
   Avatar,
@@ -48,7 +47,6 @@ export function Gallery() {
   return (
     <>
       <PageHeader
-        eyebrow="Development"
         title="Component gallery"
         subtitle="Design system primitives."
       />
@@ -91,13 +89,8 @@ export function Gallery() {
         </details>
       </Card>
       <StatGrid>
-        <StatCard
-          icon={Users}
-          label="With value"
-          value={12}
-          hint="This month"
-        />
-        <StatCard icon={Users} label="Empty" />
+        <StatCard label="With value" value={12} hint="This month" />
+        <StatCard label="Empty" />
       </StatGrid>
       <Notice>Changes recorded with user, time and action.</Notice>
       <Card title="Overlays">

@@ -1,12 +1,5 @@
 "use client";
-import {
-  ArrowDown,
-  BarChart3,
-  Download,
-  FileText,
-  RotateCcw,
-  Wallet,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button, LinkButton } from "@/components/ui/button";
@@ -84,7 +77,6 @@ export function CashFlow() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Cash flow"
         subtitle="Actual money movement, kept apart from forecasts."
         actions={
@@ -138,61 +130,26 @@ export function CashFlow() {
               status: e.status,
             })),
           ].sort((a, b) => b.at.localeCompare(a.at));
-          const card = (
-            label: string,
-            value: Money | null,
-            icon: typeof Wallet,
-            tone: "success" | "warning" | "danger" | "info" | "neutral",
-            href: string,
-          ) => (
+          const card = (label: string, value: Money | null, href: string) => (
             <StatCard
-              tinted
               label={label}
-              icon={icon}
-              tone={tone}
               href={href}
               value={value && formatMoney(value)}
-              hint={value ? `${range} · demo figure` : range}
+              hint={value ? `${range}, demo figure` : range}
             />
           );
           return (
             <>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 2xl:grid-cols-5">
-                {card(
-                  "Money received",
-                  s.received,
-                  ArrowDown,
-                  "success",
-                  "/finance/payments",
-                )}
+              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-[var(--card-edge)] bg-surface 2xl:grid-cols-5">
+                {card("Money received", s.received, "/finance/payments")}
                 {card(
                   "Outstanding invoices",
                   s.outstanding,
-                  FileText,
-                  "warning",
                   "/finance/invoices",
                 )}
-                {card(
-                  "Expenses",
-                  s.expenses,
-                  Wallet,
-                  "danger",
-                  "/finance/expenses",
-                )}
-                {card(
-                  "Refunds",
-                  s.refunds,
-                  RotateCcw,
-                  "neutral",
-                  "/finance/payments",
-                )}
-                {card(
-                  "Net cash movement",
-                  s.net,
-                  BarChart3,
-                  "info",
-                  "/reports/cash-movement",
-                )}
+                {card("Expenses", s.expenses, "/finance/expenses")}
+                {card("Refunds", s.refunds, "/finance/payments")}
+                {card("Net cash movement", s.net, "/reports/cash-movement")}
               </div>
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
                 <Card title="Cash movement">

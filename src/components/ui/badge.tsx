@@ -1,12 +1,10 @@
 import {
-  Circle,
   type LucideIcon,
   Mail,
   MessageCircle,
   MessageSquare,
   PenLine,
   Share2,
-  Sparkles,
 } from "lucide-react";
 import { channelLabels, leadStages } from "@/config/lists";
 import { statusTones } from "@/config/status";
@@ -34,16 +32,13 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        toneClass[tone],
+        "inline-flex max-w-full items-center rounded-[3px] px-1.5 text-xs font-medium leading-5",
+        tone === "neutral"
+          ? "text-ink-2 ring-1 ring-line-2 ring-inset"
+          : toneClass[tone],
         className,
       )}
     >
-      {tone === "ai" ? (
-        <Sparkles className="size-3 shrink-0" aria-hidden />
-      ) : (
-        <Circle className="size-1.5 shrink-0 fill-current" aria-hidden />
-      )}
       <span className="truncate">{children}</span>
     </span>
   );

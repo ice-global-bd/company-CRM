@@ -46,7 +46,6 @@ export function AuditLog() {
   return (
     <>
       <PageHeader
-        eyebrow="Admin"
         title="Audit log"
         subtitle="Read-only record of actions. Demo entries."
       />

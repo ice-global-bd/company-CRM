@@ -29,6 +29,15 @@ Values are under `:root[data-theme="dark"]` in `tokens.css`; `data-theme` is set
 Roles: `navy` = navy as text/outline (light blue in dark), `brand` = navy fill, `sidebar`, `on-brand`, `on-gold`, `plate` (logo backing), `scrim`.
 Never use `text-surface` for white text. The chatbot preview and document mock stay light.
 
+## Surface style (owner request, 3 December 2026)
+
+The first look read as generic. These rules replace parts of spec 3.2–3.8 and the concept screens:
+- Flat panels with a hairline edge; no soft drop shadows on cards. Card radius 6px.
+- Figures share one ruled panel (`StatGrid`); no icon circles or tinted tiles. Red only when a figure needs action.
+- No eyebrow labels, no all-caps labels, no decorative dots or sparkles in tags.
+- Colour marks what needs attention (overdue, due, consent, handoff).
+- Board cards: no avatar circles; flags are short coloured text.
+
 ## Typography
 
 Inter 400/500/600/700 with Noto Sans Bengali fallback (`next/font`). Scale: spec 3.2. Sentence case.

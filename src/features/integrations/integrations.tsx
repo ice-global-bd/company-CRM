@@ -331,7 +331,6 @@ export function Integrations() {
   return (
     <>
       <PageHeader
-        eyebrow="AI & channels"
         title="Integrations & logs"
         subtitle="Display only. Nothing is connected."
       />
@@ -439,12 +438,10 @@ export function Integrations() {
                     <>
                       <StatGrid>
                         <StatCard
-                          icon={Plug}
                           label="Conversations (demo)"
                           value={convs.length || undefined}
                         />
                         <StatCard
-                          icon={Plug}
                           label="Handoffs (demo)"
                           value={hos.length || undefined}
                           hint={
@@ -453,11 +450,8 @@ export function Integrations() {
                               : undefined
                           }
                         />
-                        <StatCard icon={Plug} label="Unanswered questions" />
-                        <StatCard
-                          icon={Plug}
-                          label="Abstentions, flags and errors"
-                        />
+                        <StatCard label="Unanswered questions" />
+                        <StatCard label="Abstentions, flags and errors" />
                       </StatGrid>
                       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                         <Card title="By channel">

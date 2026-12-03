@@ -20,7 +20,6 @@ export function ReportIndex() {
   return (
     <>
       <PageHeader
-        eyebrow="Insight"
         title="Reports"
         subtitle="Every rate states its period, base count and method."
       />

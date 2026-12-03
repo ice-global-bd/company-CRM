@@ -1,22 +1,4 @@
 "use client";
-import {
-  ArrowDown,
-  BarChart3,
-  CalendarDays,
-  CalendarX,
-  CircleCheck,
-  Clock,
-  FileText,
-  Hourglass,
-  Minus,
-  Plug,
-  ShieldAlert,
-  TrendingUp,
-  UserPlus,
-  UserRound,
-  Users,
-  Wallet,
-} from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { ChannelLabel, StatusBadge } from "@/components/ui/badge";
@@ -36,7 +18,6 @@ import {
   channelLabels,
   destinations,
   leadStages,
-  roleLabels,
   services,
 } from "@/config/lists";
 import { useFinanceSummary, useList } from "@/data";
@@ -89,9 +70,7 @@ export function Overview() {
   return (
     <>
       <PageHeader
-        eyebrow={roleLabels[role]}
         title={title}
-        subtitle="Business activity at a glance. All figures come from demo records."
         actions={
           <FilterSelect
             label="Date range"
@@ -168,7 +147,6 @@ export function Overview() {
           const stat = (
             label: string,
             value: number | undefined,
-            icon: typeof Users,
             href: string,
             definition?: string,
             tone: "info" | "warning" | "danger" | "success" = "info",
@@ -177,11 +155,9 @@ export function Overview() {
               key={label}
               label={label}
               value={value}
-              icon={icon}
               href={href}
               definition={definition}
               tone={tone}
-              hint={range}
             />
           );
 
@@ -190,20 +166,17 @@ export function Overview() {
               stat(
                 "Total leads",
                 count(allLeads.filter((l) => inRange(l.createdAt)).length),
-                Users,
                 "/leads",
               ),
               stat(
                 "New leads",
                 count(fresh.length),
-                UserPlus,
                 "/leads",
                 "Unique enquiries after duplicate resolution, by source",
               ),
               stat(
                 "Unassigned",
                 count(unassigned.length),
-                UserRound,
                 "/leads",
                 undefined,
                 "warning",
@@ -211,7 +184,6 @@ export function Overview() {
               stat(
                 "Pending follow-ups",
                 count(due.length),
-                Clock,
                 "/tasks",
                 "Open follow-ups due today or earlier",
                 "warning",
@@ -219,27 +191,15 @@ export function Overview() {
               stat(
                 "Follow-ups overdue",
                 count(overdue.length),
-                Hourglass,
                 "/tasks",
                 undefined,
                 "danger",
               ),
-              stat(
-                "Appointments today",
-                count(todays.length),
-                CalendarDays,
-                "/appointments",
-              ),
-              stat(
-                "Active clients",
-                count(active.length),
-                TrendingUp,
-                "/leads",
-              ),
+              stat("Appointments today", count(todays.length), "/appointments"),
+              stat("Active clients", count(active.length), "/leads"),
               stat(
                 "Converted leads",
                 count(won.length),
-                CircleCheck,
                 "/leads",
                 "Leads in the Won stage; not an admission or visa result",
                 "success",
@@ -253,13 +213,11 @@ export function Overview() {
                     (l) => l.ownerId === me && l.stageId === "new",
                   ).length,
                 ),
-                UserPlus,
                 "/leads",
               ),
               stat(
                 "My follow-ups due",
                 count(due.length),
-                Clock,
                 "/tasks",
                 undefined,
                 "warning",
@@ -267,7 +225,6 @@ export function Overview() {
               stat(
                 "My consultations today",
                 count(todays.length),
-                CalendarDays,
                 "/appointments",
               ),
               stat(
@@ -276,16 +233,14 @@ export function Overview() {
                   myTasks.filter((t) => t.state === "Waiting for client")
                     .length,
                 ),
-                Hourglass,
                 "/tasks",
               ),
             ],
             ops: [
-              stat("New leads", count(fresh.length), UserPlus, "/leads"),
+              stat("New leads", count(fresh.length), "/leads"),
               stat(
                 "Unassigned",
                 count(unassigned.length),
-                UserRound,
                 "/leads",
                 undefined,
                 "warning",
@@ -293,7 +248,6 @@ export function Overview() {
               stat(
                 "Overdue tasks",
                 count(overdue.length),
-                Clock,
                 "/tasks",
                 undefined,
                 "danger",
@@ -301,7 +255,6 @@ export function Overview() {
               stat(
                 "No-shows",
                 count(appts.filter((a) => a.status === "No-show").length),
-                CalendarX,
                 "/appointments",
                 undefined,
                 "danger",
@@ -311,7 +264,6 @@ export function Overview() {
               stat(
                 "Leads from channels",
                 count(allLeads.filter((l) => inRange(l.createdAt)).length),
-                Users,
                 "/reports/source-channel",
               ),
               stat(
@@ -323,7 +275,6 @@ export function Overview() {
                     ),
                   ).length,
                 ),
-                CircleCheck,
                 "/reports/lead-quality",
                 "Leads meeting documented operational criteria; not an admission result",
                 "success",
@@ -331,7 +282,6 @@ export function Overview() {
               <StatCard
                 key="rate"
                 label="Booking rate"
-                icon={TrendingUp}
                 hint="Needs a server-side calculation"
                 definition="Booked ÷ qualified leads, with period stated"
               />,
@@ -340,7 +290,6 @@ export function Overview() {
               stat(
                 "Active users",
                 staff.filter((u) => u.status === "Active").length || undefined,
-                Users,
                 "/admin/team",
               ),
               stat(
@@ -348,7 +297,6 @@ export function Overview() {
                 staff.length
                   ? staff.filter((u) => u.status === "Invited").length
                   : undefined,
-                UserRound,
                 "/admin/team",
                 undefined,
                 "warning",
@@ -358,7 +306,6 @@ export function Overview() {
                 fails.length
                   ? fails.filter((f) => f.state === "Failed").length
                   : undefined,
-                Plug,
                 "/integrations",
                 undefined,
                 "danger",
@@ -368,7 +315,6 @@ export function Overview() {
                 auditRows.length
                   ? auditRows.filter((a) => a.source === "system").length
                   : undefined,
-                ShieldAlert,
                 "/admin/audit",
                 undefined,
                 "warning",
@@ -387,17 +333,13 @@ export function Overview() {
             >
               <StatGrid>
                 <StatCard
-                  tinted
                   tone="success"
-                  icon={ArrowDown}
                   label="Money received"
                   value={finance.received && formatMoney(finance.received)}
                   href="/finance/payments"
                 />
                 <StatCard
-                  tinted
                   tone="warning"
-                  icon={FileText}
                   label="Outstanding invoices"
                   value={
                     finance.outstanding && formatMoney(finance.outstanding)
@@ -405,17 +347,13 @@ export function Overview() {
                   href="/finance/invoices"
                 />
                 <StatCard
-                  tinted
                   tone="danger"
-                  icon={Wallet}
                   label="Expenses"
                   value={finance.expenses && formatMoney(finance.expenses)}
                   href="/finance/expenses"
                 />
                 <StatCard
-                  tinted
                   tone="info"
-                  icon={BarChart3}
                   label="Net cash movement"
                   value={finance.net && formatMoney(finance.net)}
                   href="/finance"
@@ -423,14 +361,13 @@ export function Overview() {
               </StatGrid>
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4">
                 <StatCard
-                  icon={Minus}
                   tone="neutral"
                   label="Refunds"
                   value={finance.refunds && formatMoney(finance.refunds)}
                   href="/finance/payments"
                 />
-                <div className="rounded-card border border-dashed border-line-3 p-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.11em] text-navy">
+                <div className="border-l-[3px] border-dashed border-line-3 px-3 py-1">
+                  <p className="text-[13px] font-semibold text-ink">
                     Forecast — not collected
                   </p>
                   <p className="text-[26px] font-bold">

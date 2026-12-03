@@ -52,9 +52,7 @@ const published: Settings = {
 function Preview({ s }: { s: Settings }) {
   return (
     <div className="space-y-3">
-      <p className="text-xs font-bold uppercase tracking-[0.11em] text-navy">
-        Live preview
-      </p>
+      <p className="text-[13px] font-semibold text-ink">Live preview</p>
       <div
         data-theme="light"
         className="text-ink flex h-[640px] w-full max-w-[400px] flex-col overflow-hidden rounded-card bg-surface shadow-overlay"
@@ -189,7 +187,6 @@ export function ChatbotSettings() {
   return (
     <>
       <PageHeader
-        eyebrow="AI & channels"
         title="Chatbot settings"
         subtitle="Draft, review the differences, then publish."
         actions={

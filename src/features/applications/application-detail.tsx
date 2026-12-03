@@ -227,11 +227,10 @@ export function ApplicationDetail({ id }: { id: string }) {
               / {c.id}
             </nav>
             <PageHeader
-              eyebrow={c.serviceType}
               title={leadName(people, c.leadId)}
               subtitle={[c.country, c.university, c.programme]
                 .filter(Boolean)
-                .join(" • ")}
+                .join(", ")}
               actions={
                 <label className="flex items-center gap-2 text-[13px] font-semibold">
                   Stage

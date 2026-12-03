@@ -23,7 +23,6 @@ import { useList, useSave } from "@/data";
 import type { KnowledgeRecord, Source } from "@/data/types";
 import { useAccess } from "@/features/shared/lookups";
 import { formatDate, fromDhakaInput } from "@/lib/format";
-import { BookOpen, CircleAlert, CircleCheck, Clock } from "lucide-react";
 
 type Spec = [label: string, type?: FieldSpec["type"]];
 /** Structured fields per record type (spec 10.10). Numeric values use numeric inputs. */
@@ -272,7 +271,6 @@ export function Knowledge() {
   return (
     <>
       <PageHeader
-        eyebrow="AI & channels"
         title="Knowledge base"
         subtitle={
           access === "limited"
@@ -317,25 +315,21 @@ export function Knowledge() {
                       <>
                         <StatGrid>
                           <StatCard
-                            icon={CircleCheck}
                             tone="success"
                             label="Verified"
                             value={count("Verified")}
                           />
                           <StatCard
-                            icon={Clock}
                             tone="warning"
                             label="Due for review"
                             value={count("Due for review")}
                           />
                           <StatCard
-                            icon={CircleAlert}
                             tone="danger"
                             label="Outdated"
                             value={count("Outdated")}
                           />
                           <StatCard
-                            icon={BookOpen}
                             tone="neutral"
                             label="Unverified"
                             value={count("Unverified")}

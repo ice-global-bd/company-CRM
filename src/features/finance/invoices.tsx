@@ -312,7 +312,6 @@ export function Invoices() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Invoices & receipts"
         actions={
           canPost ? (

@@ -74,7 +74,6 @@ export function Team() {
   return (
     <>
       <PageHeader
-        eyebrow="Admin"
         title="Team & access"
         actions={
           full ? (

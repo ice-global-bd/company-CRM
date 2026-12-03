@@ -8,29 +8,22 @@ import { cn, EMPTY, formatDateTime } from "@/lib/format";
 import { toneClass } from "./badge";
 
 export function PageHeader({
-  eyebrow,
   title,
   subtitle,
   actions,
 }: {
-  eyebrow?: string;
   title: string;
   subtitle?: string;
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line-2 pb-3 md:pb-4">
       <div className="min-w-0">
-        {eyebrow ? (
-          <p className="text-xs font-bold uppercase tracking-[0.11em] text-navy">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="text-[22px] font-bold leading-8 md:text-[30px] md:leading-[38px]">
+        <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.015em] md:text-2xl md:leading-8">
           {title}
         </h1>
         {subtitle ? (
-          <p className="text-ink-2 max-sm:hidden">{subtitle}</p>
+          <p className="text-[14px] text-ink-2 max-sm:hidden">{subtitle}</p>
         ) : null}
       </div>
       {actions ? (
@@ -56,13 +49,13 @@ export function Card({
   return (
     <section
       className={cn(
-        "min-w-0 rounded-2xl bg-surface p-4 shadow-card md:rounded-card md:p-5",
+        "min-w-0 rounded-card bg-surface p-4 shadow-card",
         className,
       )}
     >
       {title || action ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold leading-[26px]">{title}</h2>
+          <h2 className="text-[15px] font-semibold leading-6">{title}</h2>
           {action}
         </div>
       ) : null}
@@ -76,58 +69,49 @@ export function Card({
   );
 }
 
+/** One figure in a `StatGrid`. Colour appears only when the figure needs action. */
 export function StatCard({
   label,
   value,
-  icon: Icon,
-  tone = "info",
+  tone,
   hint,
   href,
   definition,
-  tinted,
 }: {
   label: string;
   value?: ReactNode;
-  icon: LucideIcon;
   tone?: Tone;
   hint?: string;
   href?: string;
   definition?: string;
-  tinted?: boolean;
 }) {
+  const alert = tone === "danger" && !!value;
   const body = (
     <>
+      <span className="flex items-center gap-1 text-[13px] text-ink-2">
+        {label}
+        {definition ? (
+          <span title={definition}>
+            <Info className="size-3.5" aria-hidden />
+            <span className="sr-only">{definition}</span>
+          </span>
+        ) : null}
+      </span>
       <span
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-full sm:size-14",
-          toneClass[tone],
+          "block break-words text-[24px] font-semibold leading-8 tracking-[-0.02em] tabular-nums md:text-[28px] md:leading-9",
+          alert && "text-danger",
         )}
       >
-        <Icon className="size-5 sm:size-6" aria-hidden />
+        {value ?? EMPTY}
       </span>
-      <span className="min-w-0">
-        <span className="flex items-center gap-1 text-[13px] text-ink-2">
-          {label}
-          {definition ? (
-            <span title={definition}>
-              <Info className="size-3.5" aria-hidden />
-              <span className="sr-only">{definition}</span>
-            </span>
-          ) : null}
-        </span>
-        <span className="block break-words text-[22px] font-bold leading-8 tabular-nums sm:text-[26px] sm:leading-9 2xl:text-[32px]">
-          {value ?? EMPTY}
-        </span>
-        {hint ? <span className="block text-xs text-ink-2">{hint}</span> : null}
-      </span>
+      {hint ? <span className="block text-xs text-ink-2">{hint}</span> : null}
     </>
   );
-  const box = cn(
-    "pressable flex min-w-0 items-center gap-2.5 rounded-2xl p-3 shadow-card sm:gap-3 sm:rounded-card sm:p-4",
-    tinted ? toneClass[tone].split(" ")[0] : "bg-surface",
-  );
+  // Neighbouring edges overlap into single dividing lines.
+  const box = "block min-w-0 bg-surface px-4 py-3 shadow-card";
   return href ? (
-    <Link href={href} className={cn(box, "hover:shadow-raised")}>
+    <Link href={href} className={cn(box, "pressable hover:bg-pale")}>
       {body}
     </Link>
   ) : (
@@ -135,8 +119,9 @@ export function StatCard({
   );
 }
 
+/** Figures share one ruled panel, like a summary line, not separate tiles. */
 export const StatGrid = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
+  <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-[var(--card-edge)] bg-surface md:grid-cols-4">
     {children}
   </div>
 );
@@ -155,11 +140,11 @@ export function Notice({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-card px-4 py-3 text-[13px]",
+        "flex flex-wrap items-center gap-3 border-l-[3px] border-current px-3 py-2.5 text-[13px]",
         toneClass[tone],
       )}
     >
-      <Icon className="size-5 shrink-0" aria-hidden />
+      <Icon className="size-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">{children}</div>
       {action}
     </div>

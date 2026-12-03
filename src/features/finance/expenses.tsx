@@ -73,7 +73,6 @@ export function Expenses() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Expenses"
         actions={
           canPost ? (

@@ -91,7 +91,6 @@ export function DocumentReview({ id }: { id: string }) {
               / {doc.name}
             </nav>
             <PageHeader
-              eyebrow={doc.category}
               title={doc.name}
               subtitle={leadName(people, doc.leadId)}
               actions={

@@ -140,7 +140,6 @@ export function SettingsView() {
   return (
     <>
       <PageHeader
-        eyebrow="Admin"
         title="Settings"
         subtitle="Configuration placeholders. Company facts are left empty until supplied."
       />

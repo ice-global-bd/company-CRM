@@ -105,13 +105,13 @@ function Sidebar({ rail }: { rail: boolean }) {
           title={item.label}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[14px] font-medium",
+            "relative flex min-h-9 items-center gap-3 rounded-control px-3 text-[14px] pointer-coarse:min-h-11",
             active
-              ? "bg-gold font-bold text-on-gold"
+              ? "bg-gold font-semibold text-on-gold"
               : "text-on-brand hover:bg-on-brand/10",
           )}
         >
-          <item.icon className="size-5 shrink-0" aria-hidden />
+          <item.icon className="size-[18px] shrink-0" aria-hidden />
           <span
             className={cn(
               "min-w-0 flex-1 truncate",
@@ -125,8 +125,8 @@ function Sidebar({ rail }: { rail: boolean }) {
             <>
               <span
                 className={cn(
-                  "rounded-full px-1.5 text-[11px] font-bold",
-                  active ? "bg-on-gold text-on-brand" : "bg-on-brand/20",
+                  "text-xs tabular-nums",
+                  active ? "font-semibold" : "text-on-brand/75",
                   wide,
                 )}
               >
@@ -174,10 +174,7 @@ function Sidebar({ rail }: { rail: boolean }) {
           return (
             <div key={group.title} className="mt-3 first:mt-0">
               <p
-                className={cn(
-                  "px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.11em] text-on-brand/70",
-                  wide,
-                )}
+                className={cn("px-3 pb-1 pt-1 text-xs text-on-brand/65", wide)}
               >
                 {group.title}
               </p>

@@ -110,7 +110,7 @@ function MoreSheet({
           if (!items.length) return null;
           return (
             <section key={group.title}>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.11em] text-navy">
+              <h3 className="mb-2 text-[13px] font-semibold text-ink">
                 {group.title}
               </h3>
               <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -146,7 +146,7 @@ function MoreSheet({
           );
         })}
         <section>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.11em] text-navy">
+          <h3 className="mb-2 text-[13px] font-semibold text-ink">
             Appearance
           </h3>
           <ThemeChoice />

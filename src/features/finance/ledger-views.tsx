@@ -40,7 +40,6 @@ export function Reconciliation() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Reconciliation"
         subtitle="Read view. Matching happens in the accounting source."
         actions={<LinkButton href="/finance">Cash flow</LinkButton>}
@@ -90,7 +89,6 @@ export function ClientAccounts() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Client accounts"
         subtitle="Financial records by student or client. Client identity only, no counselling notes."
         actions={<LinkButton href="/finance">Cash flow</LinkButton>}

@@ -18,36 +18,31 @@ export const leadStages: {
 ];
 
 export const boardColumns = [
-  { id: "new", label: "New", dropStage: "new", tint: "bg-info-bg" },
+  { id: "new", label: "New", dropStage: "new" },
   {
     id: "contacted",
     label: "Contacted",
     dropStage: "contacted",
-    tint: "bg-info-bg",
   },
   {
     id: "qualified",
     label: "Qualified",
     dropStage: "qualified",
-    tint: "bg-success-bg",
   },
   {
     id: "booked",
     label: "Consultation booked",
     dropStage: "booked",
-    tint: "bg-ai-bg",
   },
   {
     id: "proposal",
     label: "Proposal",
     dropStage: "proposal",
-    tint: "bg-ai-bg",
   },
   {
     id: "closed",
     label: "Won / Closed",
     dropStage: "won",
-    tint: "bg-success-bg",
   },
 ] as const;
 

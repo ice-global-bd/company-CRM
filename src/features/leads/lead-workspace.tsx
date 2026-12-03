@@ -1,20 +1,7 @@
 "use client";
-import {
-  CalendarDays,
-  Clock,
-  Handshake,
-  Plus,
-  Sparkles,
-  UserPlus,
-  UserRound,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
-import {
-  Avatar,
-  ChannelLabel,
-  ConsentBadge,
-  StageBadge,
-} from "@/components/ui/badge";
+import { ChannelLabel, ConsentBadge, StageBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   FilterSelect,
@@ -121,28 +108,42 @@ function BoardCard({
         ? "Due today"
         : null
     : null;
+  const flags: [string, string][] = [];
+  if (handoff) flags.push(["Handoff waiting", "text-warning"]);
+  if (lead.consent.status !== "Given")
+    flags.push([
+      `Consent ${lead.consent.status.toLowerCase()}`,
+      lead.consent.status === "Withdrawn" ? "text-danger" : "text-warning",
+    ]);
+  if (["nurture", "lost", "won"].includes(lead.stageId))
+    flags.push([
+      leadStages.find((s) => s.id === lead.stageId)?.label ?? lead.stageId,
+      "text-ink-2",
+    ]);
   return (
     <li
       draggable
       onDragStart={onDrag}
-      className="cursor-grab rounded-card bg-surface p-2.5 shadow-card hover:shadow-raised"
+      className={cn(
+        "cursor-grab rounded-card bg-surface py-2 pl-3 pr-1 shadow-card hover:shadow-raised",
+        due === "Overdue" && "border-l-[3px] border-red pl-2.5",
+      )}
     >
-      <div className="flex items-start gap-2">
-        <Avatar name={lead.fullName} />
+      <div className="flex items-start gap-1">
         <button
           type="button"
           onClick={onOpen}
           className="min-w-0 flex-1 cursor-pointer text-left"
         >
-          <span className="block break-words text-[13px] font-semibold leading-5">
+          <span className="block break-words text-[14px] font-semibold leading-5">
             {lead.fullName}
           </span>
-          <span className="block text-xs text-ink-2">
+          <span className="block text-[13px] leading-5 text-ink-2">
             {[lead.destination, lead.type === "work" ? occupation : lead.level]
               .filter(Boolean)
-              .join(" • ") || "Not sure"}
+              .join(", ") || "Not sure"}
           </span>
-          <span className="block text-xs text-ink-2">
+          <span className="block text-[13px] leading-5 text-ink-2">
             {lead.intake ? `${lead.intake} intake` : typeLabel(lead)}
           </span>
         </button>
@@ -159,40 +160,37 @@ function BoardCard({
           ]}
         />
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+      <div className="mt-1.5 flex items-center gap-1.5 pr-2 text-xs text-ink-2">
         <ChannelLabel channel={lead.source} iconOnly />
-        <Avatar name={owner} size="sm" />
+        <span className="min-w-0 flex-1 truncate">{owner}</span>
+        {lead.fromChatbot ? (
+          <abbr
+            title="From chatbot"
+            className="font-semibold text-ai no-underline"
+          >
+            AI
+          </abbr>
+        ) : null}
         {due ? (
           <span
             className={cn(
-              "rounded-full px-2 font-semibold",
-              due === "Overdue"
-                ? "bg-danger-bg text-danger"
-                : "bg-warning-bg text-warning",
+              "shrink-0 font-semibold",
+              due === "Overdue" ? "text-danger" : "text-warning",
             )}
           >
             {due}
           </span>
         ) : null}
-        {lead.fromChatbot ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-ai-bg px-2 font-semibold text-ai">
-            <Sparkles className="size-3" aria-hidden />
-            AI
-          </span>
-        ) : null}
-        {handoff ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 font-semibold text-warning">
-            <Handshake className="size-3" aria-hidden />
-            Handoff
-          </span>
-        ) : null}
-        {lead.consent.status !== "Given" ? (
-          <ConsentBadge consent={lead.consent} />
-        ) : null}
-        {["nurture", "lost", "won"].includes(lead.stageId) ? (
-          <StageBadge stageId={lead.stageId} />
-        ) : null}
       </div>
+      {flags.length ? (
+        <ul className="mt-0.5 flex flex-wrap gap-x-3 pr-2 text-xs font-medium">
+          {flags.map(([text, color]) => (
+            <li key={text} className={color}>
+              {text}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </li>
   );
 }
@@ -262,7 +260,7 @@ function Board({
               });
             }}
             className={cn(
-              "min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-semibold",
+              "min-h-11 shrink-0 cursor-pointer rounded-control px-3.5 text-[13px] font-semibold",
               phoneColumn === c.id
                 ? "bg-brand text-on-brand"
                 : "bg-surface text-ink shadow-card",
@@ -272,12 +270,8 @@ function Board({
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-2 max-md:hidden">
-        <p>
-          Drag the bar at a column’s edge to widen it. Double-click the bar to
-          reset.
-        </p>
-        {Object.keys(boardWidths).length ? (
+      {Object.keys(boardWidths).length ? (
+        <div className="flex justify-end max-md:hidden">
           <Button
             variant="ghost"
             size="sm"
@@ -285,8 +279,8 @@ function Board({
           >
             Reset column widths
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <div
         className="flex gap-3 overflow-x-auto pb-2 sm:max-lg:snap-x sm:max-lg:snap-proximity"
         onTouchStart={(e) => {
@@ -341,22 +335,21 @@ function Board({
                     move(lead, column.dropStage);
                 }}
                 className={cn(
-                  "min-w-0 flex-1 rounded-card border bg-light",
-                  over === column.id ? "border-navy" : "border-line",
+                  "min-w-0 flex-1 border-t-[3px] bg-neutral-bg/50",
+                  over === column.id
+                    ? "border-gold bg-pale"
+                    : column.id === "closed"
+                      ? "border-line-3"
+                      : "border-navy",
                 )}
               >
-                <header
-                  className={cn(
-                    "flex items-center justify-between rounded-t-card px-3 py-2.5",
-                    column.tint,
-                  )}
-                >
-                  <h2 className="text-[14px] font-bold">{column.label}</h2>
-                  <span className="rounded-full bg-surface px-2 text-xs font-bold">
+                <header className="flex items-baseline justify-between gap-2 px-2.5 py-2">
+                  <h2 className="text-[13px] font-semibold">{column.label}</h2>
+                  <span className="text-[13px] tabular-nums text-ink-2">
                     {items.length}
                   </span>
                 </header>
-                <ul className="min-h-40 space-y-2 p-2">
+                <ul className="min-h-40 space-y-1.5 px-1.5 pb-1.5">
                   {items.map((lead) => (
                     <BoardCard
                       key={lead.id}
@@ -564,12 +557,10 @@ export function LeadWorkspace() {
       />
       <StatGrid>
         <StatCard
-          icon={UserPlus}
           label="New leads"
           value={some(all.filter((l) => l.stageId === "new").length)}
         />
         <StatCard
-          icon={Clock}
           tone="warning"
           label="Follow-ups due"
           href="/tasks"
@@ -583,7 +574,6 @@ export function LeadWorkspace() {
           )}
         />
         <StatCard
-          icon={CalendarDays}
           label="Consultations today"
           href="/appointments"
           value={some(
@@ -593,7 +583,6 @@ export function LeadWorkspace() {
           )}
         />
         <StatCard
-          icon={UserRound}
           tone="danger"
           label="Unassigned"
           value={some(all.filter((l) => !l.ownerId).length)}
@@ -705,7 +694,7 @@ export function LeadWorkspace() {
           selected
             ? [selected.destination, selected.level, selected.intake]
                 .filter(Boolean)
-                .join(" • ")
+                .join(", ")
             : undefined
         }
       >

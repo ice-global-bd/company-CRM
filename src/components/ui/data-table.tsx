@@ -274,7 +274,7 @@ export function DataTable<T extends { id: string }>({
               }
             >
               <caption className="sr-only">{label}</caption>
-              <thead className="sticky top-0 z-10 bg-page">
+              <thead className="sticky top-0 z-10 border-b border-line-2 bg-page">
                 <tr ref={sizing.head}>
                   {bulkActions ? (
                     <th className="w-10 px-3 py-2">
@@ -378,7 +378,9 @@ export function DataTable<T extends { id: string }>({
                         key={cell.id}
                         className={cn(
                           "px-3 py-1 first:sticky first:left-0 first:bg-surface group-hover:first:bg-pale",
-                          fixed ? "overflow-hidden break-words" : "max-w-72",
+                          fixed
+                            ? "overflow-hidden break-words"
+                            : "max-w-64 truncate whitespace-nowrap",
                           byId.get(cell.column.id)?.align === "right" &&
                             "text-right tabular-nums",
                         )}

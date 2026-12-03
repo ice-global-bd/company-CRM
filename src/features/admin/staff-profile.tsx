@@ -39,7 +39,6 @@ export function StaffProfile({ id }: { id: string }) {
               / {u.name}
             </nav>
             <PageHeader
-              eyebrow={roleLabels[u.role]}
               title={u.name}
               subtitle={u.email}
               actions={

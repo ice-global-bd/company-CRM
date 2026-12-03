@@ -53,7 +53,6 @@ export function ReportPage({ slug }: { slug: string }) {
         / {report.title}
       </nav>
       <PageHeader
-        eyebrow="Report"
         title={report.title}
         subtitle={report.text}
         actions={

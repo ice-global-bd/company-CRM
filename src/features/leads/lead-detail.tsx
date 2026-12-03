@@ -702,7 +702,7 @@ export function LeadSummary({
                           }
                         >
                           <div className="rounded-card bg-ai-bg p-3 text-ai">
-                            <p className="text-xs font-bold uppercase">
+                            <p className="text-xs font-semibold">
                               AI summary — {c.summary?.state ?? "none"}
                             </p>
                             <p>{c.summary?.goal}</p>
@@ -956,17 +956,19 @@ function Record({
               / {lead.fullName}
             </nav>
             <PageHeader
-              eyebrow={
+              title={lead.fullName}
+              subtitle={[
                 lead.type === "work"
                   ? "Work visa client"
                   : lead.type === "study"
                     ? "Student"
-                    : "General enquiry"
-              }
-              title={lead.fullName}
-              subtitle={[lead.destination, lead.level, lead.intake]
+                    : "General enquiry",
+                lead.destination,
+                lead.level,
+                lead.intake,
+              ]
                 .filter(Boolean)
-                .join(" • ")}
+                .join(", ")}
             />
             <LeadSummary key={lead.id} lead={lead} initialTab={initialTab} />
           </>

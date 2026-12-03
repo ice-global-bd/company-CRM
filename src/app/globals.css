@@ -38,10 +38,10 @@
   --color-messenger: var(--messenger);
   --color-chat-preview: var(--chat-preview);
   --font-sans: var(--font-inter), var(--font-bengali), Arial, sans-serif;
-  --radius-card: 9px;
+  --radius-card: 6px;
   --radius-control: 4px;
-  --shadow-card: 0 8px 24px rgb(22 23 26 / 9%);
-  --shadow-raised: 0 12px 32px rgb(22 23 26 / 10%);
+  --shadow-card: 0 0 0 1px var(--card-edge);
+  --shadow-raised: 0 0 0 1px var(--border-control);
   --shadow-overlay: 0 18px 60px rgb(22 23 26 / 25%);
   --breakpoint-xs: 36rem;
   --breakpoint-sm: 36rem;

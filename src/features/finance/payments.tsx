@@ -76,7 +76,6 @@ export function Payments() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Payments"
         subtitle="Partial payments, reversals and refunds are separate entries."
       />

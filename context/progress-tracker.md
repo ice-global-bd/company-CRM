@@ -22,6 +22,8 @@ Installing needs HTTPS (a deployment) on Android; no deployment exists yet.
 
 Owner review feedback: dark theme added (light default). Automated text-contrast scan found no failures on 18 routes at 1366px in both themes; icons, borders, charts, dialogs and hover states were not scanned.
 
+Owner review feedback: visual redesign to remove a generic look (see ui-context.md, Surface style). It departs from the concept screens' stat cards and card styling; owner to confirm.
+
 ## In Progress
 
 - None.

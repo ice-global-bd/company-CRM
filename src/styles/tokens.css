@@ -41,6 +41,7 @@
   --on-gold: #16171a;
   --plate: #ffffff; /* behind the logo, which is never recoloured */
   --scrim: rgb(22 23 26 / 40%);
+  --card-edge: #dfe1e8;
 }
 
 /* [PROPOSED] dark theme, requested by the owner. Same hues, contrast kept. */
@@ -73,4 +74,5 @@
   --navy-ink: #9cc6f2;
   --sidebar: #0d2034;
   --scrim: rgb(0 0 0 / 65%);
+  --card-edge: #30353f;
 }
