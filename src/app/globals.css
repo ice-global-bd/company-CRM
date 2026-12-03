@@ -10,6 +10,9 @@
   --color-on-gold: var(--on-gold);
   --color-plate: var(--plate);
   --color-scrim: var(--scrim);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-rest: var(--chart-rest);
   --color-gold: var(--brand-gold);
   --color-red: var(--brand-red);
   --color-pale: var(--brand-pale);

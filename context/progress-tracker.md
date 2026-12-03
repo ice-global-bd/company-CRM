@@ -24,6 +24,8 @@ Owner review feedback: dark theme added (light default). Automated text-contrast
 
 Owner review feedback: visual redesign to remove a generic look (see ui-context.md, Surface style). It departs from the concept screens' stat cards and card styling; owner to confirm.
 
+Owner review feedback: all reports on one page with detailed charts.
+
 ## In Progress
 
 - None.

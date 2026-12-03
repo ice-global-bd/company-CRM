@@ -42,6 +42,10 @@
   --plate: #ffffff; /* behind the logo, which is never recoloured */
   --scrim: rgb(22 23 26 / 40%);
   --card-edge: #dfe1e8;
+  /* Report series, validated for colour-vision separation on this surface. */
+  --chart-1: #1f5f99;
+  --chart-2: #c27c0e;
+  --chart-rest: #c9ced9;
   --urgent-bg: #ffd9df;
   --urgent-bg-hover: #ffccd4;
 }
@@ -77,6 +81,9 @@
   --sidebar: #0d2034;
   --scrim: rgb(0 0 0 / 65%);
   --card-edge: #30353f;
+  --chart-1: #3f8fd6;
+  --chart-2: #b07a14;
+  --chart-rest: #4a5160;
   --urgent-bg: #4a1520;
   --urgent-bg-hover: #581a27;
 }

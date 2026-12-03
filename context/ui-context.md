@@ -39,6 +39,10 @@ The first look read as generic. These rules replace parts of spec 3.2–3.8 and 
 - Board cards: no avatar circles; flags are short coloured text.
 - An overdue lead (open task past its due day) has a soft red fill (`--urgent-bg`) with a full-strength red frame and dark text (light text in dark theme), on board cards, lead table rows and phone cards (`.card-urgent`, `.row-urgent`). Overdue leads are listed first and labelled “Overdue”. Solid red was rejected as hard to read.
 
+## Reports
+
+`/reports` shows every permitted report as a section with sticky jump links and shared date and destination filters (owner request; spec had index cards). `/reports/[slug]` shows one. Charts are in `features/reports/viz.tsx`; series tokens `--chart-1`, `--chart-2` pass the colour-vision validator in both themes. Percentages are shares with the base stated; response-time and other server calculations stay “—”.
+
 ## Typography
 
 Inter 400/500/600/700 with Noto Sans Bengali fallback (`next/font`). Scale: spec 3.2. Sentence case.
