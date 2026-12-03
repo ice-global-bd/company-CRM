@@ -75,7 +75,7 @@ export function initials(name: string) {
     .split(/\s+/)
     .filter(Boolean);
   const first = Array.from(words[0] ?? "?");
-  if (/^d+$/.test(words[1] ?? ""))
+  if (/^\d+$/.test(words[1] ?? ""))
     return `${first[0]}${Number(words[1])}`.toUpperCase();
   const second = words[1] ? Array.from(words[1])[0] : first[1];
   return `${first[0]}${second ?? ""}`.toUpperCase();

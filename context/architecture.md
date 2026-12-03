@@ -35,7 +35,7 @@
 ## Storage Model
 
 - All records live in browser memory. **A reload resets everything.** Nothing is persisted.
-- `localStorage` holds demo preferences only (role, sidebar state, table density).
+- `localStorage` holds demo preferences only (role, sidebar state, table density, board column widths).
 
 ## Auth and Access Model
 

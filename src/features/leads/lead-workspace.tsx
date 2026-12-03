@@ -34,6 +34,7 @@ import {
   leadStages,
 } from "@/config/lists";
 import { useList } from "@/data";
+import { setPreferences, usePreferences } from "@/data/preferences";
 import type { Handoff, Lead, Task } from "@/data/types";
 import {
   useAccess,
@@ -49,6 +50,7 @@ import {
   maskPhone,
   relativeTime,
 } from "@/lib/format";
+import { ColumnResizer } from "./column-resizer";
 import { LeadDialog } from "./lead-dialog";
 import { LeadSummary } from "./lead-detail";
 import { useStageChange } from "./use-stage-change";
@@ -211,6 +213,15 @@ function Board({
   const work = useList("workProfiles").data ?? [];
   const [over, setOver] = useState("");
   const [phoneColumn, setPhoneColumn] = useState("new");
+  const { boardWidths } = usePreferences();
+  const [dragging, setDragging] = useState<Record<string, number>>({});
+  const commitWidth = (id: string, width?: number) => {
+    const next = { ...boardWidths };
+    if (width === undefined) delete next[id];
+    else next[id] = width;
+    setPreferences({ boardWidths: next });
+    setDragging({});
+  };
   return (
     <>
       <div className="md:hidden">
@@ -221,79 +232,115 @@ function Board({
           onChange={(v) => setPhoneColumn(v || "new")}
         />
       </div>
-      <div className="flex gap-3 overflow-x-auto pb-2 md:snap-x">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-2 max-md:hidden">
+        <p>
+          Drag the bar at a column’s edge to widen it. Double-click the bar to
+          reset.
+        </p>
+        {Object.keys(boardWidths).length ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setPreferences({ boardWidths: {} })}
+          >
+            Reset column widths
+          </Button>
+        ) : null}
+      </div>
+      <div className="flex gap-3 overflow-x-auto pb-2">
         {boardColumns.map((column) => {
           const items = leads.filter(
             (l) =>
               leadStages.find((s) => s.id === l.stageId)?.column === column.id,
           );
+          const width = dragging[column.id] ?? boardWidths[column.id];
           return (
-            <section
+            <div
               key={column.id}
-              aria-label={column.label}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setOver(column.id);
-              }}
-              onDragLeave={() => setOver("")}
-              onDrop={(e) => {
-                e.preventDefault();
-                setOver("");
-                const lead = leads.find(
-                  (l) => l.id === e.dataTransfer.getData("text/plain"),
-                );
-                if (
-                  lead &&
-                  leadStages.find((s) => s.id === lead.stageId)?.column !==
-                    column.id
-                )
-                  move(lead, column.dropStage);
-              }}
+              style={
+                width
+                  ? ({ "--column": `${width}px` } as React.CSSProperties)
+                  : undefined
+              }
               className={cn(
-                "min-w-0 shrink-0 snap-start rounded-card border bg-light md:w-60 2xl:w-auto 2xl:min-w-52 2xl:flex-1",
-                over === column.id ? "border-navy" : "border-line",
+                "relative flex min-w-0 shrink-0 flex-col",
+                width
+                  ? "md:w-(--column)"
+                  : "md:w-60 2xl:w-auto 2xl:min-w-52 2xl:flex-1",
                 column.id === phoneColumn ? "w-full" : "max-md:hidden",
               )}
             >
-              <header
+              <section
+                aria-label={column.label}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setOver(column.id);
+                }}
+                onDragLeave={() => setOver("")}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setOver("");
+                  const lead = leads.find(
+                    (l) => l.id === e.dataTransfer.getData("text/plain"),
+                  );
+                  if (
+                    lead &&
+                    leadStages.find((s) => s.id === lead.stageId)?.column !==
+                      column.id
+                  )
+                    move(lead, column.dropStage);
+                }}
                 className={cn(
-                  "flex items-center justify-between rounded-t-card px-3 py-2.5",
-                  column.tint,
+                  "min-w-0 flex-1 rounded-card border bg-light",
+                  over === column.id ? "border-navy" : "border-line",
                 )}
               >
-                <h2 className="text-[14px] font-bold">{column.label}</h2>
-                <span className="rounded-full bg-surface px-2 text-xs font-bold">
-                  {items.length}
-                </span>
-              </header>
-              <ul className="min-h-40 space-y-2 p-2">
-                {items.map((lead) => (
-                  <BoardCard
-                    key={lead.id}
-                    lead={lead}
-                    owner={nameOf(lead.ownerId)}
-                    occupation={
-                      work.find((p) => p.id === lead.id)?.occupation.value ??
-                      undefined
-                    }
-                    task={openTask(tasks, lead.id)}
-                    handoff={handoffs.find(
-                      (h) => h.leadId === lead.id && h.status !== "Resolved",
-                    )}
-                    onOpen={() => onOpen(lead.id)}
-                    onMove={(stage) => move(lead, stage)}
-                    onDrag={(e) =>
-                      e.dataTransfer.setData("text/plain", lead.id)
-                    }
-                  />
-                ))}
-                {!items.length ? (
-                  <li className="py-6 text-center text-xs text-ink-2">
-                    No leads
-                  </li>
-                ) : null}
-              </ul>
-            </section>
+                <header
+                  className={cn(
+                    "flex items-center justify-between rounded-t-card px-3 py-2.5",
+                    column.tint,
+                  )}
+                >
+                  <h2 className="text-[14px] font-bold">{column.label}</h2>
+                  <span className="rounded-full bg-surface px-2 text-xs font-bold">
+                    {items.length}
+                  </span>
+                </header>
+                <ul className="min-h-40 space-y-2 p-2">
+                  {items.map((lead) => (
+                    <BoardCard
+                      key={lead.id}
+                      lead={lead}
+                      owner={nameOf(lead.ownerId)}
+                      occupation={
+                        work.find((p) => p.id === lead.id)?.occupation.value ??
+                        undefined
+                      }
+                      task={openTask(tasks, lead.id)}
+                      handoff={handoffs.find(
+                        (h) => h.leadId === lead.id && h.status !== "Resolved",
+                      )}
+                      onOpen={() => onOpen(lead.id)}
+                      onMove={(stage) => move(lead, stage)}
+                      onDrag={(e) =>
+                        e.dataTransfer.setData("text/plain", lead.id)
+                      }
+                    />
+                  ))}
+                  {!items.length ? (
+                    <li className="py-6 text-center text-xs text-ink-2">
+                      No leads
+                    </li>
+                  ) : null}
+                </ul>
+              </section>
+              <ColumnResizer
+                label={column.label}
+                width={width}
+                onResize={(px) => setDragging({ [column.id]: px })}
+                onCommit={(px) => commitWidth(column.id, px)}
+              />
+            </div>
           );
         })}
       </div>

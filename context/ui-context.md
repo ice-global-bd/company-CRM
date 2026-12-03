@@ -44,6 +44,7 @@ Own components in `src/components/ui/` on Radix primitives. Preview all of them 
 - Sidebar 264px, collapses to 72px; off-canvas below 992px; bottom bar at 575px and below.
 - Top bar 72px: demo ribbon, search (Ctrl/Cmd+K), Create menu, notifications, user menu.
 - Drawer 440px, right side; full screen on phones. (Spec asks "beside content at 1400px+"; currently overlays at all widths — see tracker.)
+- Lead board columns are resizable from 768px up (drag, arrow keys, double-click to reset; 200–560px).
 - Tables become cards below 768px.
 
 ## Icons
