@@ -7,12 +7,12 @@ type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "btn-fill bg-gold text-ink font-bold",
-  secondary: "btn-fill bg-navy text-surface font-semibold",
+  primary: "btn-fill bg-gold text-on-gold font-bold",
+  secondary: "btn-fill bg-brand text-on-brand font-semibold",
   outline:
     "border border-navy text-navy bg-surface font-semibold hover:bg-pale",
   ghost: "text-navy font-semibold hover:bg-pale",
-  danger: "bg-red text-surface font-semibold hover:brightness-90",
+  danger: "bg-red text-on-brand font-semibold hover:brightness-90",
 };
 
 const sizes: Record<Size, string> = {

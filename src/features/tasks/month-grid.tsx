@@ -39,7 +39,7 @@ export function MonthGrid({
             <span
               className={cn(
                 "inline-block rounded-full px-1.5 text-xs font-semibold",
-                day === today && "bg-gold",
+                day === today && "bg-gold text-on-gold",
               )}
             >
               {Number(day.slice(8))}

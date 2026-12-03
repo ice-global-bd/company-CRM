@@ -53,7 +53,8 @@ export interface Series {
   color: "navy" | "gold";
 }
 
-const colors = { navy: "var(--brand-navy)", gold: "var(--brand-gold)" };
+const colors = { navy: "var(--navy-ink)", gold: "var(--brand-gold)" };
+const tick = { fontSize: 12, fill: "var(--text-secondary)" };
 
 /** Grouped columns with a table alternative. */
 export function ColumnChart({
@@ -83,9 +84,16 @@ export function ColumnChart({
         >
           <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
             <CartesianGrid vertical={false} stroke="var(--border-strong)" />
-            <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-            <YAxis tick={{ fontSize: 12 }} width={56} allowDecimals={false} />
-            <Tooltip />
+            <XAxis dataKey="label" tick={tick} />
+            <YAxis tick={tick} width={56} allowDecimals={false} />
+            <Tooltip
+              cursor={{ fill: "var(--brand-pale)" }}
+              contentStyle={{
+                background: "var(--surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-primary)",
+              }}
+            />
             {series.length > 1 ? (
               <Legend wrapperStyle={{ fontSize: 12 }} />
             ) : null}

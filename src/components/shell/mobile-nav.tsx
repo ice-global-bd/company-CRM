@@ -18,6 +18,7 @@ import { accessFor } from "@/config/roles";
 import { usePreferences } from "@/data/preferences";
 import { t } from "@/i18n/en";
 import { cn } from "@/lib/format";
+import { ThemeChoice } from "./theme";
 import { useInstall } from "./use-install";
 
 type Badges = Partial<Record<BadgeKey, number>>;
@@ -51,7 +52,7 @@ const shortLabel = (item: NavItem) =>
 
 function Count({ value }: { value?: number }) {
   return value ? (
-    <span className="absolute -right-2.5 -top-1 min-w-4 rounded-full bg-red px-1 text-center text-[10px] font-bold leading-4 text-surface">
+    <span className="absolute -right-2.5 -top-1 min-w-4 rounded-full bg-red px-1 text-center text-[10px] font-bold leading-4 text-on-brand">
       {value}
     </span>
   ) : null;
@@ -121,10 +122,16 @@ function MoreSheet({
                         href={item.href}
                         onClick={onClose}
                         aria-current={active ? "page" : undefined}
-                        className={cn(tile, active ? "bg-gold" : "bg-page")}
+                        className={cn(
+                          tile,
+                          active ? "bg-gold text-on-gold" : "bg-page",
+                        )}
                       >
                         <span className="relative">
-                          <item.icon className="size-6 text-navy" aria-hidden />
+                          <item.icon
+                            className={cn("size-6", !active && "text-navy")}
+                            aria-hidden
+                          />
                           <Count
                             value={item.badge ? badges[item.badge] : undefined}
                           />
@@ -138,6 +145,12 @@ function MoreSheet({
             </section>
           );
         })}
+        <section>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.11em] text-navy">
+            Appearance
+          </h3>
+          <ThemeChoice />
+        </section>
         <InstallSection />
         <div className="grid grid-cols-2 gap-2">
           <Link
@@ -175,7 +188,7 @@ export function BottomTabs({ badges }: { badges: Badges }) {
   const pill = (active: boolean) =>
     cn(
       "relative flex h-7 w-14 items-center justify-center rounded-full",
-      active && "bg-gold",
+      active && "bg-gold text-on-gold",
     );
   return (
     <>
@@ -242,7 +255,7 @@ export function CreateButton({ items }: { items: MenuItem[] }) {
           <button
             type="button"
             aria-label={t.create}
-            className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-gold text-ink shadow-overlay"
+            className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-gold text-on-gold shadow-overlay"
           >
             <Plus className="size-7" aria-hidden />
           </button>
@@ -268,6 +281,7 @@ export function HeaderLead() {
       {root ? (
         <Link href="/" aria-label="Overview" className="shrink-0">
           <Image
+            className="rounded-full bg-plate p-0.5"
             src="/brand/ice-global-mark.svg"
             alt=""
             width={34}

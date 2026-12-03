@@ -20,6 +20,8 @@ Owner review feedback: app-like layout for phones, foldables and tablets (see ui
 Not verified: real devices, touch swipe gestures, home-screen install, dual-screen devices with a hinge gap (no special handling).
 Installing needs HTTPS (a deployment) on Android; no deployment exists yet.
 
+Owner review feedback: dark theme added (light default). Automated text-contrast scan found no failures on 18 routes at 1366px in both themes; icons, borders, charts, dialogs and hover states were not scanned.
+
 ## In Progress
 
 - None.

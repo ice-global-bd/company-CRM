@@ -264,7 +264,7 @@ function Board({
             className={cn(
               "min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-semibold",
               phoneColumn === c.id
-                ? "bg-navy text-surface"
+                ? "bg-brand text-on-brand"
                 : "bg-surface text-ink shadow-card",
             )}
           >

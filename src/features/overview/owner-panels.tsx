@@ -151,7 +151,7 @@ export function PermissionSummary() {
                 {columns.map((c, i) => (
                   <td key={c} className="text-center">
                     {grants[i] ? (
-                      <span className="inline-flex size-6 items-center justify-center rounded-full bg-navy text-surface">
+                      <span className="inline-flex size-6 items-center justify-center rounded-full bg-brand text-on-brand">
                         <Check className="size-4" aria-label="Allowed" />
                       </span>
                     ) : (

@@ -9,6 +9,7 @@ import {
   PageHeader,
   Segmented,
 } from "@/components/ui/card";
+import { ThemeChoice } from "@/components/shell/theme";
 import { Form } from "@/components/ui/form";
 import { DataState, NotFoundState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
@@ -130,6 +131,10 @@ export function Profile() {
                   </Card>
                 </section>
                 <Card title="Preferences">
+                  <p className="mb-1 text-[13px] font-semibold">Appearance</p>
+                  <div className="mb-3">
+                    <ThemeChoice />
+                  </div>
                   <p className="mb-1 text-[13px] font-semibold">Language</p>
                   <p className="mb-3">
                     English{" "}

@@ -1,4 +1,6 @@
-:root {
+/* [data-theme="light"] also keeps a section light inside the dark theme. */
+:root,
+[data-theme="light"] {
   color-scheme: light;
   /* [SITE] */
   --brand-navy: #0f3f6b;
@@ -32,4 +34,43 @@
   --whatsapp: #25d366;
   --messenger: #0866ff;
   --chat-preview: #fff8e6;
+  /* Fixed roles, separate from surfaces so they can differ per theme. */
+  --navy-ink: var(--brand-navy); /* navy used as text, icons and outlines */
+  --sidebar: var(--brand-navy);
+  --on-brand: #ffffff; /* on navy, sidebar and red fills */
+  --on-gold: #16171a;
+  --plate: #ffffff; /* behind the logo, which is never recoloured */
+  --scrim: rgb(22 23 26 / 40%);
+}
+
+/* [PROPOSED] dark theme, requested by the owner. Same hues, contrast kept. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-navy: #1a5a92;
+  --brand-pale: #1e2b40;
+  --surface: #1b1e25;
+  --surface-muted: #111318;
+  --surface-light: #15181e;
+  --text-primary: #eceef2;
+  --text-secondary: #abb0ba;
+  --border: #2b303a;
+  --border-strong: #3b414d;
+  --border-control: #7a808c;
+  --ink-deep: #05060a;
+  --success-fg: #7fdba9;
+  --success-bg: #12331f;
+  --warning-fg: #f6ce6a;
+  --warning-bg: #3a2e0b;
+  --danger-fg: #ff9dae;
+  --danger-bg: #47161f;
+  --info-fg: #a3caf2;
+  --info-bg: #182d46;
+  --neutral-fg: #cbced6;
+  --neutral-bg: #2c313b;
+  --ai-fg: #c6baff;
+  --ai-bg: #2b2456;
+  --chat-preview: #3a3113;
+  --navy-ink: #9cc6f2;
+  --sidebar: #0d2034;
+  --scrim: rgb(0 0 0 / 65%);
 }

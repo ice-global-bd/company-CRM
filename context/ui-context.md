@@ -22,6 +22,13 @@ Components never use raw hex values.
 
 Never white text on gold.
 
+## Dark theme
+
+Owner request, beyond the spec. Light is the default; users can choose Light, Dark or Device (top bar from 576px, More menu on phones, My profile).
+Values are under `:root[data-theme="dark"]` in `tokens.css`; `data-theme` is set before first paint by `theme-script.ts`.
+Roles: `navy` = navy as text/outline (light blue in dark), `brand` = navy fill, `sidebar`, `on-brand`, `on-gold`, `plate` (logo backing), `scrim`.
+Never use `text-surface` for white text. The chatbot preview and document mock stay light.
+
 ## Typography
 
 Inter 400/500/600/700 with Noto Sans Bengali fallback (`next/font`). Scale: spec 3.2. Sentence case.

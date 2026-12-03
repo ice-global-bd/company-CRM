@@ -61,7 +61,7 @@ function Bubble({
   const style = {
     visitor: "bg-surface border border-line-2",
     ai: "bg-ai-bg",
-    staff: "bg-navy text-surface",
+    staff: "bg-brand text-on-brand",
     note: "bg-warning-bg border border-gold",
   }[m.author];
   const used = sources.filter((s) => m.sourceIds?.includes(s.id));

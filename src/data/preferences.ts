@@ -7,6 +7,7 @@ export interface Preferences {
   role: RoleId;
   collapsed: boolean;
   compact: boolean;
+  theme: "light" | "dark" | "system";
   forceError: boolean;
   forceEmpty: boolean;
   demoFigures: boolean;
@@ -20,6 +21,7 @@ const defaults: Preferences = {
   role: "owner",
   collapsed: false,
   compact: false,
+  theme: "light",
   forceError: false,
   forceEmpty: false,
   demoFigures: false,

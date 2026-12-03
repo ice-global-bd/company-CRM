@@ -29,6 +29,7 @@ function Preview({ doc }: { doc: CrmDocument }) {
         Mock {doc.type === "pdf" ? "PDF" : "image"} preview · page 1 of 1
       </figcaption>
       <div
+        data-theme="light"
         className="mx-auto aspect-[3/4] max-w-sm space-y-3 bg-surface p-6 shadow-card"
         aria-hidden
       >

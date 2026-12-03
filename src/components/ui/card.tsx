@@ -279,7 +279,7 @@ export function Segmented<T extends string>({
           className={cn(
             "min-h-9 cursor-pointer px-3 text-[13px] font-semibold pointer-coarse:min-h-11",
             value === id
-              ? "bg-navy text-surface"
+              ? "bg-brand text-on-brand"
               : "bg-surface text-navy hover:bg-pale",
           )}
         >

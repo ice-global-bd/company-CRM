@@ -55,8 +55,11 @@ function Preview({ s }: { s: Settings }) {
       <p className="text-xs font-bold uppercase tracking-[0.11em] text-navy">
         Live preview
       </p>
-      <div className="flex h-[640px] w-full max-w-[400px] flex-col overflow-hidden rounded-card bg-surface shadow-overlay">
-        <header className="flex items-center gap-3 border-b-[3px] border-gold bg-navy p-3 text-surface">
+      <div
+        data-theme="light"
+        className="text-ink flex h-[640px] w-full max-w-[400px] flex-col overflow-hidden rounded-card bg-surface shadow-overlay"
+      >
+        <header className="flex items-center gap-3 border-b-[3px] border-gold bg-brand p-3 text-on-brand">
           <span className="flex size-10 items-center justify-center rounded-full bg-surface text-sm font-bold text-navy">
             ICE
           </span>
@@ -80,7 +83,7 @@ function Preview({ s }: { s: Settings }) {
           <p className="max-w-[85%] rounded-card bg-surface p-3 shadow-card">
             {s.welcome}
           </p>
-          <p className="ml-auto max-w-[85%] rounded-card bg-navy p-3 text-surface">
+          <p className="ml-auto max-w-[85%] rounded-card bg-brand p-3 text-on-brand">
             {s.questions[0] ?? "Hello"}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -100,7 +103,7 @@ function Preview({ s }: { s: Settings }) {
             Type a message
           </span>
           <span
-            className="flex size-10 items-center justify-center bg-gold"
+            className="flex size-10 items-center justify-center bg-gold text-on-gold"
             aria-hidden
           >
             <Send className="size-4" />
@@ -108,7 +111,7 @@ function Preview({ s }: { s: Settings }) {
         </div>
       </div>
       <div
-        className="flex h-[50px] w-[150px] items-center justify-center rounded-full bg-navy text-sm font-bold text-surface"
+        className="flex h-[50px] w-[150px] items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand"
         aria-hidden
       >
         Chat with us

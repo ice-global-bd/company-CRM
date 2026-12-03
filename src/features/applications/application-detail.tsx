@@ -258,7 +258,7 @@ export function ApplicationDetail({ id }: { id: string }) {
                     aria-current={s === c.stage ? "step" : undefined}
                     className={
                       s === c.stage
-                        ? "bg-gold px-3 py-1 text-[13px] font-bold"
+                        ? "bg-gold px-3 py-1 text-[13px] font-bold text-on-gold"
                         : "bg-surface px-3 py-1 text-[13px] text-ink-2"
                     }
                   >

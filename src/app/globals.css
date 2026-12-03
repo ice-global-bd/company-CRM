@@ -3,7 +3,13 @@
 @import "../styles/mobile.css";
 
 @theme inline {
-  --color-navy: var(--brand-navy);
+  --color-navy: var(--navy-ink);
+  --color-brand: var(--brand-navy);
+  --color-sidebar: var(--sidebar);
+  --color-on-brand: var(--on-brand);
+  --color-on-gold: var(--on-gold);
+  --color-plate: var(--plate);
+  --color-scrim: var(--scrim);
   --color-gold: var(--brand-gold);
   --color-red: var(--brand-red);
   --color-pale: var(--brand-pale);
@@ -62,7 +68,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand-navy);
+  outline: 2px solid var(--navy-ink);
   outline-offset: 2px;
 }
 
@@ -89,7 +95,7 @@ body {
 @media (hover: hover) {
   .btn-fill:hover:not(:disabled) {
     background-size: 202% 202%;
-    color: var(--surface);
+    color: var(--on-brand);
   }
 }
 
@@ -132,7 +138,7 @@ body {
     background: var(--surface);
   }
   .control:focus {
-    border-color: var(--brand-navy);
+    border-color: var(--navy-ink);
     outline: 2px solid rgb(15 63 107 / 25%);
     outline-offset: 0;
   }

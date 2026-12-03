@@ -48,6 +48,7 @@ import { t } from "@/i18n/en";
 import { cn, dayKey } from "@/lib/format";
 import { BottomTabs, CreateButton, HeaderLead, isActive } from "./mobile-nav";
 import { SearchPalette } from "./search-palette";
+import { ThemeButton } from "./theme";
 
 function useNavBadges(): Partial<Record<BadgeKey, number>> {
   const leads = useList("leads").data ?? [];
@@ -106,8 +107,8 @@ function Sidebar({ rail }: { rail: boolean }) {
           className={cn(
             "relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[14px] font-medium",
             active
-              ? "bg-gold font-bold text-ink"
-              : "text-surface hover:bg-surface/10",
+              ? "bg-gold font-bold text-on-gold"
+              : "text-on-brand hover:bg-on-brand/10",
           )}
         >
           <item.icon className="size-5 shrink-0" aria-hidden />
@@ -125,7 +126,7 @@ function Sidebar({ rail }: { rail: boolean }) {
               <span
                 className={cn(
                   "rounded-full px-1.5 text-[11px] font-bold",
-                  active ? "bg-ink text-surface" : "bg-surface/20",
+                  active ? "bg-on-gold text-on-brand" : "bg-on-brand/20",
                   wide,
                 )}
               >
@@ -145,10 +146,10 @@ function Sidebar({ rail }: { rail: boolean }) {
     );
   };
   return (
-    <div className="on-navy flex h-full flex-col bg-navy text-surface">
+    <div className="on-navy flex h-full flex-col bg-sidebar text-on-brand">
       <Link
         href="/"
-        className="m-3 flex h-14 shrink-0 items-center justify-center rounded-control bg-surface px-2"
+        className="m-3 flex h-14 shrink-0 items-center justify-center rounded-control bg-plate px-2"
       >
         <Image
           src="/brand/ice-global-logo.svg"
@@ -159,7 +160,7 @@ function Sidebar({ rail }: { rail: boolean }) {
           unoptimized
           priority
         />
-        <span className={cn("text-lg font-bold text-navy", narrow)}>ICE</span>
+        <span className={cn("text-lg font-bold text-brand", narrow)}>ICE</span>
       </Link>
       <nav
         aria-label="Main"
@@ -174,13 +175,13 @@ function Sidebar({ rail }: { rail: boolean }) {
             <div key={group.title} className="mt-3 first:mt-0">
               <p
                 className={cn(
-                  "px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.11em] text-surface/70",
+                  "px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.11em] text-on-brand/70",
                   wide,
                 )}
               >
                 {group.title}
               </p>
-              <hr className={cn("mb-2 border-surface/20", narrow)} />
+              <hr className={cn("mb-2 border-on-brand/20", narrow)} />
               <ul className="space-y-0.5">{items.map(link)}</ul>
             </div>
           );
@@ -340,6 +341,7 @@ function TopBar() {
       </button>
       <div className="flex items-center gap-0.5 sm:gap-2 lg:ml-auto">
         <DevTools />
+        <ThemeButton className="max-sm:hidden" />
         {create.length ? (
           <div className="max-lg:hidden">
             <Menu
@@ -437,7 +439,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen">
       <a
         href="#main"
-        className="sr-only z-80 bg-gold px-4 py-2 font-bold focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
+        className="sr-only z-80 bg-gold px-4 py-2 font-bold text-on-gold focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
       >
         {t.skip}
       </a>

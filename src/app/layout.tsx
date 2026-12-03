@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Bengali } from "next/font/google";
 import type { ReactNode } from "react";
+import { themeScript } from "@/components/shell/theme-script";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -38,7 +39,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       className={`${inter.variable} ${bengali.variable} antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Sets the theme before first paint, so dark mode never flashes light. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>
