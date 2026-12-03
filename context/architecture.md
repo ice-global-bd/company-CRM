@@ -1,0 +1,64 @@
+# Architecture Context
+
+## Stack (pinned in package.json / lockfile)
+
+| Layer | Technology | Role |
+|---|---|---|
+| Runtime | Node.js 26 (`.nvmrc`, `engines`) | Same as the website |
+| Framework | Next.js 16.4.6, React 19.3.0 (App Router) | Application |
+| Language | TypeScript 5.9 strict | All code |
+| Styling | Tailwind CSS 4.3.5 + CSS variables | `src/styles/tokens.css` |
+| UI primitives | radix-ui 1.8.1 | Accessible dialog, menu, tabs, tooltip |
+| Icons | lucide-react 1.87.0 | Owner's choice (overrides spec's Font Awesome) |
+| Forms | react-hook-form 7.92.0 + zod 4.6.7 | Validation |
+| Tables | @tanstack/react-table 8.21.3 | v8 chosen: v9 is a new major with a changed API |
+| Server state | @tanstack/react-query 5 | Loading/error/caching over the adapter |
+| Charts | recharts 3.11.3 | Maintained, React 19 compatible, SVG |
+| Drag and drop | Native HTML5 + "Move to…" menu | No library needed |
+| Dates | Native inputs + `Intl` (Asia/Dhaka) | No library needed |
+| Lint/format | Biome 2.6.9 | Same as website |
+| Later (not built) | NestJS on Render, PostgreSQL on Supabase, Vercel for frontend | Portable to Hostinger |
+
+## System Boundaries
+
+- `src/app/` — routes only; each page renders a feature view.
+- `src/features/<module>/` — module views and module-only components.
+- `src/components/ui/` — reusable presentational primitives; no data access.
+- `src/components/shell/` — sidebar, top bar, access guard, search, notifications.
+- `src/config/` — navigation, roles, configurable lists, environment configuration.
+- `src/data/types/` — frontend data shapes (not an API contract).
+- `src/data/adapter/` — the `CrmDataAdapter` interface.
+- `src/data/mock/` — the only code that knows about fixtures.
+- `src/data/index.ts` — the single place an implementation is chosen.
+- `src/i18n/` — shell and common strings.
+
+## Storage Model
+
+- All records live in browser memory. **A reload resets everything.** Nothing is persisted.
+- `localStorage` holds demo preferences only (role, sidebar state, table density).
+
+## Auth and Access Model
+
+- None. Auth screens accept any well-formed input; nothing is verified or stored.
+- The role switcher and navigation matrix (`src/config/roles.ts`) only change what the mock UI shows.
+  Real authorisation must be enforced server-side by module, action and record scope.
+
+## Future API assumptions (not endpoints)
+
+- Each adapter resource maps to a REST collection with list/get/create/update.
+- Lists take `{ search, filters, sort, page, pageSize }` and return `{ items, total, page, pageSize }`.
+- Errors surface as a rejected promise with a user-safe message.
+- Money is `{ amount, currency }`; timestamps are ISO 8601 UTC, shown in Asia/Dhaka.
+- Totals, rates, scores and permissions are computed by the server, never by the UI.
+- `NEXT_PUBLIC_API_BASE_URL` is reserved in `src/config/env.ts`; unused today.
+
+## Invariants
+
+1. Screens import `@/data` hooks only — never fixtures.
+2. No network request to any external or internal API in this phase.
+3. No secrets, service keys or real personal data in the repository.
+4. No success message before the adapter resolves.
+5. Posted financial records have no edit or delete — only Correct / Reverse.
+6. The audit log is read-only.
+7. Only three assessment outcomes exist; AI content is always labelled.
+8. Stage and status names come from `src/config`, not from component literals.

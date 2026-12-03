@@ -1,0 +1,51 @@
+# UI Context
+
+## Theme
+
+Light, dense work application sharing the website identity: navy sidebar, gold
+primary action, white cards on a muted page. Full rules: spec section 3.
+
+## Colors
+
+Tokens live in `src/styles/tokens.css` and are exposed to Tailwind in `src/app/globals.css`.
+Components never use raw hex values.
+
+| Role | Token | Value |
+|---|---|---|
+| Navy | `--brand-navy` | `#0f3f6b` |
+| Gold | `--brand-gold` | `#f7bf1b` |
+| Red | `--brand-red` | `#e20935` |
+| Pale | `--brand-pale` | `#f1f5ff` |
+| Page | `--page-bg` | `#f5f5f7` |
+| Text | `--text-primary` / `--text-secondary` | `#16171a` / `#5e5f63` |
+| Tones | `--{success,warning,danger,info,neutral,ai}-{fg,bg}` | spec 3.1 |
+
+Never white text on gold.
+
+## Typography
+
+Inter 400/500/600/700 with Noto Sans Bengali fallback (`next/font`). Scale: spec 3.2. Sentence case.
+
+## Border Radius
+
+| Context | Radius |
+|---|---|
+| Buttons | 0 (website uses square buttons) |
+| Inputs, nav item | 4px |
+| Cards, drawers, dialogs, bubbles | 9px |
+| Badges, avatars | full |
+
+## Component Library
+
+Own components in `src/components/ui/` on Radix primitives. Preview all of them at `/dev/components`.
+
+## Layout Patterns
+
+- Sidebar 264px, collapses to 72px; off-canvas below 992px; bottom bar at 575px and below.
+- Top bar 72px: demo ribbon, search (Ctrl/Cmd+K), Create menu, notifications, user menu.
+- Drawer 440px, right side; full screen on phones. (Spec asks "beside content at 1400px+"; currently overlays at all widths — see tracker.)
+- Tables become cards below 768px.
+
+## Icons
+
+Lucide React. 16px inline, 18–20px in buttons and nav.
