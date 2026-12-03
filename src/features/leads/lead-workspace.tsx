@@ -129,7 +129,7 @@ function BoardCard({
       draggable
       onDragStart={onDrag}
       className={cn(
-        "cursor-grab rounded-card py-2 pl-3 pr-1",
+        "cursor-grab rounded-card py-2 pl-2.5 pr-1",
         due === "Overdue"
           ? "card-urgent"
           : "bg-surface shadow-card hover:shadow-raised",
@@ -414,7 +414,22 @@ export function LeadTable({
   const { nameOf, counsellors } = useStaff();
   const { move, assign, dialog } = useStageChange();
   const columns: Column<Lead>[] = [
-    { id: "name", header: "Name", value: (l) => l.fullName },
+    {
+      id: "name",
+      header: "Name",
+      value: (l) => l.fullName,
+      // The label sits with the name so it shows in narrow tables and phone cards.
+      cell: (l) => (
+        <>
+          {isOverdue(tasks, l.id) ? (
+            <span className="mr-1.5 rounded-[3px] bg-red px-1.5 text-xs font-bold text-on-brand">
+              Overdue
+            </span>
+          ) : null}
+          {l.fullName}
+        </>
+      ),
+    },
     { id: "id", header: "Lead ID", value: (l) => l.id },
     {
       id: "phone",
@@ -487,7 +502,12 @@ export function LeadTable({
     <>
       <DataTable
         label="leads"
-        rows={leads}
+        // Overdue leads are listed first until the user sorts by a column.
+        rows={[...leads].sort(
+          (a, b) =>
+            Number(isOverdue(tasks, b.id)) - Number(isOverdue(tasks, a.id)),
+        )}
+        isUrgent={(l) => isOverdue(tasks, l.id)}
         columns={columns}
         onOpen={(l) => onOpen(l.id)}
         rowActions={(l) => (

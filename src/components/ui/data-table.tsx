@@ -53,6 +53,7 @@ export function DataTable<T extends { id: string }>({
   empty,
   toolbar,
   pageSize = 10,
+  isUrgent,
 }: {
   label: string;
   rows: T[];
@@ -63,6 +64,8 @@ export function DataTable<T extends { id: string }>({
   empty?: string;
   toolbar?: ReactNode;
   pageSize?: number;
+  /** Rows that need attention now are filled red. Say why in a cell too. */
+  isUrgent?: (row: T) => boolean;
 }) {
   const { compact } = usePreferences();
   const sizing = useColumnWidths(label);
@@ -361,6 +364,7 @@ export function DataTable<T extends { id: string }>({
                     className={cn(
                       "group border-t border-line hover:bg-pale",
                       compact ? "h-10" : "h-[52px]",
+                      isUrgent?.(row.original) && "row-urgent",
                     )}
                   >
                     {bulkActions ? (
@@ -434,7 +438,10 @@ export function DataTable<T extends { id: string }>({
                       onOpen?.(row.original);
                   }}
                   className={cn(
-                    "min-w-0 rounded-2xl bg-surface p-3.5 shadow-card",
+                    "min-w-0 rounded-card p-3.5",
+                    isUrgent?.(row.original)
+                      ? "card-urgent"
+                      : "bg-surface shadow-card",
                     onOpen && "pressable cursor-pointer",
                   )}
                 >

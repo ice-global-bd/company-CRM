@@ -127,20 +127,41 @@ body {
   }
 }
 
-/* An overdue lead is solid red, with everything on it in white. Left unlayered
-   so it wins over the text colours of the card's parts. */
-.card-urgent {
-  background: var(--brand-red);
-}
+/* Overdue leads: a red fill light enough to read on, framed in full-strength
+   red. Left unlayered so it wins over the backgrounds of the parts inside. */
 .card-urgent,
-.card-urgent * {
-  color: var(--on-brand);
+.row-urgent {
+  --text-secondary: #43262c;
+  --danger-fg: #8c0720;
+  --warning-fg: #664300;
+  --ai-fg: #3b2b93;
 }
-.card-urgent button:hover {
-  background-color: rgb(0 0 0 / 15%);
+:root[data-theme="dark"] :is(.card-urgent, .row-urgent) {
+  --text-secondary: #f3ced4;
+  --danger-fg: #ffc2cb;
+  --warning-fg: #ffdc93;
+  --ai-fg: #d9d1ff;
+  --navy-ink: #c4defb;
+}
+.card-urgent {
+  background: var(--urgent-bg);
+  border: 2px solid var(--brand-red);
+  border-left-width: 6px;
 }
 .card-urgent:hover {
-  box-shadow: 0 0 0 2px var(--text-primary);
+  background: var(--urgent-bg-hover);
+}
+.row-urgent > td,
+.row-urgent:hover > td {
+  background: var(--urgent-bg);
+  border-bottom: 1px solid var(--brand-red);
+  border-top: 1px solid var(--brand-red);
+}
+.row-urgent:hover > td {
+  background: var(--urgent-bg-hover);
+}
+.row-urgent > td:first-child {
+  box-shadow: inset 6px 0 0 var(--brand-red);
 }
 
 @layer components {
