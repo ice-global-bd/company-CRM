@@ -26,4 +26,5 @@
 - `npm run check` must pass before a unit is merged.
 
 ## Git
-- `main` holds approved work. `develop` integrates units. One `feat/NN-name` branch per unit.
+- Work directly on `main` (owner decision, 3 December 2026). Do not create feature branches unless the owner asks.
+- Commit each change with a clear message. Push when the owner asks.
