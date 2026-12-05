@@ -6,6 +6,7 @@ import { DetailList, Notice, PageHeader } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { Drawer } from "@/components/ui/overlay";
 import { DataState } from "@/components/ui/states";
+import { isLive } from "@/config/env";
 import { useList } from "@/data";
 import type { AuditEvent } from "@/data/types";
 import { formatDateTime } from "@/lib/format";
@@ -47,7 +48,11 @@ export function AuditLog() {
     <>
       <PageHeader
         title="Audit log"
-        subtitle="Read-only record of actions. Demo entries."
+        subtitle={
+          isLive
+            ? "Read-only record of actions."
+            : "Read-only record of actions. Demo entries."
+        }
       />
       <Notice icon={ShieldCheck}>
         Changes recorded with user, time and action. Entries cannot be edited or

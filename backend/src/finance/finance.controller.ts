@@ -13,7 +13,19 @@ export class FinanceController {
   constructor(private readonly finance: FinanceService) {}
 
   @Require("finance")
-  @ApiQuery({ name: "range", enum: ["This month", "Last month", "This year"] })
+  @ApiQuery({
+    name: "range",
+    enum: [
+      "This month",
+      "Last month",
+      "This year",
+      "Last 7 days",
+      "Last 14 days",
+      "Last 30 days",
+      "Last 90 days",
+      "All time",
+    ],
+  })
   @Get("finance/summary")
   summary(@Query("range") range = "This month") {
     return this.finance.summary(range);

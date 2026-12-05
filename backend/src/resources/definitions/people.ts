@@ -128,7 +128,9 @@ const leadResource: ResourceDefinition = {
   afterCreate: (row, context) =>
     logActivity(context, row.id, "created", "Lead created"),
   async beforeUpdate(patch, current, context) {
-    if (current.clientId && (patch.stageId || patch.ownerId !== undefined))
+    const differs = (key: string) =>
+      patch[key] !== undefined && patch[key] !== current[key];
+    if (current.clientId && (differs("stageId") || differs("ownerId")))
       throw new ConflictException(
         "This lead is now a client. Manage it from the client record.",
       );
@@ -277,6 +279,12 @@ const clientResource: ResourceDefinition = {
     return patch;
   },
   async afterUpdate(row, previous, context) {
+    // The person record follows the counsellor, which decides who may open it.
+    if (row.counsellorId !== previous.counsellorId)
+      await context.db
+        .update(leads)
+        .set({ ownerId: row.counsellorId })
+        .where(eq(leads.id, row.leadId));
     const [lead] = await context.db
       .select()
       .from(leads)
@@ -378,13 +386,23 @@ const caseResource: ResourceDefinition = {
           "That stage is not part of this category.",
         );
     }
-    const changes = (["stage", "status"] as const)
+    const dates = ((patch.deadlines ?? []) as Row[]).flatMap((next) => {
+      const old = (current.deadlines as Row[]).find((d) => d.id === next.id);
+      const text = !old
+        ? `Date added: ${next.label}`
+        : Boolean(old.done) !== Boolean(next.done)
+          ? `${next.label} ${next.done ? "completed" : "reopened"}`
+          : undefined;
+      return text ? [{ at: context.now, text, actor: context.user.name }] : [];
+    });
+    const moves = (["stage", "status"] as const)
       .filter((k) => patch[k] && patch[k] !== current[k])
       .map((k) => ({
         at: context.now,
         text: `${k === "stage" ? "Stage" : "Status"} changed from ${current[k]} to ${patch[k]}`,
         actor: context.user.name,
       }));
+    const changes = [...moves, ...dates];
     return changes.length
       ? { ...patch, history: [...current.history, ...changes] }
       : patch;
@@ -426,7 +444,13 @@ const activityResource: ResourceDefinition = {
   auditValues: false,
   async beforeCreate(input, context) {
     await checkTimelineTarget(input, context);
-    return { ...input, actor: context.user.name, at: context.now };
+    return { ...input, actor: context.user.name, at: input.at ?? context.now };
+  },
+  async afterCreate(row, context) {
+    await context.db
+      .update(leads)
+      .set({ lastActivityAt: context.now })
+      .where(eq(leads.id, row.leadId));
   },
 };
 

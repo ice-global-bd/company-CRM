@@ -18,6 +18,7 @@ import { type FieldSpec, FormDialog } from "@/components/ui/form";
 import { Drawer } from "@/components/ui/overlay";
 import { DataState } from "@/components/ui/states";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { destinations, documentCategories } from "@/config/lists";
 import { useList, useSave } from "@/data";
 import type { KnowledgeRecord, Source } from "@/data/types";
@@ -290,7 +291,7 @@ export function Knowledge() {
                   icon={Plus}
                   onClick={() => setEditing({ section })}
                 >
-                  {section === "Documents"
+                  {section === "Documents" && !isLive
                     ? "Upload document (mock)"
                     : "Add record"}
                 </Button>

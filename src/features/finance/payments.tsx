@@ -8,7 +8,8 @@ import { FormDialog } from "@/components/ui/form";
 import { Drawer } from "@/components/ui/overlay";
 import { DataState } from "@/components/ui/states";
 import { withToast } from "@/components/ui/toast";
-import { useList, useSave } from "@/data";
+import { isLive } from "@/config/env";
+import { useAction, useList, useSave } from "@/data";
 import type { Invoice, Payment } from "@/data/types";
 import { useAccess } from "@/features/shared/lookups";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -18,6 +19,12 @@ export function Payments() {
   const payments = useList("payments");
   const invoices = useList("invoices");
   const save = useSave("payments");
+  const { run } = useAction();
+  const settle = (id: string, status: "Completed" | "Failed") =>
+    void withToast(
+      save.mutateAsync({ id, patch: { status } }),
+      `Payment marked ${status.toLowerCase()}`,
+    ).catch(() => {});
   const canPost = useAccess("finance") === "full";
   const [openId, setOpenId] = useState("");
   const [action, setAction] = useState<"Reversal" | "Refund" | null>(null);
@@ -42,7 +49,7 @@ export function Payments() {
     { id: "kind", header: "Type", value: (p) => p.kind, filter: true },
     {
       id: "amount",
-      header: "Amount (demo)",
+      header: isLive ? "Amount" : "Amount (demo)",
       value: (p) => p.amount.amount,
       cell: (p) => formatMoney(p.amount),
       align: "right",
@@ -136,9 +143,22 @@ export function Payments() {
                     </Card>
                     {canPost ? (
                       <div className="flex flex-wrap gap-2">
+                        {p.status === "Pending" ? (
+                          <>
+                            <Button
+                              variant="secondary"
+                              onClick={() => settle(p.id, "Completed")}
+                            >
+                              Confirm received
+                            </Button>
+                            <Button onClick={() => settle(p.id, "Failed")}>
+                              Mark failed
+                            </Button>
+                          </>
+                        ) : null}
                         <Button
                           disabled={
-                            p.kind !== "Payment" || p.status === "Reversed"
+                            p.kind !== "Payment" || p.status !== "Completed"
                           }
                           onClick={() => setAction("Reversal")}
                         >
@@ -194,33 +214,17 @@ export function Payments() {
                       }
                       onSubmit={async (v) => {
                         await withToast(
-                          save.mutateAsync({
-                            create: {
-                              invoiceId: p.invoiceId,
-                              at: new Date().toISOString(),
-                              method: p.method,
-                              reference: `${p.reference}-${action === "Refund" ? "RF" : "RV"}`,
-                              amount: {
-                                amount:
-                                  action === "Refund"
-                                    ? Number(v.amount)
-                                    : p.amount.amount,
-                                currency: p.amount.currency,
-                              },
-                              fee: 0,
-                              kind: action,
-                              status: "Pending",
-                              reconciled: false,
-                              reason: String(v.reason),
-                            },
-                          }),
+                          run((actions) =>
+                            action === "Refund"
+                              ? actions.refundPayment(
+                                  p,
+                                  Number(v.amount),
+                                  String(v.reason),
+                                )
+                              : actions.reversePayment(p, String(v.reason)),
+                          ),
                           `${action} entry added`,
                         );
-                        if (action === "Reversal")
-                          await save.mutateAsync({
-                            id: p.id,
-                            patch: { status: "Reversed" },
-                          });
                       }}
                     />
                   ) : null}

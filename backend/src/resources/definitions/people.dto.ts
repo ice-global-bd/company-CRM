@@ -210,6 +210,8 @@ export class ActivityDto {
   ])
   kind!: string;
   @Text(2000) text!: string;
+  /** When it happened, if not now. */
+  @OptTime() at?: string;
 }
 
 export class NoteDto {

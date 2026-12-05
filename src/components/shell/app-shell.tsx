@@ -23,6 +23,8 @@ import { Avatar, Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import { Menu } from "@/components/ui/overlay";
 import { PermissionDenied } from "@/components/ui/states";
+import { isLive } from "@/config/env";
+import { roleLabels } from "@/config/lists";
 import {
   type BadgeKey,
   moduleForPath,
@@ -30,8 +32,8 @@ import {
   navGroups,
 } from "@/config/nav";
 import { accessFor, roleIds } from "@/config/roles";
-import { roleLabels } from "@/config/lists";
 import { useList } from "@/data";
+import { signOut } from "@/data/api/session";
 import {
   setPreferences,
   useCurrentUserId,
@@ -341,7 +343,7 @@ function TopBar() {
         <kbd className="ml-auto text-xs max-lg:hidden">Ctrl K</kbd>
       </button>
       <div className="flex items-center gap-0.5 sm:gap-2 lg:ml-auto">
-        <DevTools />
+        {isLive ? null : <DevTools />}
         <ThemeButton className="max-sm:hidden" />
         {create.length ? (
           <div className="max-lg:hidden">
@@ -400,7 +402,11 @@ function TopBar() {
               label: t.sessions,
               onSelect: () => router.push("/profile#sessions"),
             },
-            { label: t.signOut, onSelect: () => router.push("/sign-in") },
+            {
+              label: t.signOut,
+              onSelect: () =>
+                isLive ? void signOut() : router.push("/sign-in"),
+            },
           ]}
           trigger={
             <button

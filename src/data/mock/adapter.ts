@@ -1,6 +1,14 @@
+import { leadStages } from "@/config/lists";
 import type { CrmDataAdapter, ListQuery, Resource } from "../adapter";
 import { getPreferences } from "../preferences";
-import type { CrmRecords, ResourceName } from "../types";
+import type {
+  Activity,
+  Client,
+  CrmRecords,
+  Lead,
+  ResourceName,
+} from "../types";
+import { mockActions } from "./actions";
 import { demoSummary, fixtures } from "./fixtures";
 
 async function simulate() {
@@ -15,6 +23,58 @@ async function simulate() {
 }
 
 let sequence = 1000;
+
+// What a server does by itself when a record is saved.
+
+function note(leadId: string, kind: "created" | "stage", text: string) {
+  sequence += 1;
+  const at = new Date().toISOString();
+  fixtures.activities.unshift({
+    id: `activities-${sequence}`,
+    leadId,
+    kind,
+    text,
+    actor: "You",
+    at,
+  });
+}
+
+function afterCreate(name: ResourceName, record: unknown) {
+  if (name === "leads") {
+    const lead = record as Lead;
+    if (!lead.clientId) note(lead.id, "created", "Lead created");
+  }
+  if (name === "activities") {
+    const entry = record as Activity;
+    const lead = fixtures.leads.find((l) => l.id === entry.leadId);
+    if (lead) lead.lastActivityAt = entry.at;
+  }
+}
+
+function afterUpdate(name: ResourceName, saved: unknown, previous: unknown) {
+  if (name === "leads") {
+    const lead = saved as Lead;
+    if (lead.stageId === (previous as Lead).stageId) return;
+    const label = leadStages.find((s) => s.id === lead.stageId)?.label;
+    lead.lastActivityAt = new Date().toISOString();
+    note(
+      lead.id,
+      "stage",
+      `Moved to ${label ?? lead.stageId}${lead.lostReason ? `: ${lead.lostReason}` : ""}`,
+    );
+  }
+  if (name === "clients") {
+    const client = saved as Client;
+    const lead = fixtures.leads.find((l) => l.id === client.leadId);
+    if (lead)
+      Object.assign(lead, {
+        fullName: client.fullName,
+        phone: client.phone,
+        email: client.email,
+        ownerId: client.counsellorId,
+      });
+  }
+}
 
 function resource<K extends ResourceName>(name: K): Resource<CrmRecords[K]> {
   type T = CrmRecords[K];
@@ -67,11 +127,16 @@ function resource<K extends ResourceName>(name: K): Resource<CrmRecords[K]> {
       sequence += 1;
       const record = { ...input, id: input.id ?? `${name}-${sequence}` } as T;
       rows().unshift(record);
+      afterCreate(name, record);
       return record;
     },
     async update(id, patch) {
       await simulate();
-      return { ...Object.assign(find(id), patch) };
+      const record = find(id);
+      const previous = { ...record };
+      const saved = Object.assign(record, patch);
+      afterUpdate(name, saved, previous);
+      return { ...saved };
     },
   };
 }
@@ -79,8 +144,13 @@ function resource<K extends ResourceName>(name: K): Resource<CrmRecords[K]> {
 export function createMockAdapter(): CrmDataAdapter {
   const names = Object.keys(fixtures) as ResourceName[];
   const resources = Object.fromEntries(names.map((n) => [n, resource(n)]));
+  const data = resources as unknown as Omit<
+    CrmDataAdapter,
+    "finance" | "actions"
+  >;
   return {
-    ...(resources as unknown as Omit<CrmDataAdapter, "finance">),
+    ...data,
+    actions: mockActions(data),
     finance: {
       async summary() {
         await simulate();

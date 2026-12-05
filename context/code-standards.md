@@ -16,7 +16,10 @@
 - Tailwind utilities with token colours (`bg-navy`, `text-ink-2`). No raw hex in components.
 
 ## Data
-- Read through `useList` / `useRecord`; write through `useSave`. Handle loading, error, empty.
+- Read through `useList` / `useRecord`; write one record through `useSave`, anything larger
+  through `useAction`. Handle loading, error, empty.
+- A new writable property must be added to the list in `src/data/api/adapter.ts`.
+- Do not write server-owned effects (history, activity, audit) from a screen.
 - Forms: zod schema + react-hook-form (`FormDialog`). Payloads match the types in `src/data/types`.
 
 ## API Routes

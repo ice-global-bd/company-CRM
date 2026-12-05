@@ -42,14 +42,21 @@
 - Config lists exist in both apps (`src/config`, `backend/src/config`); change them together.
 - Layout, routes, rules and gaps: `backend/README.md`.
 
-## Storage Model (frontend)
+## Data modes (frontend)
+
+- No `NEXT_PUBLIC_API_BASE_URL`: demonstration, `src/data/mock/`.
+- Set: `src/data/api/` (session, adapter, actions) talks to the backend; `SessionGate` requires
+  sign-in and the role comes from the account.
+- `src/data/index.ts` chooses. Multi-record work goes through `crm.actions`.
+
+## Storage Model (demonstration)
 
 - All records live in browser memory. **A reload resets everything.** Nothing is persisted.
 - `localStorage` holds demo preferences only (role, sidebar state, table density, board and table column widths, theme).
 
-## Auth and Access Model (frontend)
+## Auth and Access Model (demonstration)
 
-- None yet; the backend's is not connected. Auth screens accept any well-formed input; nothing is verified or stored.
+- None; connected mode uses the backend's. Auth screens accept any well-formed input; nothing is verified or stored.
 - The role switcher and navigation matrix (`src/config/roles.ts`) only change what the mock UI shows.
   Real authorisation must be enforced server-side by module, action and record scope.
 
@@ -72,7 +79,7 @@
 ## Invariants
 
 1. Screens import `@/data` hooks only — never fixtures.
-2. The frontend makes no network request until the owner asks for it to be connected to the backend.
+2. The frontend's only network requests are to the backend, and only in connected mode.
 3. No secrets, service keys or real personal data in the repository.
 4. No success message before the adapter resolves.
 5. Posted financial records have no edit or delete — only Correct / Reverse.

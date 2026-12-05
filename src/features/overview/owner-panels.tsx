@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { DataState } from "@/components/ui/states";
+import { isLive } from "@/config/env";
 import { useList } from "@/data";
 import { leadName } from "@/features/shared/lookups";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -74,7 +75,9 @@ export function TransactionsTable() {
                         </th>
                       ),
                     )}
-                    <th className="px-2 text-right">Amount (demo)</th>
+                    <th className="px-2 text-right">
+                      {isLive ? "Amount" : "Amount (demo)"}
+                    </th>
                     <th className="px-2">Status</th>
                   </tr>
                 </thead>

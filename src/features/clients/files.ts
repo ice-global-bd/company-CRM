@@ -1,5 +1,7 @@
 import { toast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { maxFileMb } from "@/config/visa";
+import { crm } from "@/data";
 import type { CrmDocument, DocumentVersion } from "@/data/types";
 
 export function fileType(name: string): CrmDocument["type"] | null {
@@ -76,8 +78,14 @@ export function versionUrl(doc: CrmDocument, version: DocumentVersion) {
   return url;
 }
 
-export function download(doc: CrmDocument, version: DocumentVersion) {
-  const url = versionUrl(doc, version);
+export async function download(doc: CrmDocument, version: DocumentVersion) {
+  let url: string;
+  try {
+    url = await crm.actions.documentUrl(doc, version, "download");
+  } catch (error) {
+    toast(error instanceof Error ? error.message : "Download failed.", true);
+    return false;
+  }
   if (!url) {
     toast(
       "This demo record has no file behind it. Uploaded files can be downloaded.",
@@ -89,7 +97,7 @@ export function download(doc: CrmDocument, version: DocumentVersion) {
   link.href = url;
   // Generated image samples are PNG whatever the record says.
   link.download =
-    !version.url && doc.type === "image"
+    !isLive && !version.url && doc.type === "image"
       ? version.fileName.replace(/\.jpe?g$/i, ".png")
       : version.fileName;
   link.click();

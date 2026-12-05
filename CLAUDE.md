@@ -22,4 +22,5 @@ If implementation changes the architecture, scope, or standards documented in th
 context files, update the relevant file before continuing.
 
 The backend lives in `backend/` (own packages; see `backend/README.md`). The owner asked for it on
-5 December 2026. The frontend still runs on sample data until the owner asks for the two to be connected.
+5 December 2026, then asked for the frontend to be connected: `npm run dev` is the demonstration,
+`npm run dev:live` uses the backend.

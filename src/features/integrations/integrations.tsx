@@ -18,8 +18,9 @@ import { FormDialog } from "@/components/ui/form";
 import { ConfirmDialog, Dialog, Drawer } from "@/components/ui/overlay";
 import { DataState } from "@/components/ui/states";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { channelLabels } from "@/config/lists";
-import { useList, useSave } from "@/data";
+import { useAction, useList, useSave } from "@/data";
 import type {
   AnswerSample,
   ApiClient,
@@ -29,24 +30,25 @@ import type {
 import { useAccess } from "@/features/shared/lookups";
 import { formatDate, formatDateTime } from "@/lib/format";
 
-const scopes = [
-  "create lead",
-  "search",
-  "update",
-  "read permitted info",
-  "add summary",
-  "add note",
-  "follow-up request",
-  "handoff",
-  "availability",
+const scopes: [string, string][] = [
+  ["lead:create", "create lead"],
+  ["lead:search", "search"],
+  ["lead:update", "update"],
+  ["lead:read", "read permitted info"],
+  ["lead:summary", "add summary"],
+  ["lead:note", "add note"],
+  ["followup:request", "follow-up request"],
+  ["handoff:create", "handoff"],
+  ["availability:read", "availability"],
 ];
-const fakeSecret = "demo_FAKE_KEY_not_a_real_secret_0000";
+const scopeName = (id: string) => scopes.find(([s]) => s === id)?.[1] ?? id;
 
 function ApiAccess({ canManage }: { canManage: boolean }) {
   const clients = useList("apiClients");
   const save = useSave("apiClients");
   const [creating, setCreating] = useState(false);
-  const [shown, setShown] = useState(false);
+  const { run } = useAction();
+  const [key, setKey] = useState("");
   const [confirm, setConfirm] = useState<{
     client: ApiClient;
     action: "Rotate" | "Revoke";
@@ -54,7 +56,11 @@ function ApiAccess({ canManage }: { canManage: boolean }) {
   const columns: Column<ApiClient>[] = [
     { id: "name", header: "Name", value: (c) => c.name },
     { id: "key", header: "Key (masked)", value: (c) => c.masked },
-    { id: "scopes", header: "Scopes", value: (c) => c.scopes.join(", ") },
+    {
+      id: "scopes",
+      header: "Scopes",
+      value: (c) => c.scopes.map(scopeName).join(", "),
+    },
     {
       id: "created",
       header: "Created",
@@ -77,7 +83,9 @@ function ApiAccess({ canManage }: { canManage: boolean }) {
   return (
     <>
       <Notice icon={KeyRound}>
-        Demonstration only. No real keys are generated or stored.
+        {isLive
+          ? "The website sends its key from its server, never from browser code."
+          : "Demonstration only. No real keys are generated or stored."}
       </Notice>
       {canManage ? (
         <Button variant="primary" onClick={() => setCreating(true)}>
@@ -125,39 +133,35 @@ function ApiAccess({ canManage }: { canManage: boolean }) {
           open
           onClose={() => setCreating(false)}
           title="New API client"
-          submitLabel="Create demo key"
+          submitLabel={isLive ? "Create key" : "Create demo key"}
           fields={[
             { name: "name", label: "Client name", full: true },
             { name: "scopes", label: "Scopes", type: "chips", options: scopes },
           ]}
           onSubmit={async (v) => {
-            await withToast(
-              save.mutateAsync({
-                create: {
-                  name: String(v.name),
-                  scopes: v.scopes as string[],
-                  createdAt: new Date().toISOString(),
-                  masked: "demo_••••••••0000",
-                  status: "Active",
-                },
-              }),
+            const result = await withToast(
+              run((a) =>
+                a.createApiClient(String(v.name), v.scopes as string[]),
+              ),
               "Client created",
             );
-            setShown(true);
+            setKey(result.key);
           }}
         />
       ) : null}
       <Dialog
-        open={shown}
-        onClose={() => setShown(false)}
+        open={!!key}
+        onClose={() => setKey("")}
         title="Copy this key now"
-        description="Shown once. This is a fake value."
+        description={
+          isLive ? "Shown once." : "Shown once. This is a fake value."
+        }
       >
         <code className="block break-all rounded-card bg-neutral-bg p-3">
-          {fakeSecret}
+          {key}
         </code>
         <div className="mt-3 text-right">
-          <Button variant="secondary" onClick={() => setShown(false)}>
+          <Button variant="secondary" onClick={() => setKey("")}>
             Done
           </Button>
         </div>
@@ -173,16 +177,24 @@ function ApiAccess({ canManage }: { canManage: boolean }) {
           reason
           confirmWord={confirm.action === "Revoke" ? "REVOKE" : undefined}
           onConfirm={async () => {
-            await withToast(
-              save.mutateAsync({
-                id: confirm.client.id,
-                patch:
-                  confirm.action === "Revoke"
-                    ? { status: "Revoked" }
-                    : { masked: "demo_••••••••9C1D" },
-              }),
-              `Key ${confirm.action === "Revoke" ? "revoked" : "rotated"}`,
-            );
+            const { client, action } = confirm;
+            if (action === "Revoke")
+              await withToast(
+                save.mutateAsync({
+                  id: client.id,
+                  patch: { status: "Revoked" },
+                }),
+                "Key revoked",
+              );
+            else
+              setKey(
+                (
+                  await withToast(
+                    run((a) => a.rotateApiClient(client)),
+                    "Key rotated",
+                  )
+                ).key,
+              );
           }}
         />
       ) : null}

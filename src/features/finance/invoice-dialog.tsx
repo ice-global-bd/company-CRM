@@ -1,6 +1,7 @@
 "use client";
 import { FormDialog } from "@/components/ui/form";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useSave } from "@/data";
 import { leadOptions, useScopedLeads } from "@/features/shared/lookups";
 import { fromDhakaInput } from "@/lib/format";
@@ -22,7 +23,11 @@ export function InvoiceDialog({
       open={open}
       onClose={onClose}
       title="New draft invoice"
-      description="Demo only. A real invoice number and totals will come from the accounting source."
+      description={
+        isLive
+          ? "A number is given when the invoice is issued."
+          : "Demo only. A real invoice number and totals will come from the accounting source."
+      }
       submitLabel="Save draft"
       initial={{ leadId: leadId ?? "", currency: "BDT" }}
       fields={[

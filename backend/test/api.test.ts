@@ -230,6 +230,26 @@ describe("leads and clients", () => {
       403,
     );
     expect(await get(`/clients/${result.client.id}`, babul), 404);
+    // Re-sending an unchanged owner is not a change.
+    expect(await patch(`/leads/${lead.id}`, { ownerId: amina.id }, amina), 200);
+    expect(
+      await patch(
+        `/clients/${result.client.id}`,
+        { counsellorId: babul.id },
+        owner,
+      ),
+      200,
+    );
+    const moved2 = expect(await get(`/leads/${lead.id}`, babul), 200);
+    assert.equal(moved2.ownerId, babul.id);
+    expect(
+      await patch(
+        `/clients/${result.client.id}`,
+        { counsellorId: amina.id },
+        owner,
+      ),
+      200,
+    );
 
     expect(
       await patch(
@@ -530,6 +550,32 @@ describe("finance", () => {
     assert.equal(summary.outstanding.amount, 500);
     assert.equal(summary.net.amount, 500);
     assert.equal(summary.forecast, null);
+    for (const range of [
+      "Last 7 days",
+      "Last 14 days",
+      "Last 30 days",
+      "Last 90 days",
+      "All time",
+      "This year",
+    ]) {
+      const other = expect(
+        await get(
+          `/finance/summary?range=${encodeURIComponent(range)}`,
+          finance,
+        ),
+        200,
+      );
+      assert.equal(other.received.amount, 600, range);
+      assert.equal(
+        other.movement.reduce(
+          (n: number, m: { received: number }) => n + m.received,
+          0,
+        ),
+        600,
+        range,
+      );
+    }
+    expect(await get("/finance/summary?range=Never", finance), 400);
   });
 
   it("finds overdue invoices by filter", async () => {

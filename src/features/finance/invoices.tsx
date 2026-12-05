@@ -15,6 +15,7 @@ import { FormDialog } from "@/components/ui/form";
 import { ConfirmDialog, Dialog, Drawer } from "@/components/ui/overlay";
 import { DataState } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useList, useSave } from "@/data";
 import type { Invoice, Lead, Payment } from "@/data/types";
 import { leadName, useAccess } from "@/features/shared/lookups";
@@ -289,7 +290,7 @@ export function Invoices() {
     },
     {
       id: "amount",
-      header: "Amount (demo)",
+      header: isLive ? "Amount" : "Amount (demo)",
       value: (i) => i.total.amount,
       cell: (i) => formatMoney(i.total),
       align: "right",
@@ -386,7 +387,7 @@ export function Invoices() {
                           },
                           {
                             id: "amount",
-                            header: "Amount (demo)",
+                            header: isLive ? "Amount" : "Amount (demo)",
                             value: (p) => p.amount.amount,
                             cell: (p) => formatMoney(p.amount),
                             align: "right",

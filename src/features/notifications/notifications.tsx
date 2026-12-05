@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, Notice, PageHeader, Tabs } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useList, useSave } from "@/data";
 import { ClientReminders } from "./client-reminders";
 import { NotificationList } from "./notification-list";
@@ -24,11 +25,21 @@ const channels = ["In-app", "Email", "Approved messaging"];
 
 export function PreferencesGrid() {
   return (
-    <Card title="Preferences" footer="Not stored in the demo.">
+    <Card
+      title="Preferences"
+      footer={
+        isLive ? "Not saved to the server yet." : "Not stored in the demo."
+      }
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          toast("Preferences noted (demo only)");
+          toast(
+            isLive
+              ? "Preferences are not saved to the server yet."
+              : "Preferences noted (demo only)",
+            isLive,
+          );
         }}
       >
         <div className="overflow-x-auto">

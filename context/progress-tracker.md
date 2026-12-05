@@ -16,16 +16,16 @@ Last updated: 5 December 2026.
 | 4 | Integration and review | Done, with the gaps listed below |
 | 5 | Owner and client approval of the frontend | Not recorded; owner asked for the backend on 5 December |
 | 6a | Backend, database, authentication, API | **Built, waiting for owner review** |
-| 6b | Connect the frontend to the backend | Not started |
+| 6b | Connect the frontend to the backend | **Done on this computer, waiting for owner review** |
 | 6c | Deployment and outside services | Not started; needs the owner's accounts and keys |
 
 ## Current Phase
 
-- Phase 6. The backend is in `backend/`; the frontend still runs on sample data.
+- Phase 6. The screens run against the backend (`npm run dev:live`) or on sample data (`npm run dev`).
 
 ## Current Goal
 
-- Owner review of `beta`, then connect the frontend to the backend.
+- Owner review of `beta`, then deployment.
 
 ## Completed
 
@@ -91,7 +91,9 @@ Last updated: 5 December 2026.
 - [x] File storage with an append-only access log (disk tested; Supabase Storage untried)
 - [x] Server rules for documents, finance, duplicates, reminders and report counts
 - [x] Website and chatbot routes with API keys
-- [ ] Frontend adapter that calls the API, with real sign-in
+- [x] Frontend connected to the API, with real sign-in, invitations and second factor
+- [ ] Save settings, chatbot settings, notification preferences, availability, duplicate decisions
+- [ ] Server-side paging on screens (they read whole collections)
 - [ ] Try against a real PostgreSQL / Supabase project
 - [ ] Deploy (needs HTTPS for installing on Android)
 - [ ] Connectors: email, WhatsApp, Messenger, calendar, AI and CV reading, accounting
@@ -155,6 +157,7 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 ## Session Notes
 
 - Backend: `cd backend`, `npm run dev` (port 4100), `npm test`.
+- Connected screens: `npm run dev:live` (port 3100).
 - Native Biome does not start on this PC; the WebAssembly build also cannot read parameter
   decorators, so backend files that use them were not linted. Type check covers them.
 

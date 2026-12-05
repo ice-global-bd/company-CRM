@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 import { BarList, ColumnChart } from "@/components/ui/charts";
 import { DataState } from "@/components/ui/states";
+import { isLive } from "@/config/env";
 import {
   channelLabels,
   destinations,
@@ -375,7 +376,9 @@ export function Overview() {
               </div>
               {finance.received ? (
                 <p className="mt-3 text-xs text-ink-2">
-                  Illustrative demo figures.
+                  {isLive
+                    ? "Totals of records held in the CRM."
+                    : "Illustrative demo figures."}
                 </p>
               ) : (
                 <p className="mt-3 text-xs text-ink-2">
@@ -741,7 +744,9 @@ export function Overview() {
                 {grid(
                   <Card key="h" title="System health">
                     <p className="text-ink-2">
-                      No integrations are configured in this demo.
+                      {isLive
+                        ? "No integrations are configured yet."
+                        : "No integrations are configured in this demo."}
                     </p>
                     <LinkButton href="/integrations" className="mt-2">
                       Open integrations

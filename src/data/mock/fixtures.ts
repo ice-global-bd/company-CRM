@@ -7,7 +7,6 @@ import type {
   Channel,
   CrmRecords,
   ExtractedField,
-  VisaCategoryId,
   Field,
   Invoice,
   KnowledgeRecord,
@@ -15,6 +14,7 @@ import type {
   Origin,
   ResourceName,
   User,
+  VisaCategoryId,
 } from "../types";
 
 const today = new Date();

@@ -7,6 +7,7 @@ import { Notice } from "@/components/ui/card";
 import { FormDialog } from "@/components/ui/form";
 import { DataState, EmptyState } from "@/components/ui/states";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useList, useSave } from "@/data";
 import type { Conversation } from "@/data/types";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -77,10 +78,12 @@ export function SummaryCard({ conversation }: { conversation: Conversation }) {
           {list("Collected facts", s.facts)}
           {list("Missing information", s.missing)}
           {list("Questions asked", s.asked)}
-          <p>
-            <span className="font-bold">Sources used: </span>Demo government
-            guidance page
-          </p>
+          {isLive ? null : (
+            <p>
+              <span className="font-bold">Sources used: </span>Demo government
+              guidance page
+            </p>
+          )}
           <p>
             <span className="font-bold">Suggested next step: </span>
             {s.next}

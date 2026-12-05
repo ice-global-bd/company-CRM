@@ -9,13 +9,15 @@ import { type Column, DataTable } from "@/components/ui/data-table";
 import { FormDialog } from "@/components/ui/form";
 import { DataState, EmptyState } from "@/components/ui/states";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { roleLabels } from "@/config/lists";
 import { accessFor, roleIds } from "@/config/roles";
-import { useList, useSave } from "@/data";
+import { useAction, useList } from "@/data";
 import type { RoleId, User } from "@/data/types";
 import { PermissionSummary } from "@/features/overview/owner-panels";
 import { useAccess } from "@/features/shared/lookups";
 import { formatDateTime } from "@/lib/format";
+import { PasswordLink } from "./password-link";
 
 const overviewModules = [
   "leads",
@@ -33,7 +35,18 @@ export function Team() {
   const router = useRouter();
   const users = useList("users");
   const audit = useList("audit");
-  const save = useSave("users");
+  const { run } = useAction();
+  const [link, setLink] = useState("");
+  const change = (
+    user: User,
+    patch: Partial<User>,
+    reason: string,
+    message: string,
+  ) =>
+    void withToast(
+      run((a) => a.changeAccess(user, patch, reason)),
+      message,
+    ).catch(() => {});
   const full = useAccess("team") === "full";
   const [inviting, setInviting] = useState(false);
   const columns: Column<User>[] = [
@@ -168,16 +181,12 @@ export function Team() {
                                 <Button
                                   variant="secondary"
                                   onClick={() =>
-                                    void withToast(
-                                      save.mutateAsync({
-                                        id: u.id,
-                                        patch: {
-                                          reviewDue: false,
-                                          approvedBy: "You",
-                                        },
-                                      }),
+                                    change(
+                                      u,
+                                      { reviewDue: false },
+                                      "Access review: confirmed",
                                       "Access confirmed",
-                                    ).catch(() => {})
+                                    )
                                   }
                                 >
                                   Confirm
@@ -185,16 +194,12 @@ export function Team() {
                                 <Button
                                   variant="danger"
                                   onClick={() =>
-                                    void withToast(
-                                      save.mutateAsync({
-                                        id: u.id,
-                                        patch: {
-                                          reviewDue: false,
-                                          status: "Suspended",
-                                        },
-                                      }),
-                                      "Access revoked; sessions would be revoked",
-                                    ).catch(() => {})
+                                    change(
+                                      u,
+                                      { reviewDue: false, status: "Suspended" },
+                                      "Access review: revoked",
+                                      "Access revoked",
+                                    )
                                   }
                                 >
                                   Revoke
@@ -231,12 +236,17 @@ export function Team() {
           />
         )}
       </DataState>
+      <PasswordLink link={link} onClose={() => setLink("")} />
       {inviting ? (
         <FormDialog
           open
           onClose={() => setInviting(false)}
           title="Invite staff member"
-          description="No invitation email is sent in the demo."
+          description={
+            isLive
+              ? "No email service is connected. You will get a link to pass on."
+              : "No invitation email is sent in the demo."
+          }
           submitLabel="Create invite"
           fields={[
             { name: "name", label: "Name" },
@@ -256,19 +266,19 @@ export function Team() {
             { name: "reason", label: "Reason", type: "textarea" },
           ]}
           onSubmit={async (v) => {
-            await withToast(
-              save.mutateAsync({
-                create: {
+            const result = await withToast(
+              run((a) =>
+                a.inviteStaff({
                   name: String(v.name),
                   email: String(v.email),
                   role: v.role as RoleId,
                   scope: v.scope as User["scope"],
-                  mfa: false,
-                  status: "Invited",
-                },
-              }),
+                  reason: String(v.reason),
+                }),
+              ),
               "Invite created",
             );
+            setLink(result.link ?? "");
           }}
         />
       ) : null}

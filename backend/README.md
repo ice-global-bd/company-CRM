@@ -3,7 +3,8 @@
 REST API for the CRM. NestJS 12, TypeScript, PostgreSQL through Drizzle ORM. It is a separate
 application with its own packages and lockfile, and can be deployed on its own.
 
-**The frontend does not call it yet.** The screens still run on sample data.
+The frontend uses it when started with `npm run dev:live` in the repository root (see the root
+`README.md`).
 
 ## Run on your own computer
 
@@ -165,6 +166,12 @@ are standard SQL.
 
 ## Known gaps
 
+- Settings, chatbot settings, notification preferences, availability and duplicate decisions are
+  not yet saved by the screens.
+- The frontend keeps the session tokens in the browser's local storage; a script injected into the
+  page could read them.
+- The frontend reads whole collections and filters on screen, which will slow down with many
+  thousands of records.
 - The second factor is optional; it is not yet forced on privileged roles.
 - A second approver for owner access, exports and high-value finance (specification) is not built.
 - No export routes, no deletion or retention rules for documents (owner decision pending).

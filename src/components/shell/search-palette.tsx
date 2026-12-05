@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/overlay";
+import { isLive } from "@/config/env";
 import { navGroups } from "@/config/nav";
 import { accessFor } from "@/config/roles";
 import { useList } from "@/data";
@@ -87,7 +88,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
         ))}
         {!results.length ? (
           <li className="py-4 text-center text-ink-2">
-            No matches in the demo data.
+            {isLive ? "No matches." : "No matches in the demo data."}
           </li>
         ) : null}
       </ul>

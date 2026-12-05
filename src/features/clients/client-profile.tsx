@@ -35,7 +35,11 @@ import { useList, useSave } from "@/data";
 import type { ServiceCase, Task, VisaType } from "@/data/types";
 import { AppointmentDialog } from "@/features/appointments/appointment-dialog";
 import { ProfileTab } from "@/features/leads/lead-detail";
-import { useAccess, useStaff } from "@/features/shared/lookups";
+import {
+  useAccess,
+  useCanOpenDocuments,
+  useStaff,
+} from "@/features/shared/lookups";
 import { CompleteTaskDialog, TaskDialog } from "@/features/tasks/task-dialogs";
 import {
   cn,
@@ -54,8 +58,8 @@ import {
 import { VisaTag } from "./client-list";
 import { UploadDialog } from "./document-dialogs";
 import {
-  checklist,
   type ClientView,
+  checklist,
   daysUntil,
   stagesOf,
   summarise,
@@ -388,6 +392,7 @@ function Notes({ leadId, caseId }: { leadId: string; caseId?: string }) {
 }
 
 function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
+  const canOpenDocuments = useCanOpenDocuments();
   const { client } = view;
   const lead = useList("leads").data?.find((l) => l.id === client.leadId);
   const documents = useList("documents");
@@ -602,7 +607,9 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
     {
       id: "documents",
       label: `Documents${summary.missing + summary.correction ? ` (${summary.missing + summary.correction} outstanding)` : ""}`,
-      content: item ? (
+      content: !canOpenDocuments ? (
+        <Notice>Your role cannot open personal documents.</Notice>
+      ) : item ? (
         <CaseDocuments
           key={item.id}
           item={item}

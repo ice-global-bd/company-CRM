@@ -561,30 +561,43 @@ export class FinanceService {
     const local = new Date(Date.now() + offset);
     const year = local.getUTCFullYear();
     const month = local.getUTCMonth();
+    const day = 86_400_000;
+    const tomorrow = Date.UTC(year, month, local.getUTCDate() + 1);
     const periods: Record<string, [number, number]> = {
       "This month": [Date.UTC(year, month, 1), Date.UTC(year, month + 1, 1)],
       "Last month": [Date.UTC(year, month - 1, 1), Date.UTC(year, month, 1)],
       "This year": [Date.UTC(year, 0, 1), Date.UTC(year + 1, 0, 1)],
+      "Last 7 days": [tomorrow - 7 * day, tomorrow],
+      "Last 14 days": [tomorrow - 14 * day, tomorrow],
+      "Last 30 days": [tomorrow - 30 * day, tomorrow],
+      "Last 90 days": [tomorrow - 90 * day, tomorrow],
+      "All time": [0, tomorrow],
     };
     const period = periods[range];
     if (!period) throw new BadRequestException("Unknown date range.");
     const [from, to] = period;
-    const yearly = range === "This year";
+    // Months for a year, weeks for shorter periods, calendar years for all time.
+    const step =
+      range === "All time" ? "year" : to - from > 100 * day ? "month" : "week";
+    const first = new Date(from);
     /** The bucket of a moment inside the period, or undefined outside it. */
     const bucket = (at: string) => {
       const time = Date.parse(at) + offset;
       if (time < from || time >= to) return undefined;
       const date = new Date(time);
-      return yearly
-        ? date.getUTCMonth()
-        : Math.floor((date.getUTCDate() - 1) / 7);
+      if (step === "year") return date.getUTCFullYear() - (year - 4);
+      if (step === "month") return date.getUTCMonth() - first.getUTCMonth();
+      return Math.floor((time - from) / (7 * day));
     };
-    const labels = yearly
-      ? "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")
-      : Array.from(
-          { length: Math.ceil((to - from) / (7 * 86_400_000)) },
-          (_, i) => `Week ${i + 1}`,
-        );
+    const labels =
+      step === "year"
+        ? Array.from({ length: 5 }, (_, i) => String(year - 4 + i))
+        : step === "month"
+          ? "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")
+          : Array.from(
+              { length: Math.ceil((to - from) / (7 * day)) },
+              (_, i) => `Week ${i + 1}`,
+            );
     const movement = labels.map((label) => ({
       label,
       received: 0,
@@ -605,14 +618,14 @@ export class FinanceService {
       if (p.kind === "Payment") {
         sums.received += cents(p.amount);
         sums.fees += cents(p.fee);
-        movement[slot]!.received += p.amount;
+        if (movement[slot]) movement[slot].received += p.amount;
       } else if (p.kind === "Refund") sums.refunds += cents(p.amount);
     }
     for (const e of mine(await this.db.select().from(expenses))) {
       const slot = bucket(e.at);
       if (slot === undefined || e.status !== "Approved") continue;
       sums.expenses += cents(e.amount);
-      movement[slot]!.expenses += e.amount;
+      if (movement[slot]) movement[slot].expenses += e.amount;
     }
     const outstanding = mine(await this.db.select().from(invoices))
       .filter((i) => ["Issued", "Partly paid"].includes(i.status))

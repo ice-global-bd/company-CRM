@@ -38,8 +38,8 @@ import {
   maskPhone,
   relativeTime,
 } from "@/lib/format";
-import { LeadDialog } from "./lead-dialog";
 import { LeadSummary } from "./lead-detail";
+import { LeadDialog } from "./lead-dialog";
 import { useStageChange } from "./use-stage-change";
 
 type Filters = Record<

@@ -7,8 +7,9 @@ import { DetailList, Notice, Tabs, Timeline } from "@/components/ui/card";
 import { FormDialog } from "@/components/ui/form";
 import { ConfirmDialog, Dialog } from "@/components/ui/overlay";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { documentGroups, reviewStatuses } from "@/config/visa";
-import { crm, useSave } from "@/data";
+import { crm, useAction, useSave } from "@/data";
 import type {
   CrmDocument,
   DocumentVersion,
@@ -17,7 +18,7 @@ import type {
 } from "@/data/types";
 import { formatDate, formatDateTime, fromDhakaInput } from "@/lib/format";
 import { ReplaceDialog } from "./document-dialogs";
-import { currentVersion, download, versionUrl } from "./files";
+import { currentVersion, download } from "./files";
 import { documentState } from "./model";
 
 function Preview({
@@ -28,20 +29,41 @@ function Preview({
   version: DocumentVersion;
 }) {
   const [url, setUrl] = useState("");
-  useEffect(() => setUrl(versionUrl(doc, version)), [doc, version]);
-  const type = version.url
-    ? /\.pdf$/i.test(version.fileName)
-      ? "pdf"
-      : /\.docx$/i.test(version.fileName)
-        ? "docx"
-        : "image"
-    : doc.type;
+  const [problem, setProblem] = useState("");
+  // Fetched once per version: with a backend, each fetch is recorded.
+  const shown = `${doc.id}/${version.n}`;
+  const latest = useRef({ doc, version });
+  latest.current = { doc, version };
+  useEffect(() => {
+    let live = true;
+    setUrl("");
+    setProblem("");
+    const { doc, version } = latest.current;
+    if (`${doc.id}/${version.n}` !== shown) return;
+    if (/\.docx$/i.test(version.fileName)) return;
+    crm.actions
+      .documentUrl(doc, version, "preview")
+      .then((address) => live && setUrl(address))
+      .catch((e: Error) => live && setProblem(e.message));
+    return () => {
+      live = false;
+    };
+  }, [shown]);
+  const type =
+    isLive || version.url
+      ? /\.pdf$/i.test(version.fileName)
+        ? "pdf"
+        : /\.docx$/i.test(version.fileName)
+          ? "docx"
+          : "image"
+      : doc.type;
   if (type === "docx")
     return (
       <p className="rounded-card bg-light p-8 text-center text-ink-2">
         DOCX files cannot be previewed in the browser. Download to open it.
       </p>
     );
+  if (problem) return <Notice tone="danger">{problem}</Notice>;
   if (!url)
     return (
       <p className="rounded-card bg-light p-8 text-center text-ink-2">
@@ -68,7 +90,7 @@ function Preview({
       <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
         <span>
           Version {version.n}: {version.fileName}
-          {version.url ? "" : " (generated sample)"}
+          {isLive || version.url ? "" : " (generated sample)"}
         </span>
         <a
           href={url}
@@ -96,60 +118,30 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
   const logged = useRef("");
   const { state, expiringSoon } = documentState(doc);
 
+  const action = useAction();
+
   // Opening a document is itself recorded.
   useEffect(() => {
     if (logged.current === doc.id) return;
     logged.current = doc.id;
-    save.mutate({
-      id: doc.id,
-      patch: {
-        log: [
-          { at: new Date().toISOString(), by: "You", action: "Viewed" },
-          ...doc.log,
-        ],
-      },
-    });
-  }, [doc.id, doc.log, save.mutate]);
+    void action.run((a) => a.recordDocumentAccess(doc, "Viewed"));
+  }, [doc, action.run]);
 
-  /** Reads the latest record so that quick successive changes do not overwrite each other. */
-  const change = async (
-    patch: Partial<CrmDocument>,
-    action: string,
-    message: string,
-  ) => {
-    const latest = await crm.documents.get(doc.id);
-    await withToast(
-      save.mutateAsync({
-        id: doc.id,
-        patch: {
-          ...patch,
-          log: [
-            { at: new Date().toISOString(), by: "You", action },
-            ...latest.log,
-          ],
-        },
-      }),
-      message,
-    );
-  };
   const review = (status: ReviewStatus, reason?: string) =>
-    change(
-      {
-        status,
-        comments: reason
-          ? [
-              {
-                at: new Date().toISOString(),
-                by: "You",
-                text: `${status}: ${reason}`,
-              },
-              ...doc.comments,
-            ]
-          : doc.comments,
-      },
-      `Status set to ${status}`,
+    withToast(
+      action.run((a) => a.reviewDocument(doc, status, reason)),
       `Marked ${status.toLowerCase()}`,
-    );
+    ).catch(() => {});
+  const saveDocument = (v: (typeof doc.versions)[number]) =>
+    void download(doc, v).then((saved) => {
+      if (saved)
+        void withToast(
+          action.run((a) =>
+            a.recordDocumentAccess(doc, `Downloaded version ${v.n}`),
+          ),
+          "Download started",
+        );
+    });
 
   const details = (
     <>
@@ -198,18 +190,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
             <Button size="sm" onClick={() => setShown(v.n)}>
               Preview
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                if (download(doc, v))
-                  void change(
-                    {},
-                    `Downloaded version ${v.n}`,
-                    "Download started",
-                  );
-              }}
-            >
+            <Button size="sm" variant="ghost" onClick={() => saveDocument(v)}>
               Download
             </Button>
           </span>
@@ -226,14 +207,8 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
           e.preventDefault();
           const text = note.trim();
           if (!text) return;
-          void change(
-            {
-              comments: [
-                { at: new Date().toISOString(), by: "You", text },
-                ...doc.comments,
-              ],
-            },
-            "Added a note",
+          void withToast(
+            action.run((a) => a.commentDocument(doc, text)),
             "Note added",
           ).then(() => setNote(""));
         }}
@@ -272,17 +247,19 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
   const setField = (
     id: string,
     patch: Partial<ExtractedField>,
-    action: string,
+    label: string,
   ) =>
-    change(
-      {
-        extracted: doc.extracted?.map((f) =>
-          f.id === id ? { ...f, ...patch } : f,
-        ),
-      },
-      action,
-      action,
-    );
+    void withToast(
+      save.mutateAsync({
+        id: doc.id,
+        patch: {
+          extracted: doc.extracted?.map((f) =>
+            f.id === id ? { ...f, ...patch } : f,
+          ),
+        },
+      }),
+      label,
+    ).catch(() => {});
   const extraction = doc.extracted ? (
     <ul className="space-y-2">
       {doc.extracted.map((f) => (
@@ -382,17 +359,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
         <Button variant="ghost" onClick={() => setVerdict("Rejected")}>
           Reject
         </Button>
-        <Button
-          icon={Download}
-          onClick={() => {
-            if (download(doc, version))
-              void change(
-                {},
-                `Downloaded version ${version.n}`,
-                "Download started",
-              );
-          }}
-        >
+        <Button icon={Download} onClick={() => saveDocument(version)}>
           Download
         </Button>
         <Button icon={RefreshCw} onClick={() => setDialog("replace")}>
@@ -481,16 +448,27 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
             },
           ]}
           onSubmit={async (v) => {
-            await change(
-              {
-                name: String(v.name),
-                category: String(v.category),
-                description: String(v.description) || undefined,
-                expiresAt: v.expiresAt
-                  ? fromDhakaInput(String(v.expiresAt))
-                  : undefined,
-              },
-              "Edited details",
+            const latest = await crm.documents.get(doc.id);
+            await withToast(
+              save.mutateAsync({
+                id: doc.id,
+                patch: {
+                  name: String(v.name),
+                  category: String(v.category),
+                  description: String(v.description) || undefined,
+                  expiresAt: v.expiresAt
+                    ? fromDhakaInput(String(v.expiresAt))
+                    : undefined,
+                  log: [
+                    {
+                      at: new Date().toISOString(),
+                      by: "You",
+                      action: "Edited details",
+                    },
+                    ...latest.log,
+                  ],
+                },
+              }),
               "Details saved",
             );
           }}

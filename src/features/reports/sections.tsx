@@ -1,20 +1,21 @@
 "use client";
 import type { ReactNode } from "react";
 import { StatCard, StatGrid } from "@/components/ui/card";
+import { isLive } from "@/config/env";
 import { channelLabels, destinations, leadStages } from "@/config/lists";
 import { useFinanceSummary, useList } from "@/data";
-import type { Channel, CrmRecords, Lead } from "@/data/types";
 import type { FinanceSummary } from "@/data/adapter";
+import type { Channel, CrmRecords, Lead } from "@/data/types";
 import { dayKey, formatDate, formatMoney, relativeTime } from "@/lib/format";
 import {
   Bars,
   Columns,
   Heat,
   Panel,
-  ShareBar,
   type SeriesColor,
-  type StackRow,
+  ShareBar,
   Stacked,
+  type StackRow,
   share,
   stackedTable,
 } from "./viz";
@@ -686,7 +687,9 @@ function Revenue({ d }: { d: ReportData }) {
   const money = (v: FinanceSummary["received"]) =>
     v ? formatMoney(v) : undefined;
   const hint = s.received
-    ? "Demo figure from the data source"
+    ? isLive
+      ? "From CRM records"
+      : "Demo figure from the data source"
     : "Accounting source not configured";
   return (
     <>
@@ -711,7 +714,7 @@ function Revenue({ d }: { d: ReportData }) {
         />
         <Panel
           title="Billed and paid, invoice by invoice"
-          note="Demo records"
+          note={isLive ? "CRM records" : "Demo records"}
           table={{
             head: ["Invoice", "Status", "Billed", "Paid"],
             rows: d.invoices.map((i) => [
@@ -782,7 +785,9 @@ function CashMovement({ d }: { d: ReportData }) {
           "Net cash movement",
           d.summary.net ? formatMoney(d.summary.net) : undefined,
           d.summary.net
-            ? "Demo figure from the data source"
+            ? isLive
+              ? "From CRM records"
+              : "Demo figure from the data source"
             : "Accounting source not configured",
         ],
         ["Payment entries", base || undefined],
@@ -809,7 +814,7 @@ function CashMovement({ d }: { d: ReportData }) {
         </Panel>
         <Panel
           title="Reconciled entries"
-          note="Oldest first, demo amounts"
+          note={isLive ? "Oldest first" : "Oldest first, demo amounts"}
           table={{
             head: ["Reference", "Type", "Date", "Amount"],
             rows: matched.map((p) => [
@@ -847,8 +852,12 @@ function CashMovement({ d }: { d: ReportData }) {
           title="Money received and expenses by week"
           note={
             movement.length
-              ? "Demo figures in BDT"
-              : "Turn on demo money figures under “Demo data” to preview this chart"
+              ? isLive
+                ? "Figures in BDT"
+                : "Demo figures in BDT"
+              : isLive
+                ? "No figures to show"
+                : "Turn on demo money figures under “Demo data” to preview this chart"
           }
           className={wide}
           table={

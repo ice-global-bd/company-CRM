@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/overlay";
 import { toast, withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { acceptedFiles, documentGroups, maxFileMb } from "@/config/visa";
-import { useSave } from "@/data";
+import { useAction } from "@/data";
 import type { CrmDocument, ServiceCase, VisaRequirement } from "@/data/types";
 import { fromDhakaInput } from "@/lib/format";
 import { currentVersion, fileError, fileType } from "./files";
@@ -57,10 +58,10 @@ export function FilePicker({
   );
 }
 
-const demoNote = (
+const demoNote = isLive ? null : (
   <Notice>
     The file stays in this browser tab so you can preview and download it. It is
-    lost on reload; real storage comes with the backend.
+    lost on reload; real storage needs the backend.
   </Notice>
 );
 
@@ -76,7 +77,7 @@ export function UploadDialog({
   requirementId?: string;
   onClose: () => void;
 }) {
-  const save = useSave("documents");
+  const action = useAction();
   const [file, setFile] = useState<File>();
   const [need, setNeed] = useState(requirementId ?? "");
   const wanted = requirements.find((r) => r.id === need);
@@ -90,40 +91,23 @@ export function UploadDialog({
   const submit = async () => {
     setTried(true);
     if (!file || problem) return;
-    const now = new Date().toISOString();
-    const sizeKb = Math.max(1, Math.round(file.size / 1024));
     try {
       await withToast(
-        save.mutateAsync({
-          create: {
-            leadId: item.leadId,
-            clientId: item.clientId,
-            caseId: item.id,
-            requirementId: need || undefined,
-            name: name.trim() || wanted?.label || file.name,
-            category: category || wanted?.category || "Other",
-            description: description.trim() || undefined,
-            type: fileType(file.name) as CrmDocument["type"],
-            sizeKb,
-            status: "Submitted",
-            expiresAt: expires ? fromDhakaInput(expires) : undefined,
-            uploadedAt: now,
-            uploadedBy: "You",
-            uploadedVia: "Staff upload",
-            versions: [
-              {
-                n: 1,
-                fileName: file.name,
-                sizeKb,
-                at: now,
-                by: "You",
-                url: URL.createObjectURL(file),
-              },
-            ],
-            comments: [],
-            log: [{ at: now, by: "You", action: "Uploaded version 1" }],
-          },
-        }),
+        action.run((a) =>
+          a.uploadDocument(
+            {
+              leadId: item.leadId,
+              clientId: item.clientId,
+              caseId: item.id,
+              requirementId: need || undefined,
+              name: name.trim() || wanted?.label || file.name,
+              category: category || wanted?.category || "Other",
+              description: description.trim() || undefined,
+              expiresAt: expires ? fromDhakaInput(expires) : undefined,
+            },
+            file,
+          ),
+        ),
         "Document added",
       );
       onClose();
@@ -210,7 +194,7 @@ export function UploadDialog({
           <Button
             variant="secondary"
             onClick={() => void submit()}
-            loading={save.isPending}
+            loading={action.isPending}
           >
             Upload
           </Button>
@@ -228,7 +212,7 @@ export function ReplaceDialog({
   doc: CrmDocument;
   onClose: () => void;
 }) {
-  const save = useSave("documents");
+  const action = useAction();
   const [file, setFile] = useState<File>();
   const [tried, setTried] = useState(false);
   const problem =
@@ -240,38 +224,9 @@ export function ReplaceDialog({
   const submit = async () => {
     setTried(true);
     if (!file || problem) return;
-    const now = new Date().toISOString();
-    const n = currentVersion(doc).n + 1;
-    const sizeKb = Math.max(1, Math.round(file.size / 1024));
-    // Earlier demo versions keep their own preview, whatever type the new file is.
-    const versions = [
-      ...doc.versions,
-      {
-        n,
-        fileName: file.name,
-        sizeKb,
-        at: now,
-        by: "You",
-        url: URL.createObjectURL(file),
-      },
-    ];
     try {
       await withToast(
-        save.mutateAsync({
-          id: doc.id,
-          patch: {
-            versions,
-            type: fileType(file.name) as CrmDocument["type"],
-            sizeKb,
-            status: "Submitted",
-            uploadedAt: now,
-            uploadedBy: "You",
-            log: [
-              { at: now, by: "You", action: `Replaced with version ${n}` },
-              ...doc.log,
-            ],
-          },
-        }),
+        action.run((a) => a.replaceDocument(doc, file)),
         "New version saved",
       );
       onClose();
@@ -299,7 +254,7 @@ export function ReplaceDialog({
           <Button
             variant="secondary"
             onClick={() => void submit()}
-            loading={save.isPending}
+            loading={action.isPending}
           >
             Save new version
           </Button>

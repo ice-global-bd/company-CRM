@@ -1,8 +1,13 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { isLive } from "@/config/env";
+import { useSession } from "./api/session";
 import type { RoleId } from "./types";
 
-/** Demo-only preferences. Nothing else is kept in localStorage. */
+/**
+ * Display preferences. The role is chosen here in the demonstration; with a
+ * backend it follows the signed-in account.
+ */
 export interface Preferences {
   role: RoleId;
   collapsed: boolean;
@@ -79,5 +84,7 @@ const staffByRole: Record<RoleId, string> = {
 };
 
 export function useCurrentUserId() {
-  return staffByRole[usePreferences().role];
+  const { role } = usePreferences();
+  const session = useSession();
+  return isLive ? (session?.user.id ?? "") : staffByRole[role];
 }

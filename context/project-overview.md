@@ -5,8 +5,8 @@
 A private staff application for ICE Global that manages leads, students, work-visa
 clients, follow-ups, appointments, applications, documents, finance, team and
 reporting. It is a standalone application, independent of the public website.
-It has a frontend demonstration on mock data and, since 5 December 2026, a backend API that is
-not yet connected to it.
+It has a frontend demonstration on mock data and, since 5 December 2026, a backend API that the
+same screens can run against.
 
 ## Goals
 
@@ -46,7 +46,7 @@ Leads are lightweight enquiries. Clients have started working with us and have a
 - Backend (`backend/`): database, authentication, permissions, API, file storage, finance rules.
 
 ### Out of Scope (until the owner asks)
-- Connecting the frontend to the backend, deployment, third-party connectors, background jobs.
+- Deployment, third-party connectors, background jobs.
 - Business rules nobody has decided: lead scoring, eligibility, automatic assignment, merging
   duplicates, forecasting.
 - The public website and its chat widget. Student self-service portal. Accounting ledger.

@@ -9,6 +9,7 @@ import { FormDialog } from "@/components/ui/form";
 import { ConfirmDialog, Drawer } from "@/components/ui/overlay";
 import { DataState } from "@/components/ui/states";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useList, useSave } from "@/data";
 import { useCurrentUserId } from "@/data/preferences";
 import type { Expense } from "@/data/types";
@@ -42,7 +43,7 @@ export function Expenses() {
     { id: "purpose", header: "Purpose", value: (e) => e.purpose },
     {
       id: "amount",
-      header: "Amount (demo)",
+      header: isLive ? "Amount" : "Amount (demo)",
       value: (e) => e.amount.amount,
       cell: (e) => formatMoney(e.amount),
       align: "right",
@@ -139,7 +140,11 @@ export function Expenses() {
                             aria-hidden
                           />
                           <p>{e.evidence}</p>
-                          <p className="text-xs text-ink-2">Mock preview</p>
+                          <p className="text-xs text-ink-2">
+                            {isLive
+                              ? "File name only; the file is not stored"
+                              : "Mock preview"}
+                          </p>
                         </div>
                       ) : (
                         <Notice tone="warning">No evidence attached.</Notice>

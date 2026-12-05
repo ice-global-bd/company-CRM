@@ -8,6 +8,7 @@ import { ColumnChart } from "@/components/ui/charts";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { DataState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useFinanceSummary, useList } from "@/data";
 import type { Money } from "@/data/types";
 import {
@@ -55,7 +56,7 @@ export function CashFlow() {
     },
     {
       id: "amount",
-      header: "Amount (demo)",
+      header: isLive ? "Amount" : "Amount (demo)",
       value: (r) => r.amount.amount,
       cell: (r) => formatMoney(r.amount),
       align: "right",
@@ -91,7 +92,13 @@ export function CashFlow() {
               icon={Download}
               disabled={!full}
               title={full ? undefined : "Your role cannot export"}
-              onClick={() => toast("Export is not available in the demo")}
+              onClick={() =>
+                toast(
+                  isLive
+                    ? "Export is not built yet"
+                    : "Export is not available in the demo",
+                )
+              }
             >
               Export
             </Button>
@@ -135,7 +142,7 @@ export function CashFlow() {
               label={label}
               href={href}
               value={value && formatMoney(value)}
-              hint={value ? `${range}, demo figure` : range}
+              hint={value && !isLive ? `${range}, demo figure` : range}
             />
           );
           return (

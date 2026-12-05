@@ -4,6 +4,7 @@ import { CircleAlert, Upload } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { type Resolver, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { isLive } from "@/config/env";
 import { cn } from "@/lib/format";
 import { Button } from "./button";
 import { Dialog } from "./overlay";
@@ -243,7 +244,9 @@ export function Form({
                     }
                   />
                   <p className="mt-1 text-xs text-ink-2">
-                    Mock only: the file name is used, nothing is uploaded.
+                    {isLive
+                      ? "Only the file name is recorded."
+                      : "Mock only: the file name is used, nothing is uploaded."}
                   </p>
                 </div>
               ) : (

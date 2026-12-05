@@ -6,6 +6,7 @@ import { Card, Notice, PageHeader } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { DataState, EmptyState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { channelLabels } from "@/config/lists";
 import { useList } from "@/data";
 import type { Contact } from "@/data/types";
@@ -88,6 +89,23 @@ export function Contacts() {
   );
 }
 
+/** The first two contacts sharing a phone number or email. A person still judges. */
+function firstMatch(people: Contact[]) {
+  const seen = new Map<string, Contact>();
+  for (const person of people) {
+    const digits = person.phone?.replace(/\D/g, "").slice(-10) ?? "";
+    for (const key of [
+      digits.length >= 7 ? digits : "",
+      person.email?.toLowerCase() ?? "",
+    ]) {
+      if (!key) continue;
+      const other = seen.get(key);
+      if (other && other.id !== person.id) return [other, person];
+      seen.set(key, person);
+    }
+  }
+}
+
 export function Duplicates() {
   const contacts = useList("contacts");
   const [decided, setDecided] = useState("");
@@ -100,14 +118,21 @@ export function Duplicates() {
       />
       <Notice tone="warning">
         Never treat identities from different platforms as the same person
-        without verification. The match below is a fixed demo example.
+        without verification.
+        {isLive
+          ? " Decisions are not saved yet."
+          : " The match below is a fixed demo example."}
       </Notice>
       <DataState queries={[contacts]}>
         {(people) => {
-          const pair = [
-            people.find((c) => c.id === "CT-1001"),
-            people.find((c) => c.id === "CT-1019"),
-          ].filter((c): c is Contact => !!c);
+          const pair = (
+            isLive
+              ? (firstMatch(people) ?? [])
+              : [
+                  people.find((c) => c.id === "CT-1001"),
+                  people.find((c) => c.id === "CT-1019"),
+                ]
+          ).filter((c): c is Contact => !!c);
           const [a, b] = pair;
           if (!a || !b) return <EmptyState title="No possible duplicates" />;
           const rows: [string, (c: Contact) => string][] = [
@@ -124,7 +149,7 @@ export function Duplicates() {
           ];
           const decide = (choice: string) => {
             setDecided(choice);
-            toast(`Marked “${choice}” (demo only)`);
+            toast(`Marked “${choice}” (${isLive ? "not saved" : "demo only"})`);
           };
           return (
             <Card

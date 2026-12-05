@@ -7,11 +7,14 @@ import { Card, DetailList, PageHeader, Timeline } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/overlay";
 import { DataState, NotFoundState } from "@/components/ui/states";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { roleLabels } from "@/config/lists";
-import { useList, useSave } from "@/data";
+import { useAction, useList } from "@/data";
+import { useCurrentUserId } from "@/data/preferences";
 import type { User } from "@/data/types";
 import { useAccess } from "@/features/shared/lookups";
 import { formatDateTime } from "@/lib/format";
+import { PasswordLink } from "./password-link";
 import { PermissionEditor } from "./permission-editor";
 
 export function StaffProfile({ id }: { id: string }) {
@@ -19,8 +22,11 @@ export function StaffProfile({ id }: { id: string }) {
   const audit = useList("audit");
   const leads = useList("leads");
   const tasks = useList("tasks");
-  const save = useSave("users");
+  const { run } = useAction();
+  const [link, setLink] = useState("");
+  const [resetting, setResetting] = useState(false);
   const full = useAccess("team") === "full";
+  const me = useCurrentUserId();
   const [status, setStatus] = useState<User["status"] | null>(null);
   return (
     <DataState queries={[users, audit, leads, tasks]}>
@@ -43,26 +49,33 @@ export function StaffProfile({ id }: { id: string }) {
               subtitle={u.email}
               actions={
                 full ? (
-                  u.status === "Active" || u.status === "Invited" ? (
-                    <>
-                      <Button onClick={() => setStatus("Suspended")}>
-                        Suspend
+                  <>
+                    {isLive && u.id !== me ? (
+                      <Button onClick={() => setResetting(true)}>
+                        New password link
                       </Button>
+                    ) : null}
+                    {u.status === "Active" || u.status === "Invited" ? (
+                      <>
+                        <Button onClick={() => setStatus("Suspended")}>
+                          Suspend
+                        </Button>
+                        <Button
+                          variant="danger"
+                          onClick={() => setStatus("Deactivated")}
+                        >
+                          Deactivate
+                        </Button>
+                      </>
+                    ) : (
                       <Button
-                        variant="danger"
-                        onClick={() => setStatus("Deactivated")}
+                        variant="secondary"
+                        onClick={() => setStatus("Active")}
                       >
-                        Deactivate
+                        Reactivate
                       </Button>
-                    </>
-                  ) : (
-                    <Button
-                      variant="secondary"
-                      onClick={() => setStatus("Active")}
-                    >
-                      Reactivate
-                    </Button>
-                  )
+                    )}
+                  </>
                 ) : null
               }
             />
@@ -113,6 +126,22 @@ export function StaffProfile({ id }: { id: string }) {
                   }))}
               />
             </Card>
+            <ConfirmDialog
+              open={resetting}
+              onClose={() => setResetting(false)}
+              title="New password link"
+              text="They are signed out and choose a new password with the link."
+              confirmLabel="Create link"
+              reason
+              onConfirm={async (why) => {
+                const result = await withToast(
+                  run((a) => a.resetAccess(u, why)),
+                  "Link created",
+                );
+                setLink(result.link ?? "");
+              }}
+            />
+            <PasswordLink link={link} onClose={() => setLink("")} />
             {status ? (
               <ConfirmDialog
                 open
@@ -129,9 +158,9 @@ export function StaffProfile({ id }: { id: string }) {
                 confirmWord={
                   status === "Deactivated" ? "DEACTIVATE" : undefined
                 }
-                onConfirm={async () => {
+                onConfirm={async (why) => {
                   await withToast(
-                    save.mutateAsync({ id: u.id, patch: { status } }),
+                    run((a) => a.changeAccess(u, { status }, why)),
                     "Status updated",
                   );
                 }}

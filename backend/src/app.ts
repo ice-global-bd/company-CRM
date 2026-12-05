@@ -48,7 +48,7 @@ class AppModule {
   static forRoot(env: Env, database: Database): DynamicModule {
     return {
       module: AppModule,
-      imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }])],
+      imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 1200 }])],
       controllers: [
         AuthController,
         SystemController,
@@ -90,7 +90,7 @@ export async function createApp(
   );
   if (env.trustProxy) app.set("trust proxy", env.trustProxy);
   app.use(helmet({ contentSecurityPolicy: env.swagger ? false : undefined }));
-  app.enableCors({ origin: env.corsOrigins });
+  app.enableCors({ origin: env.corsOrigins, maxAge: 600 });
   app.setGlobalPrefix("api/v1");
   app.useGlobalPipes(validation());
   app.useGlobalFilters(new ErrorsFilter(app.get(HttpAdapterHost).httpAdapter));

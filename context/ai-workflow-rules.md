@@ -15,7 +15,8 @@ Build incrementally, spec-driven. Implement against these files and the UI spec;
 - `docs/spec/`, `docs/methodology/`, the logo files, and the whole website project (`../../ice-global-site` — read only).
 
 ## Hard limits
-- Do not connect the frontend to the backend, deploy, or add a third-party connector without the owner asking.
+- Do not deploy or add a third-party connector without the owner asking.
+- Keep both data modes working: demonstration and connected.
 - Database access and secrets stay in `backend/`; never in frontend code.
 - No paid services.
 

@@ -1,6 +1,7 @@
 "use client";
 import { CircleAlert, Inbox, Lock, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
+import { isLive } from "@/config/env";
 import { Button, LinkButton } from "./button";
 
 export function Skeleton({ rows = 4 }: { rows?: number }) {
@@ -89,7 +90,11 @@ export const NotFoundState = ({ what = "Record" }: { what?: string }) => (
   <Message
     icon={SearchX}
     title={`${what} not found`}
-    text="It may have been removed, or the demo data was reset by a page reload."
+    text={
+      isLive
+        ? "It may not exist, or your role may not open it."
+        : "It may have been removed, or the demo data was reset by a page reload."
+    }
   >
     <LinkButton href="/">Back to overview</LinkButton>
   </Message>

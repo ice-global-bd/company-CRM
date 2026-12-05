@@ -20,6 +20,7 @@ import {
 import { Drawer } from "@/components/ui/overlay";
 import { DataState, EmptyState } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { channelLabels } from "@/config/lists";
 import { useList, useSave } from "@/data";
 import type { Conversation, Lead, Message, Source, Task } from "@/data/types";
@@ -36,7 +37,7 @@ import {
 import { SummaryCard } from "./ai-cards";
 
 const templates = [
-  "Thank you for contacting us. When is a good time to talk? (demo template)",
+  "Thank you for contacting us. When is a good time to talk?",
   "আপনার সুবিধাজনক সময় জানাবেন। (ডেমো)",
 ];
 
@@ -108,7 +109,7 @@ function Bubble({
           {formatTime(m.at)}
           {m.delivery ? ` · ${m.delivery}` : ""}
         </p>
-        {m.delivery === "failed" ? (
+        {m.delivery === "failed" && !isLive ? (
           <button
             type="button"
             onClick={onRetry}
@@ -269,14 +270,23 @@ function Thread({
           delivery: note ? undefined : "sent",
         },
       });
-      toast(
-        note
-          ? "Note saved (demo only)"
-          : "Mock message added. Nothing was sent.",
-      );
+      if (isLive)
+        toast(
+          note
+            ? "Note saved"
+            : "Saved, but not sent: this channel is not connected yet.",
+          !note,
+        );
+      else
+        toast(
+          note
+            ? "Note saved (demo only)"
+            : "Mock message added. Nothing was sent.",
+        );
       setText("");
       setAttachment("");
-      if (!note)
+      // With a backend nothing has been sent, so a reply is still needed.
+      if (!note && !isLive)
         await update.mutateAsync({ id: c.id, patch: { needsReply: false } });
     } catch (error) {
       toast(error instanceof Error ? error.message : "Not sent.", true);
@@ -394,15 +404,17 @@ function Thread({
               <option key={x}>{x}</option>
             ))}
           </select>
-          <label className="flex min-h-9 cursor-pointer items-center gap-1 text-[13px] font-semibold text-navy">
-            <Paperclip className="size-4" aria-hidden />
-            {attachment || "Attach (mock)"}
-            <input
-              type="file"
-              className="sr-only"
-              onChange={(e) => setAttachment(e.target.files?.[0]?.name ?? "")}
-            />
-          </label>
+          {isLive ? null : (
+            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-[13px] font-semibold text-navy">
+              <Paperclip className="size-4" aria-hidden />
+              {attachment || "Attach (mock)"}
+              <input
+                type="file"
+                className="sr-only"
+                onChange={(e) => setAttachment(e.target.files?.[0]?.name ?? "")}
+              />
+            </label>
+          )}
           <label className="flex min-h-9 items-center gap-1 text-[13px]">
             <input
               type="checkbox"
@@ -442,7 +454,7 @@ export function Inbox() {
     <>
       <PageHeader
         title="Inbox"
-        subtitle="Conversations by channel. Replies go through the originating channel. Mock only."
+        subtitle={`Conversations by channel. Replies go through the originating channel.${isLive ? " No channel is connected yet." : " Mock only."}`}
       />
       <DataState queries={[conversations, messages, sources, tasks, leads]}>
         {(all, msgs, srcs, taskRows, people) => {
