@@ -1,8 +1,11 @@
 # ICE Global CRM
 
-Standalone staff application for ICE Global. **Current state: frontend demonstration on sample data.** No backend yet.
+Standalone staff application for ICE Global.
 
-## Run
+**Current state:** the frontend is a demonstration on sample data. The backend API is built in
+`backend/` but the two are not connected yet.
+
+## Run the frontend
 
 Needs Node.js 26.
 
@@ -16,6 +19,10 @@ npm run dev
 
 Open http://localhost:3100. The yellow **Demo data** button switches roles, shows demo money figures and forces empty or error states. Reloading the page resets all data.
 
+## Run the backend
+
+See [`backend/README.md`](backend/README.md).
+
 ## Checks
 
 `npm run check` runs the type check, lint and production build.
@@ -24,7 +31,8 @@ Open http://localhost:3100. The yellow **Demo data** button switches roles, show
 
 | Folder | What is in it |
 |---|---|
-| `src/` | Application code |
+| `src/` | Frontend code |
+| `backend/` | API server, database and its own setup guide |
 | `public/` | Logo and app icons |
 | `context/` | Project context files, including the **progress tracker**, and unit specs |
 | `everyday-report/` | One report per working day |

@@ -3,7 +3,7 @@
 Update this file after every meaningful implementation change.
 Daily detail is in [`../everyday-report/`](../everyday-report).
 
-Last updated: 3 December 2026.
+Last updated: 5 December 2026.
 
 ## At a glance
 
@@ -14,16 +14,18 @@ Last updated: 3 December 2026.
 | 2 | Core CRM screens | Done |
 | 3 | Remaining CRM screens | Done |
 | 4 | Integration and review | Done, with the gaps listed below |
-| 5 | Owner and client approval of the frontend | **Waiting for the owner** |
-| 6 | Backend, database, authentication, deployment | Not started (blocked until approval) |
+| 5 | Owner and client approval of the frontend | Not recorded; owner asked for the backend on 5 December |
+| 6a | Backend, database, authentication, API | **Built, waiting for owner review** |
+| 6b | Connect the frontend to the backend | Not started |
+| 6c | Deployment and outside services | Not started; needs the owner's accounts and keys |
 
 ## Current Phase
 
-- Phase 5, frontend approval. **Do not start Phase 6.**
+- Phase 6. The backend is in `backend/`; the frontend still runs on sample data.
 
 ## Current Goal
 
-- Owner review of `beta`, then merge into `main`.
+- Owner review of `beta`, then connect the frontend to the backend.
 
 ## Completed
 
@@ -43,6 +45,7 @@ Last updated: 3 December 2026.
 - [x] 12 Team and access, audit log, settings, profile
 - [x] 13 Responsive checks and handover report (accessibility audit still open, see gaps)
 - [x] 14 Separate lead and client management, visa cases, client documents
+- [x] 15 Backend API: 149 operations, 22 automated tests (`specs/15-backend.md`)
 
 ### Changes requested during owner review
 
@@ -68,7 +71,9 @@ Last updated: 3 December 2026.
 - [ ] Supply the real document checklists and processing stages for each visa category
 - [ ] Decide who may view or delete client documents, and how long they are kept
 - [ ] Answer the open questions below
-- [ ] Approve the frontend (required before any backend work)
+- [ ] Confirm the four backend assumptions in `specs/15-backend.md`
+- [ ] Create the Supabase and Render accounts and supply keys (see `backend/README.md`)
+- [ ] Say which email, messaging, calendar, AI and accounting services to connect
 
 ### Frontend still open
 
@@ -79,14 +84,18 @@ Last updated: 3 December 2026.
 - [ ] Bangla translation (only shell text is separated out)
 - [ ] The smaller gaps in the table below
 
-### Phase 6, backend (not started)
+### Phase 6, backend
 
-- [ ] API behind `CrmDataAdapter`, database and migrations
-- [ ] Sign-in, second factor, server-side permissions
-- [ ] Real file storage with a trustworthy access log
-- [ ] Server rules: reminders, assignment, duplicates, totals and report figures
-- [ ] Email, messaging, calendar and accounting integrations
-- [ ] Deployment (needs HTTPS for installing on Android)
+- [x] API following `CrmDataAdapter`, database and migrations
+- [x] Sign-in, second factor, server-side permissions
+- [x] File storage with an append-only access log (disk tested; Supabase Storage untried)
+- [x] Server rules for documents, finance, duplicates, reminders and report counts
+- [x] Website and chatbot routes with API keys
+- [ ] Frontend adapter that calls the API, with real sign-in
+- [ ] Try against a real PostgreSQL / Supabase project
+- [ ] Deploy (needs HTTPS for installing on Android)
+- [ ] Connectors: email, WhatsApp, Messenger, calendar, AI and CV reading, accounting
+- [ ] Gaps listed at the end of `backend/README.md`
 
 ## Known Gaps (frontend)
 
@@ -128,6 +137,12 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 
 ## Architecture Decisions
 
+- Backend in `backend/` with its own lockfile; Drizzle ORM and plain SQL migrations.
+- Embedded PostgreSQL (PGlite) for development and tests, as this PC has no database server.
+- Own sign-in (no paid or provider-specific service), so hosting can move.
+- Row level security is on for every table so Supabase's own web API exposes nothing.
+- No delete routes anywhere.
+
 - Lucide icons instead of Font Awesome: the owner's prompt names Lucide.
 - Leads and clients are separate in navigation and workflow. A converted lead keeps its person record, so history carries over (`specs/14-client-management.md`).
 - The earlier Students and Work visa clients pages were replaced by visa categories under Clients.
@@ -138,6 +153,10 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 - Data is withheld during hydration (`useAfterHydration`) to avoid server/client mismatches.
 
 ## Session Notes
+
+- Backend: `cd backend`, `npm run dev` (port 4100), `npm test`.
+- Native Biome does not start on this PC; the WebAssembly build also cannot read parameter
+  decorators, so backend files that use them were not linted. Type check covers them.
 
 - Branches: `beta` (new work) and `main` (reviewed, merged by the owner).
 - Run: `npm run dev` (port 3100). Demo controls: yellow "Demo data" button in the top bar.

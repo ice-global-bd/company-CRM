@@ -5,7 +5,8 @@
 A private staff application for ICE Global that manages leads, students, work-visa
 clients, follow-ups, appointments, applications, documents, finance, team and
 reporting. It is a standalone application, independent of the public website.
-The current milestone is a **frontend-only client demonstration** on mock data.
+It has a frontend demonstration on mock data and, since 5 December 2026, a backend API that is
+not yet connected to it.
 
 ## Goals
 
@@ -42,16 +43,18 @@ Leads are lightweight enquiries. Clients have started working with us and have a
 ### In Scope
 - Frontend UI/UX, typed mock data, in-memory interactions, responsive layouts, accessibility basics.
 
-### Out of Scope (until explicit approval)
-- NestJS backend, database schema/migrations, authentication, real API calls, business rules
-  (lead scoring, eligibility, assignment, deduplication, accounting calculations),
-  server-side permissions, file storage, background jobs, any third-party integration.
+- Backend (`backend/`): database, authentication, permissions, API, file storage, finance rules.
+
+### Out of Scope (until the owner asks)
+- Connecting the frontend to the backend, deployment, third-party connectors, background jobs.
+- Business rules nobody has decided: lead scoring, eligibility, automatic assignment, merging
+  duplicates, forecasting.
 - The public website and its chat widget. Student self-service portal. Accounting ledger.
 
 ## Success Criteria
 
 1. Acceptance checklist in spec section 17 is met or each miss is recorded in the progress tracker.
-2. Owner reviews the demo and gives explicit approval before Phase 6.
+2. Owner reviews the demo and the backend.
 
 ## Requirement sources and precedence
 

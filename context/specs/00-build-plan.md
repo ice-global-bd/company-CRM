@@ -16,5 +16,6 @@
 | 12 | Team and access, audit log, settings, profile | 3 | 03 |
 | 13 | Responsive, accessibility, QA, handover | 4–5 | all |
 | 14 | Separate lead and client management, visa cases, client documents | owner change | 05, 07 |
-
-Phase 6 (backend) is not planned here and must not start without approval.
+| 15 | Backend API (`15-backend.md`) | 6 | owner request |
+| 16 | Connect the frontend to the API | 6 | 15, not started |
+| 17 | Deploy, and connect outside services | 6 | 16, not started |

@@ -15,7 +15,8 @@ Build incrementally, spec-driven. Implement against these files and the UI spec;
 - `docs/spec/`, `docs/methodology/`, the logo files, and the whole website project (`../../ice-global-site` — read only).
 
 ## Hard limits
-- No backend, database, API routes, real auth or third-party integration until the owner approves the frontend in writing.
+- Do not connect the frontend to the backend, deploy, or add a third-party connector without the owner asking.
+- Database access and secrets stay in `backend/`; never in frontend code.
 - No paid services.
 
 ## Daily report
@@ -23,4 +24,4 @@ Keep one file per working day in `everyday-report/`, named like `03-dec-2026.md`
 summary, then technical detail, verification, and what is not done.
 
 ## Before Moving to the Next Unit
-1. The unit works within its scope. 2. No invariant violated. 3. Tracker updated. 4. `npm run check` passes.
+1. The unit works within its scope. 2. No invariant violated. 3. Tracker updated. 4. `npm run check` passes; for backend changes, `npm test` in `backend/` passes.
