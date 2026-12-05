@@ -8,13 +8,14 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiProperty, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { IsEmail, IsString, Length, Matches } from "class-validator";
+import { IsString, Length, Matches } from "class-validator";
 import { AuthService } from "./auth.service.js";
 import { CurrentUser, Public, Require } from "./decorators.js";
 import type { Principal } from "./principal.js";
 
 class LoginDto {
-  @ApiProperty() @IsEmail() email!: string;
+  /** An email address. Development accounts may use a plain name. */
+  @ApiProperty() @IsString() @Length(1, 200) email!: string;
   @ApiProperty() @IsString() @Length(1, 200) password!: string;
 }
 class CodeDto {

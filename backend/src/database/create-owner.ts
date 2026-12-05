@@ -1,5 +1,5 @@
 /** Creates the first owner account from OWNER_NAME, OWNER_EMAIL and OWNER_PASSWORD. */
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { AuditService } from "../audit/audit.service.js";
 import { hashPassword } from "../auth/crypto.js";
 import { loadEnv } from "../config/env.js";
@@ -20,10 +20,11 @@ if (!name || !email?.includes("@") || !password || password.length < 12) {
 }
 const database = openDatabase(env);
 await database.migrate();
+// The development account does not count, and is switched off by a real owner.
 const owners = await database.db
   .select()
   .from(users)
-  .where(eq(users.role, "owner"));
+  .where(and(eq(users.role, "owner"), ne(users.email, "admin")));
 if (owners.length) {
   console.error("An owner account already exists. Nothing was changed.");
   await database.close();
@@ -37,6 +38,10 @@ await database.db.insert(users).values({
   status: "Active",
   passwordHash: await hashPassword(password),
 });
+await database.db
+  .update(users)
+  .set({ status: "Deactivated" })
+  .where(eq(users.email, "admin"));
 await new AuditService().record(database.db, {
   actor: "System",
   action: "Created the first owner account",

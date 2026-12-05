@@ -46,6 +46,13 @@ npm run dev
 Without `JWT_SECRET` and `ENCRYPTION_KEY` the development server still starts, but makes new ones
 each time: everyone is signed out on restart and stored second-factor secrets stop working.
 
+## Quick local login
+
+`npm run dev:admin` (with the server stopped) creates an owner account whose username and password
+are both the word `admin`. It only works with the embedded development database, a production
+server refuses it, and `npm run owner:create` switches it off. In development the server accepts
+connections from this computer only. Do not keep real records under this account.
+
 ## Commands
 
 | Command | Does |

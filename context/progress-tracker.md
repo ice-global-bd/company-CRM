@@ -156,6 +156,10 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 
 ## Session Notes
 
+- Local test login (owner request): `npm run dev:admin` in `backend/`. Embedded database only;
+  switch it off with `npm run owner:create` before any real records.
+- In development the backend accepts connections from this computer only.
+
 - Backend: `cd backend`, `npm run dev` (port 4100), `npm test`.
 - Connected screens: `npm run dev:live` (port 3100).
 - Native Biome does not start on this PC; the WebAssembly build also cannot read parameter

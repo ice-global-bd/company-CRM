@@ -52,8 +52,20 @@ export function SignIn() {
       <Form
         submitLabel="Sign in"
         fields={[
-          { name: "email", label: "Email", type: "email", full: true },
-          { name: "password", label: "Password", type: "password", full: true },
+          // Connected mode also takes the plain name of a development account.
+          {
+            name: "email",
+            label: isLive ? "Email or username" : "Email",
+            type: isLive ? "text" : "email",
+            full: true,
+          },
+          {
+            name: "password",
+            label: "Password",
+            type: "password",
+            existing: isLive,
+            full: true,
+          },
         ]}
         onSubmit={async (v) => {
           if (!isLive) return router.push("/sign-in/verify");

@@ -16,6 +16,7 @@
     "format": "biome format --write src test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "npm run build && node dist/database/migrate-cli.js",
+    "dev:admin": "npm run build && node dist/database/create-dev-admin.js",
     "owner:create": "npm run build && node dist/database/create-owner.js"
   },
   "dependencies": {

@@ -22,6 +22,7 @@ export function PasswordAndSecondFactor() {
               name: "current",
               label: "Current password",
               type: "password",
+              existing: true,
               full: true,
             },
             { name: "next", label: "New password", type: "password" },

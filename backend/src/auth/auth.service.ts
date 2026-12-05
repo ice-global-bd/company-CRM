@@ -132,6 +132,8 @@ export class AuthService {
   }
 
   async login(email: string, password: string, userAgent?: string) {
+    // A development account must not work if its database is ever moved to production.
+    if (this.env.production && !email.includes("@")) throw refused();
     const [user] = await this.db
       .select()
       .from(users)
