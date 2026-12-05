@@ -24598,7 +24598,7 @@
     },
     {
       "id": "NF-6",
-      "title": "Expense awaiting approval",
+      "title": "Spending waiting for approval",
       "href": "/finance/expenses",
       "priority": "Daily digest",
       "at": "@now-487m",
@@ -24606,7 +24606,7 @@
     },
     {
       "id": "NF-7",
-      "title": "Invoice is overdue",
+      "title": "A bill is late",
       "href": "/finance/invoices",
       "priority": "Daily digest",
       "at": "@now-582m",

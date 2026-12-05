@@ -34,6 +34,7 @@ import { visaLabels } from "@/config/visa";
 import { useList, useSave } from "@/data";
 import type { ServiceCase, Task, VisaType } from "@/data/types";
 import { AppointmentDialog } from "@/features/appointments/appointment-dialog";
+import { MoneyStatus } from "@/features/finance/words";
 import { ProfileTab } from "@/features/leads/lead-detail";
 import {
   useAccess,
@@ -744,13 +745,13 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
       ? [
           {
             id: "finance",
-            label: "Finance",
+            label: "Money",
             content: (
               <Card
-                title="Invoices"
+                title="Bills"
                 action={
                   <LinkButton size="sm" href="/finance/invoices">
-                    Invoices and receipts
+                    Bills and receipts
                   </LinkButton>
                 }
               >
@@ -762,17 +763,17 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
                         className="flex flex-wrap justify-between gap-2 py-2"
                       >
                         <span>
-                          {i.number}, due {formatDate(i.dueAt)}
+                          {i.number}, pay by {formatDate(i.dueAt)}
                         </span>
                         <span className="flex gap-2">
                           {formatMoney(i.total)}{" "}
-                          <StatusBadge status={i.status} />
+                          <MoneyStatus group="bill" status={i.status} />
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-ink-2">No invoices.</p>
+                  <p className="text-ink-2">No bills.</p>
                 )}
               </Card>
             ),

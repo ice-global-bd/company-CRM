@@ -56,6 +56,7 @@ Last updated: 5 December 2026.
 - [x] Overdue leads highlighted in red on the board and table, listed first
 - [x] All reports on one page with charts and data tables
 - [x] Lead and client management separated, six visa categories, per-client documents
+- [x] Money screens rewritten in everyday words, with a word list on each (`features/finance/words.tsx`)
 - [x] Presentation sample data in `src/data/mock/dummy.json` (86 leads, 28 clients, 32 visa cases,
   177 documents, money across seven months); demonstration money totals are added up from it
 - [x] Repository tidied into `docs/`; daily reports started

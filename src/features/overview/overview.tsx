@@ -320,23 +320,21 @@ export function Overview() {
 
           const financeCards = (
             <Card
-              title="Finance overview"
-              action={
-                <span className="text-[13px] text-ink-2">
-                  Actual cash · {range}
-                </span>
-              }
+              title="Money summary"
+              action={<span className="text-[13px] text-ink-2">{range}</span>}
             >
               <StatGrid>
                 <StatCard
                   tone="success"
                   label="Money received"
+                  hint="Clients paid us"
                   value={finance.received && formatMoney(finance.received)}
                   href="/finance/payments"
                 />
                 <StatCard
                   tone="warning"
-                  label="Outstanding invoices"
+                  label="Still to be paid"
+                  hint="Billed but not paid yet"
                   value={
                     finance.outstanding && formatMoney(finance.outstanding)
                   }
@@ -344,13 +342,15 @@ export function Overview() {
                 />
                 <StatCard
                   tone="danger"
-                  label="Expenses"
+                  label="Office spending"
+                  hint="Approved costs we paid"
                   value={finance.expenses && formatMoney(finance.expenses)}
                   href="/finance/expenses"
                 />
                 <StatCard
                   tone="info"
-                  label="Net cash movement"
+                  label="Money left over"
+                  hint="Received, minus returned and spending"
                   value={finance.net && formatMoney(finance.net)}
                   href="/finance"
                 />
@@ -358,19 +358,20 @@ export function Overview() {
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4">
                 <StatCard
                   tone="neutral"
-                  label="Refunds"
+                  label="Money returned"
+                  hint="Given back to clients"
                   value={finance.refunds && formatMoney(finance.refunds)}
                   href="/finance/payments"
                 />
                 <div className="border-l-[3px] border-dashed border-line-3 px-3 py-1">
                   <p className="text-[13px] font-semibold text-ink">
-                    Forecast — not collected
+                    Expected, not yet received
                   </p>
                   <p className="text-[26px] font-bold">
                     {formatMoney(finance.forecast)}
                   </p>
                   <p className="text-xs text-ink-2">
-                    Pipeline expectation, kept separate from actual cash.
+                    A guess about future money. Not counted above.
                   </p>
                 </div>
               </div>
@@ -446,7 +447,7 @@ export function Overview() {
                           key={e.id}
                           className="flex items-center justify-between gap-2 py-2"
                         >
-                          <span>Expense awaiting approval: {e.vendor}</span>
+                          <span>Spending to approve: {e.vendor}</span>
                           <LinkButton href="/finance/expenses" size="sm">
                             Open
                           </LinkButton>
@@ -706,13 +707,13 @@ export function Overview() {
             return (
               <div className="space-y-5">
                 {financeCards}
-                <Card title="Cash movement">
+                <Card title="Money in and money out">
                   <ColumnChart
-                    label="Cash movement over time"
+                    label="Money in and money out over time"
                     data={finance.movement}
                     series={[
                       { key: "received", label: "Received", color: "navy" },
-                      { key: "expenses", label: "Expenses", color: "gold" },
+                      { key: "expenses", label: "Spending", color: "gold" },
                     ]}
                   />
                 </Card>
@@ -771,12 +772,12 @@ export function Overview() {
             return (
               <div className="space-y-5">
                 <Notice>
-                  Read-only access to approved reports, ledger records and audit
-                  evidence.
+                  You can view approved reports, money records and the history
+                  of changes, but not change them.
                 </Notice>
                 <div className="flex flex-wrap gap-2">
                   <LinkButton href="/reports">Reports</LinkButton>
-                  <LinkButton href="/finance">Ledger records</LinkButton>
+                  <LinkButton href="/finance">Money records</LinkButton>
                   <LinkButton href="/admin/audit">Audit log</LinkButton>
                 </div>
                 <TransactionsTable />

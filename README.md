@@ -45,7 +45,7 @@ flowchart LR
 | **Documents** | Collect, check and store client files |
 | **Tasks and appointments** | Plan calls, meetings and reminders |
 | **Inbox and handoffs** | Handle messages and people waiting for a human |
-| **Finance** | Invoices, payments, receipts and expenses |
+| **Money** | Bills, payments, receipts and office spending |
 | **Reports** | Charts and counts about the work |
 | **Administration** | Staff accounts, permissions and a history of changes |
 
@@ -99,16 +99,19 @@ downloaded each file. Accepted files: PDF, JPG, PNG and DOCX, up to 10 MB.
 
 ```mermaid
 flowchart LR
-    D["Draft invoice"] --> I["Issued<br/>(gets a number)"]
+    D["Bill not finalised"] --> I["Waiting for payment<br/>(bill gets a number)"]
     I --> P["Payment recorded"]
     P --> C["Payment confirmed"]
     C --> PART["Partly paid"]
-    C --> FULL(["Completed"])
-    I -. "mistake, nothing paid" .-> V["Voided<br/>with a reason"]
+    C --> FULL(["Paid in full"])
+    I -. "mistake, nothing paid" .-> V["Cancelled<br/>with a reason"]
     C -. "money returned or wrong entry" .-> RF["Refund or reversal<br/>as a new entry"]
 ```
 
-Financial records are **never deleted**. A mistake is corrected by adding a record that explains it.
+The money pages use everyday words (“bill”, “still to be paid”, “money left over”) and each has a
+**What do these words mean?** list with the accounting term beside it.
+
+Money records are **never deleted**. A mistake is corrected by adding a record that explains it.
 Nobody can approve their own expense. This is not an accounting system.
 
 ## Who can do what

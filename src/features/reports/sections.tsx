@@ -6,6 +6,7 @@ import { channelLabels, destinations, leadStages } from "@/config/lists";
 import { useFinanceSummary, useList } from "@/data";
 import type { FinanceSummary } from "@/data/adapter";
 import type { Channel, CrmRecords, Lead } from "@/data/types";
+import { plain } from "@/features/finance/words";
 import { dayKey, formatDate, formatMoney, relativeTime } from "@/lib/format";
 import {
   Bars,
@@ -689,16 +690,16 @@ function Revenue({ d }: { d: ReportData }) {
   const hint = s.received
     ? isLive
       ? "From CRM records"
-      : "Demo figure from the data source"
-    : "Accounting source not configured";
+      : "From sample records"
+    : "No figures to show";
   return (
     <>
       {figures([
         ["Money received", money(s.received), hint],
-        ["Outstanding", money(s.outstanding), hint],
-        ["Refunds", money(s.refunds), hint],
+        ["Still to be paid", money(s.outstanding), hint],
+        ["Money returned", money(s.refunds), hint],
         [
-          "Overdue invoices",
+          "Late bills",
           base ? count(d.invoices, (i) => i.status === "Overdue") : undefined,
           base ? `of ${base}` : undefined,
           "danger",
@@ -706,20 +707,24 @@ function Revenue({ d }: { d: ReportData }) {
       ])}
       <div className={grid}>
         <BarPanel
-          title="Invoices by status"
+          title="Bills by status"
           name="Status"
-          data={group(d.invoices, (i) => i.status, states)}
+          data={group(
+            d.invoices,
+            (i) => plain("bill", i.status),
+            states.map((x) => plain("bill", x)),
+          )}
           base={base}
-          unit="invoices"
+          unit="bills"
         />
         <Panel
-          title="Billed and paid, invoice by invoice"
-          note={isLive ? "CRM records" : "Demo records"}
+          title="Asked and paid, bill by bill"
+          note={isLive ? "CRM records" : "Sample records"}
           table={{
-            head: ["Invoice", "Status", "Billed", "Paid"],
+            head: ["Bill", "Status", "Amount", "Paid"],
             rows: d.invoices.map((i) => [
               i.number,
-              i.status,
+              plain("bill", i.status),
               formatMoney(i.total),
               formatMoney({ amount: i.paid, currency: i.total.currency }),
             ]),
@@ -732,14 +737,14 @@ function Revenue({ d }: { d: ReportData }) {
             </span>
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-[2px] bg-chart-rest" />
-              Billed
+              Not yet paid
             </span>
           </div>
           <ul className="space-y-1.5 text-[13px]">
             {d.invoices.map((i) => (
               <li
                 key={i.id}
-                title={`${i.number}: ${formatMoney({ amount: i.paid, currency: i.total.currency })} paid of ${formatMoney(i.total)} billed (${i.status})`}
+                title={`${i.number}: ${formatMoney({ amount: i.paid, currency: i.total.currency })} paid of ${formatMoney(i.total)} asked (${plain("bill", i.status)})`}
                 className="grid grid-cols-[108px_1fr_auto] items-center gap-3"
               >
                 <span className="truncate">{i.number}</span>
@@ -782,44 +787,44 @@ function CashMovement({ d }: { d: ReportData }) {
     <>
       {figures([
         [
-          "Net cash movement",
+          "Money left over",
           d.summary.net ? formatMoney(d.summary.net) : undefined,
           d.summary.net
             ? isLive
               ? "From CRM records"
-              : "Demo figure from the data source"
-            : "Accounting source not configured",
+              : "From sample records"
+            : "No figures to show",
         ],
-        ["Payment entries", base || undefined],
+        ["Payments listed", base || undefined],
         [
-          "Reconciled",
+          "Checked with bank",
           base ? matched.length : undefined,
           base ? `of ${base}` : undefined,
         ],
         [
-          "Not reconciled",
+          "Not yet checked",
           base ? base - matched.length : undefined,
           base ? `of ${base}` : undefined,
           "danger",
         ],
       ])}
       <div className={grid}>
-        <Panel title="Reconciliation coverage">
+        <Panel title="How much has been checked">
           <ShareBar
             parts={[
-              ["Reconciled", matched.length, "first"],
-              ["Not reconciled", base - matched.length, "second"],
+              ["Checked with bank", matched.length, "first"],
+              ["Not yet checked", base - matched.length, "second"],
             ]}
           />
         </Panel>
         <Panel
-          title="Reconciled entries"
-          note={isLive ? "Oldest first" : "Oldest first, demo amounts"}
+          title="Payments checked with bank"
+          note={isLive ? "Oldest first" : "Oldest first, sample amounts"}
           table={{
             head: ["Reference", "Type", "Date", "Amount"],
             rows: matched.map((p) => [
               p.reference,
-              p.kind,
+              plain("kind", p.kind),
               formatDate(p.at),
               formatMoney(p.amount),
             ]),
@@ -829,11 +834,11 @@ function CashMovement({ d }: { d: ReportData }) {
             {matched.map((p) => (
               <li
                 key={p.id}
-                title={`${p.kind} ${p.reference}, ${formatDate(p.at)}: ${formatMoney(p.amount)}`}
+                title={`${plain("kind", p.kind)} ${p.reference}, ${formatDate(p.at)}: ${formatMoney(p.amount)}`}
                 className="grid grid-cols-[minmax(100px,34%)_1fr_auto] items-center gap-3"
               >
                 <span className="truncate">
-                  {p.kind}, {formatDate(p.at)}
+                  {plain("kind", p.kind)}, {formatDate(p.at)}
                 </span>
                 <span className="relative h-3 border-l border-line-3">
                   <span
@@ -849,12 +854,12 @@ function CashMovement({ d }: { d: ReportData }) {
           </ul>
         </Panel>
         <Panel
-          title="Money received and expenses over time"
+          title="Money received and office spending over time"
           note={
             movement.length
               ? isLive
                 ? "Figures in BDT"
-                : "Demo figures in BDT"
+                : "Sample figures in BDT"
               : isLive
                 ? "No figures to show"
                 : "No figures to show"
@@ -862,7 +867,7 @@ function CashMovement({ d }: { d: ReportData }) {
           className={wide}
           table={
             movement.length
-              ? { head: ["Period", "Received", "Expenses"], rows }
+              ? { head: ["Period", "Received", "Spending"], rows }
               : undefined
           }
         >
@@ -875,7 +880,7 @@ function CashMovement({ d }: { d: ReportData }) {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="size-2.5 rounded-[2px] bg-chart-2" />
-                  Expenses
+                  Spending
                 </span>
               </div>
               <div className="flex h-44 items-end gap-4 border-b border-line-3">
@@ -887,7 +892,7 @@ function CashMovement({ d }: { d: ReportData }) {
                     {(
                       [
                         ["Received", m.received, "bg-chart-1"],
-                        ["Expenses", m.expenses, "bg-chart-2"],
+                        ["Spending", m.expenses, "bg-chart-2"],
                       ] as const
                     ).map(([name, value, color]) => (
                       <div

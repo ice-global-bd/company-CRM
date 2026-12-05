@@ -1,5 +1,11 @@
 # UI Context
 
+## Money wording
+
+Owner request (5 December 2026): money screens use everyday words, even where the specification uses
+accounting terms. Wording for statuses and the word list live in `src/features/finance/words.tsx`.
+Stored values, routes and API fields keep their accounting names.
+
 ## Theme
 
 Light, dense work application sharing the website identity: navy sidebar, gold

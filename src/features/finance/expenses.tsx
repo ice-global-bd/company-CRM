@@ -1,7 +1,6 @@
 "use client";
 import { FileText, Plus } from "lucide-react";
 import { useState } from "react";
-import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, DetailList, Notice, PageHeader } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
@@ -16,6 +15,7 @@ import type { Expense } from "@/data/types";
 import { useAccess, useStaff } from "@/features/shared/lookups";
 import { formatDate, formatMoney, fromDhakaInput } from "@/lib/format";
 import { SourceNote } from "./shared";
+import { MoneyStatus, plain } from "./words";
 
 export function Expenses() {
   const expenses = useList("expenses");
@@ -27,7 +27,7 @@ export function Expenses() {
   const [creating, setCreating] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const columns: Column<Expense>[] = [
-    { id: "vendor", header: "Vendor", value: (e) => e.vendor },
+    { id: "vendor", header: "Paid to", value: (e) => e.vendor },
     {
       id: "date",
       header: "Date",
@@ -40,41 +40,42 @@ export function Expenses() {
       value: (e) => e.category,
       filter: true,
     },
-    { id: "purpose", header: "Purpose", value: (e) => e.purpose },
+    { id: "purpose", header: "What for", value: (e) => e.purpose },
     {
       id: "amount",
-      header: isLive ? "Amount" : "Amount (demo)",
+      header: "Amount",
       value: (e) => e.amount.amount,
       cell: (e) => formatMoney(e.amount),
       align: "right",
     },
     {
       id: "evidence",
-      header: "Evidence",
+      header: "Proof of payment",
       value: (e) => e.evidence ?? "Missing",
     },
     {
       id: "submitter",
-      header: "Submitter",
+      header: "Added by",
       value: (e) => nameOf(e.submitterId),
     },
     {
       id: "approver",
-      header: "Approver",
+      header: "Decided by",
       value: (e) => (e.approverId ? nameOf(e.approverId) : ""),
     },
     {
       id: "status",
       header: "Status",
-      value: (e) => e.status,
-      cell: (e) => <StatusBadge status={e.status} />,
+      value: (e) => plain("spending", e.status),
+      cell: (e) => <MoneyStatus group="spending" status={e.status} />,
       filter: true,
     },
   ];
   return (
     <>
       <PageHeader
-        title="Expenses"
+        title="Office spending"
+        subtitle="Money the office paid out. A second person must approve each item."
         actions={
           canPost ? (
             <Button
@@ -82,7 +83,7 @@ export function Expenses() {
               icon={Plus}
               onClick={() => setCreating(true)}
             >
-              Submit expense
+              Add spending
             </Button>
           ) : null
         }
@@ -98,12 +99,12 @@ export function Expenses() {
                 id: openId,
                 patch: { status, approverId: me, reason },
               }),
-              `Expense ${status.toLowerCase()}`,
+              `Spending ${status.toLowerCase()}`,
             );
           return (
             <>
               <DataTable
-                label="expenses"
+                label="spending items"
                 rows={rows}
                 columns={columns}
                 onOpen={(r) => setOpenId(r.id)}
@@ -116,23 +117,23 @@ export function Expenses() {
                   description={`${e.category} · ${formatMoney(e.amount)}`}
                 >
                   <div className="space-y-4">
-                    <StatusBadge status={e.status} />
+                    <MoneyStatus group="spending" status={e.status} />
                     <DetailList
                       columns={1}
                       items={[
-                        ["Purpose", e.purpose],
+                        ["What for", e.purpose],
                         ["Date", formatDate(e.at)],
-                        ["Submitter", nameOf(e.submitterId)],
+                        ["Added by", nameOf(e.submitterId)],
                         [
-                          "Approver",
+                          "Decided by",
                           e.approverId
                             ? nameOf(e.approverId)
                             : "Not yet decided",
                         ],
-                        ["Rejection reason", e.reason ?? "—"],
+                        ["Why it was rejected", e.reason ?? "—"],
                       ]}
                     />
-                    <Card title="Evidence">
+                    <Card title="Proof of payment">
                       {e.evidence ? (
                         <div className="rounded-card bg-neutral-bg p-6 text-center">
                           <FileText
@@ -147,7 +148,9 @@ export function Expenses() {
                           </p>
                         </div>
                       ) : (
-                        <Notice tone="warning">No evidence attached.</Notice>
+                        <Notice tone="warning">
+                          No receipt or proof attached.
+                        </Notice>
                       )}
                     </Card>
                     {canPost && e.status === "Submitted" ? (
@@ -173,8 +176,8 @@ export function Expenses() {
                         </div>
                         {own ? (
                           <p id="own-note" className="text-[13px] text-warning">
-                            You submitted this expense, so another person must
-                            decide it.
+                            You added this, so another person must approve or
+                            reject it.
                           </p>
                         ) : null}
                       </>
@@ -183,8 +186,8 @@ export function Expenses() {
                   <ConfirmDialog
                     open={rejecting}
                     onClose={() => setRejecting(false)}
-                    title="Reject expense"
-                    text="Give a reason for the submitter."
+                    title="Reject this spending"
+                    text="Say why, so the person who added it understands."
                     confirmLabel="Reject"
                     danger
                     reason
@@ -200,8 +203,8 @@ export function Expenses() {
         <FormDialog
           open
           onClose={() => setCreating(false)}
-          title="Submit expense"
-          submitLabel="Submit for approval"
+          title="Add office spending"
+          submitLabel="Send for approval"
           initial={{ currency: "BDT" }}
           fields={[
             { name: "at", label: "Date", type: "date" },
@@ -211,8 +214,8 @@ export function Expenses() {
               type: "select",
               options: ["Office", "Marketing", "Travel", "Software", "Other"],
             },
-            { name: "vendor", label: "Vendor" },
-            { name: "purpose", label: "Purpose" },
+            { name: "vendor", label: "Paid to" },
+            { name: "purpose", label: "What was it for?" },
             {
               name: "currency",
               label: "Currency",
@@ -222,7 +225,7 @@ export function Expenses() {
             { name: "amount", label: "Amount", type: "number" },
             {
               name: "evidence",
-              label: "Evidence",
+              label: "Receipt or proof",
               type: "file",
               optional: true,
             },
@@ -244,7 +247,7 @@ export function Expenses() {
                   status: "Submitted",
                 },
               }),
-              "Expense submitted",
+              "Sent for approval",
             );
           }}
         />

@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { StatusBadge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, Notice, PageHeader, Tabs } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
@@ -10,18 +9,23 @@ import { useList } from "@/data";
 import type { Lead, StatementLine } from "@/data/types";
 import { formatDate, formatMoney } from "@/lib/format";
 import { ClosedPeriod, SourceNote } from "./shared";
+import { MoneyStatus, plain } from "./words";
 
 export function Reconciliation() {
   const lines = useList("statementLines");
   const columns: Column<StatementLine>[] = [
-    { id: "line", header: "Statement line", value: (l) => l.line },
+    { id: "line", header: "Line on bank statement", value: (l) => l.line },
     {
       id: "date",
       header: "Date",
       value: (l) => l.at,
       cell: (l) => formatDate(l.at),
     },
-    { id: "matched", header: "Matched record", value: (l) => l.matched ?? "" },
+    {
+      id: "matched",
+      header: "Matching payment",
+      value: (l) => l.matched ?? "",
+    },
     {
       id: "difference",
       header: "Difference",
@@ -31,18 +35,18 @@ export function Reconciliation() {
     },
     {
       id: "state",
-      header: "State",
-      value: (l) => l.state,
-      cell: (l) => <StatusBadge status={l.state} />,
+      header: "Result",
+      value: (l) => plain("bankLine", l.state),
+      cell: (l) => <MoneyStatus group="bankLine" status={l.state} />,
       filter: true,
     },
   ];
   return (
     <>
       <PageHeader
-        title="Reconciliation"
-        subtitle="Read view. Matching happens in the accounting source."
-        actions={<LinkButton href="/finance">Cash flow</LinkButton>}
+        title="Bank check"
+        subtitle="Compares the bank statement with payments in the CRM. View only."
+        actions={<LinkButton href="/finance">Money overview</LinkButton>}
       />
       <SourceNote />
       <ClosedPeriod />
@@ -52,13 +56,13 @@ export function Reconciliation() {
             items={[
               {
                 id: "unmatched",
-                label: "Unmatched queue",
+                label: "Needs checking",
                 content: (
                   <DataTable
-                    label="unmatched lines"
+                    label="lines to check"
                     rows={rows.filter((r) => r.state !== "Matched")}
                     columns={columns}
-                    empty="Everything is matched."
+                    empty="Everything matches."
                   />
                 ),
               },
@@ -66,11 +70,7 @@ export function Reconciliation() {
                 id: "all",
                 label: "All lines",
                 content: (
-                  <DataTable
-                    label="statement lines"
-                    rows={rows}
-                    columns={columns}
-                  />
+                  <DataTable label="bank lines" rows={rows} columns={columns} />
                 ),
               },
             ]}
@@ -89,14 +89,14 @@ export function ClientAccounts() {
   return (
     <>
       <PageHeader
-        title="Client accounts"
-        subtitle="Financial records by student or client. Client identity only, no counselling notes."
-        actions={<LinkButton href="/finance">Cash flow</LinkButton>}
+        title="Money by client"
+        subtitle="Each client's bills and payments. No counselling notes are shown."
+        actions={<LinkButton href="/finance">Money overview</LinkButton>}
       />
       <SourceNote />
       <Notice>
-        Outstanding balances are supplied by the accounting source, which is not
-        configured, so they show “—”.
+        The total each client still owes is not worked out yet, so that column
+        shows “—”. Open a client to see each bill.
       </Notice>
       <DataState queries={[leads, invoices, payments]}>
         {(people, inv, pay) => {
@@ -109,20 +109,20 @@ export function ClientAccounts() {
             { id: "id", header: "ID", value: (l) => l.id },
             {
               id: "count",
-              header: "Invoices",
+              header: "Bills",
               value: (l) => of(l.id).length,
               align: "right",
             },
             {
               id: "overdue",
-              header: "Overdue",
+              header: "Late bills",
               value: (l) =>
                 of(l.id).filter((i) => i.status === "Overdue").length,
               align: "right",
             },
             {
               id: "balance",
-              header: "Outstanding balance",
+              header: "Still owes",
               value: () => "—",
               align: "right",
             },
@@ -131,7 +131,7 @@ export function ClientAccounts() {
           return (
             <>
               <DataTable
-                label="client accounts"
+                label="clients with bills"
                 rows={clients}
                 columns={columns}
                 onOpen={(c) => setOpenId(c.id)}
@@ -141,33 +141,32 @@ export function ClientAccounts() {
                   open
                   onClose={() => setOpenId("")}
                   title={client.fullName}
-                  description="Invoices and payments"
+                  description="Bills and payments"
                 >
                   <div className="space-y-3">
                     {of(client.id).map((i) => (
                       <Card
                         key={i.id}
                         title={i.number}
-                        action={<StatusBadge status={i.status} />}
+                        action={<MoneyStatus group="bill" status={i.status} />}
                       >
                         <p>
-                          {formatMoney(i.total)} · due {formatDate(i.dueAt)}
+                          {formatMoney(i.total)} · pay by {formatDate(i.dueAt)}
                         </p>
                         <ul className="text-[13px] text-ink-2">
                           {pay
                             .filter((p) => p.invoiceId === i.id)
                             .map((p) => (
                               <li key={p.id}>
-                                {p.kind} {formatMoney(p.amount)} ·{" "}
-                                {formatDate(p.at)} · {p.status}
+                                {plain("kind", p.kind)} {formatMoney(p.amount)}{" "}
+                                · {formatDate(p.at)} ·{" "}
+                                {plain("payment", p.status)}
                               </li>
                             ))}
                         </ul>
                       </Card>
                     ))}
-                    <LinkButton href="/finance/invoices">
-                      Open invoices
-                    </LinkButton>
+                    <LinkButton href="/finance/invoices">Open bills</LinkButton>
                   </div>
                 </Drawer>
               ) : null}

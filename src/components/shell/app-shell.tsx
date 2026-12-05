@@ -318,7 +318,7 @@ function TopBar() {
       "Appointment",
       accessFor(role, "tasks") !== "none" && role !== "finance",
     ],
-    ["invoice", "Invoice", accessFor(role, "finance") === "full"],
+    ["invoice", "Bill", accessFor(role, "finance") === "full"],
   ];
   const create = options
     .filter(([, , ok]) => ok)
