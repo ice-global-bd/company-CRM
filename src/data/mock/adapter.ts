@@ -9,7 +9,8 @@ import type {
   ResourceName,
 } from "../types";
 import { mockActions } from "./actions";
-import { demoSummary, fixtures } from "./fixtures";
+import { fixtures } from "./fixtures";
+import { demoSummary } from "./summary";
 
 async function simulate() {
   await new Promise((resolve) =>
@@ -152,10 +153,9 @@ export function createMockAdapter(): CrmDataAdapter {
     ...data,
     actions: mockActions(data),
     finance: {
-      async summary() {
+      async summary(range) {
         await simulate();
-        const { demoFigures, forceEmpty } = getPreferences();
-        return demoSummary(demoFigures && !forceEmpty);
+        return demoSummary(range, getPreferences().forceEmpty);
       },
     },
   };

@@ -849,7 +849,7 @@ function CashMovement({ d }: { d: ReportData }) {
           </ul>
         </Panel>
         <Panel
-          title="Money received and expenses by week"
+          title="Money received and expenses over time"
           note={
             movement.length
               ? isLive
@@ -857,12 +857,12 @@ function CashMovement({ d }: { d: ReportData }) {
                 : "Demo figures in BDT"
               : isLive
                 ? "No figures to show"
-                : "Turn on demo money figures under “Demo data” to preview this chart"
+                : "No figures to show"
           }
           className={wide}
           table={
             movement.length
-              ? { head: ["Week", "Received", "Expenses"], rows }
+              ? { head: ["Period", "Received", "Expenses"], rows }
               : undefined
           }
         >

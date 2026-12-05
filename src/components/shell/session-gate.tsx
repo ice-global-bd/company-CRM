@@ -33,8 +33,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   }, [userId, client]);
 
   useEffect(() => {
-    if (isLive && userRole)
-      setPreferences({ role: userRole, demoFigures: false });
+    if (isLive && userRole) setPreferences({ role: userRole });
   }, [userRole]);
 
   if (!isLive) return children;

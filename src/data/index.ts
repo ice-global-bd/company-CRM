@@ -38,9 +38,9 @@ export function useList<K extends ResourceName>(name: K) {
 }
 
 export function useFinanceSummary(range: string) {
-  const { forceEmpty, forceError, demoFigures } = usePreferences();
+  const { forceEmpty, forceError } = usePreferences();
   const query = useQuery({
-    queryKey: ["finance", range, forceEmpty, forceError, demoFigures],
+    queryKey: ["finance", range, forceEmpty, forceError],
     queryFn: () => crm.finance.summary(range),
   });
   return useAfterHydration(query);

@@ -29,7 +29,7 @@
 - `src/config/` — navigation, roles, configurable lists, environment configuration.
 - `src/data/types/` — frontend data shapes (not an API contract).
 - `src/data/adapter/` — the `CrmDataAdapter` interface.
-- `src/data/mock/` — the only code that knows about fixtures.
+- `src/data/mock/` — the only code that knows about fixtures. Records are in `dummy.json`.
 - `src/data/index.ts` — the single place an implementation is chosen.
 - `src/i18n/` — shell and common strings.
 

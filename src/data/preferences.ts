@@ -15,7 +15,6 @@ export interface Preferences {
   theme: "light" | "dark" | "system";
   forceError: boolean;
   forceEmpty: boolean;
-  demoFigures: boolean;
   /** Board column widths the user has set, in pixels. Absent means automatic. */
   boardWidths: Record<string, number>;
   /** Column widths per table, once the user has resized one. */
@@ -29,7 +28,6 @@ const defaults: Preferences = {
   theme: "light",
   forceError: false,
   forceEmpty: false,
-  demoFigures: false,
   boardWidths: {},
   tableWidths: {},
 };

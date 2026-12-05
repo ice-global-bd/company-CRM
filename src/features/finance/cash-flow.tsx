@@ -161,7 +161,7 @@ export function CashFlow() {
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
                 <Card title="Cash movement">
                   <ColumnChart
-                    label="Money received and expenses by week"
+                    label="Money received and expenses over time"
                     data={s.movement}
                     series={[
                       { key: "received", label: "Received", color: "navy" },

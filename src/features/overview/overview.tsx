@@ -378,12 +378,11 @@ export function Overview() {
                 <p className="mt-3 text-xs text-ink-2">
                   {isLive
                     ? "Totals of records held in the CRM."
-                    : "Illustrative demo figures."}
+                    : "Totals of the sample records."}
                 </p>
               ) : (
                 <p className="mt-3 text-xs text-ink-2">
-                  “—” until an accounting source is connected. Turn on demo
-                  figures under “Demo data”.
+                  “—” means there are no figures to show.
                 </p>
               )}
             </Card>
@@ -709,7 +708,7 @@ export function Overview() {
                 {financeCards}
                 <Card title="Cash movement">
                   <ColumnChart
-                    label="Cash movement by week"
+                    label="Cash movement over time"
                     data={finance.movement}
                     series={[
                       { key: "received", label: "Received", color: "navy" },

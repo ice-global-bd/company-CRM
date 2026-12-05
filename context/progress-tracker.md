@@ -56,6 +56,8 @@ Last updated: 5 December 2026.
 - [x] Overdue leads highlighted in red on the board and table, listed first
 - [x] All reports on one page with charts and data tables
 - [x] Lead and client management separated, six visa categories, per-client documents
+- [x] Presentation sample data in `src/data/mock/dummy.json` (86 leads, 28 clients, 32 visa cases,
+  177 documents, money across seven months); demonstration money totals are added up from it
 - [x] Repository tidied into `docs/`; daily reports started
 
 ## In Progress
@@ -131,11 +133,11 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 |---|---|---|
 | A | Lead stages: the spec's stages, or the prompt's suggested statuses? | Spec stages; list in `src/config/lists.ts` |
 | B | Appointment statuses: "Requested / Attended" or "Pending / Completed"? | Spec labels |
-| C | Dashboard money: blank "—" or sample figures? | "—" by default, with a "Show demo money figures" switch |
+| C | Is a money forecast wanted, and by what rule? | The demonstration shows an illustrative figure; the backend shows "—" |
 | D | The reference was called a PDF; a Markdown spec with images was supplied. Is there also a PDF? | Built from the Markdown and `docs/spec/reference/` |
 | E | The concept permission matrix differs from the role limits (spec 7.1 and 1.2) | Concept shown on the dashboard, marked unconfirmed |
 | F | Should converted leads be listed anywhere under Leads? | No; they appear only under Clients |
-| G | Demo names look artificial; use realistic invented names? | Obviously fictional names, as the spec asks |
+| G | Spec asks for obviously fictional demo data | Owner asked for a realistic showcase: invented names, `example.com` addresses, `1X00` phone numbers, the yellow "Demo data" label |
 
 ## Architecture Decisions
 

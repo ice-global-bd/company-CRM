@@ -196,10 +196,7 @@ function Sidebar({ rail }: { rail: boolean }) {
 
 function DevTools() {
   const prefs = usePreferences();
-  const toggle = (
-    key: "forceError" | "forceEmpty" | "demoFigures",
-    label: string,
-  ) => (
+  const toggle = (key: "forceError" | "forceEmpty", label: string) => (
     <label className="flex min-h-9 items-center gap-2">
       <input
         type="checkbox"
@@ -245,7 +242,6 @@ function DevTools() {
             </select>
           </label>
           <div className="mt-3">
-            {toggle("demoFigures", "Show demo money figures")}
             {toggle("forceEmpty", "Force empty states")}
             {toggle("forceError", "Force errors")}
           </div>

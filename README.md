@@ -239,8 +239,14 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3100. The yellow **Demo data** button switches roles, shows sample money
-figures and forces empty or error screens.
+Open http://localhost:3100. The yellow **Demo data** button switches roles and forces empty or
+error screens. No sign-in is needed.
+
+All the sample records are in [`src/data/mock/dummy.json`](src/data/mock/dummy.json): made-up
+staff, leads, clients, visa cases, documents, appointments, conversations and money. Edit that file
+to change what the demonstration shows. Dates are written relative to today (`@-3 14:30` means
+three days ago), so the demonstration does not go stale. Changes made on screen last until the page
+is reloaded.
 
 ### Option B: connected mode (data is saved)
 
