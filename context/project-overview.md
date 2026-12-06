@@ -5,7 +5,8 @@
 A private staff application for ICE Global that manages leads, students, work-visa
 clients, follow-ups, appointments, applications, documents, finance, team and
 reporting. It is a standalone application, independent of the public website.
-The current milestone is a **frontend-only client demonstration** on mock data.
+It has a frontend demonstration on mock data and, since 5 December 2026, a backend API that the
+same screens can run against.
 
 ## Goals
 
@@ -42,21 +43,23 @@ Leads are lightweight enquiries. Clients have started working with us and have a
 ### In Scope
 - Frontend UI/UX, typed mock data, in-memory interactions, responsive layouts, accessibility basics.
 
-### Out of Scope (until explicit approval)
-- NestJS backend, database schema/migrations, authentication, real API calls, business rules
-  (lead scoring, eligibility, assignment, deduplication, accounting calculations),
-  server-side permissions, file storage, background jobs, any third-party integration.
+- Backend (`backend/`): database, authentication, permissions, API, file storage, finance rules.
+
+### Out of Scope (until the owner asks)
+- Deployment, third-party connectors, background jobs.
+- Business rules nobody has decided: lead scoring, eligibility, automatic assignment, merging
+  duplicates, forecasting.
 - The public website and its chat widget. Student self-service portal. Accounting ledger.
 
 ## Success Criteria
 
 1. Acceptance checklist in spec section 17 is met or each miss is recorded in the progress tracker.
-2. Owner reviews the demo and gives explicit approval before Phase 6.
+2. Owner reviews the demo and the backend.
 
 ## Requirement sources and precedence
 
 1. Owner's master prompt (3 December 2026) — scope, stack, priorities.
-2. `ICE_Global_CRM_Frontend_UI_UX_Spec.md` — UI/UX, navigation, modules. (The prompt calls it a PDF; the file supplied is Markdown with images in `reference/`.)
-3. `Six-File_Context_Methodology/` — how this project is organised.
+2. `docs/spec/ICE_Global_CRM_Frontend_UI_UX_Spec.md` — UI/UX, navigation, modules. (The prompt calls it a PDF; the file supplied is Markdown with images in `docs/spec/reference/`.)
+3. `docs/methodology/guide.md` — how this project is organised.
 
 Conflicts between 1 and 2 are listed in `progress-tracker.md`.

@@ -6,9 +6,9 @@ import {
   CreditCard,
   FileText,
   FolderOpen,
-  ListChecks,
   Handshake,
   Home,
+  ListChecks,
   type LucideIcon,
   MessageSquare,
   PieChart,
@@ -98,11 +98,11 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: "Finance",
+    title: "Money",
     items: [
-      item("Cash flow", "/finance", BarChart3, "finance"),
+      item("Money overview", "/finance", BarChart3, "finance"),
       item(
-        "Invoices & receipts",
+        "Bills & receipts",
         "/finance/invoices",
         ReceiptText,
         "finance",
@@ -116,7 +116,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
         "unreconciled",
       ),
       item(
-        "Expenses",
+        "Office spending",
         "/finance/expenses",
         Wallet,
         "finance",

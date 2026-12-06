@@ -8,6 +8,7 @@ import {
   type FormValues,
 } from "@/components/ui/form";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { channelLabels, destinations, intakes, services } from "@/config/lists";
 import { useList, useSave } from "@/data";
 import type { Lead } from "@/data/types";
@@ -32,7 +33,7 @@ export function LeadDialog({
   const router = useRouter();
   const leads = useList("leads");
   const save = useSave("leads");
-  const saveActivity = useSave("activities");
+  const saveNote = useSave("notes");
   const { counsellors } = useStaff();
 
   const fields: FieldSpec[] = [
@@ -134,7 +135,11 @@ export function LeadDialog({
       open={open}
       onClose={onClose}
       title={lead ? "Edit lead" : "Add new lead"}
-      description="Demo only: kept in memory until the page is reloaded."
+      description={
+        isLive
+          ? undefined
+          : "Demo only: kept in memory until the page is reloaded."
+      }
       fields={fields}
       initial={initial}
       submitLabel={lead ? "Save changes" : "Add lead"}
@@ -149,7 +154,7 @@ export function LeadDialog({
         );
         return matches.length ? (
           <Notice tone="warning">
-            <p className="font-bold">Possible existing contact (mock check)</p>
+            <p className="font-bold">Possible existing contact</p>
             {matches.slice(0, 3).map((m) => (
               <p key={m.id}>
                 {m.fullName} · {m.id}{" "}
@@ -187,29 +192,25 @@ export function LeadDialog({
           );
           return;
         }
-        const id = `LD-${Date.now().toString().slice(-6)}`;
-        await withToast(
+        const n = Date.now().toString().slice(-6);
+        const made = await withToast(
           save.mutateAsync({
             create: {
               ...patch,
-              id,
-              contactId: `CT-${id.slice(3)}`,
+              id: isLive ? undefined : `LD-${n}`,
+              contactId: `CT-${n}`,
               stageId: "new",
               createdAt: now,
             },
           }),
           "Lead added",
         );
-        await saveActivity.mutateAsync({
-          create: {
-            leadId: id,
-            kind: "created",
-            text: "Lead created manually",
-            actor: "You",
-            at: now,
-          },
-        });
-        router.push(`/leads/${id}`);
+        const note = isLive ? text("notes") : undefined;
+        if (note)
+          await saveNote.mutateAsync({
+            create: { leadId: made.id, text: note, author: "You", at: now },
+          });
+        router.push(`/leads/${made.id}`);
       }}
     />
   );

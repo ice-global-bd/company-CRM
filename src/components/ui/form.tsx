@@ -4,6 +4,7 @@ import { CircleAlert, Upload } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { type Resolver, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { isLive } from "@/config/env";
 import { cn } from "@/lib/format";
 import { Button } from "./button";
 import { Dialog } from "./overlay";
@@ -33,6 +34,8 @@ export interface FieldSpec {
   optional?: boolean;
   helper?: string;
   full?: boolean;
+  /** A password that already exists: the rules for new ones do not apply. */
+  existing?: boolean;
 }
 
 export type FormValues = Record<string, string | boolean | string[]>;
@@ -65,7 +68,7 @@ function schemaFor(field: FieldSpec): z.ZodType {
       fail("Include the country code, for example +880 1X00-000000");
     if (field.type === "number" && !(Number(v) >= 0))
       fail("Enter a number of 0 or more");
-    if (field.type === "password" && v.length < 8)
+    if (field.type === "password" && !field.existing && v.length < 8)
       fail("Use at least 8 characters");
   });
 }
@@ -243,7 +246,9 @@ export function Form({
                     }
                   />
                   <p className="mt-1 text-xs text-ink-2">
-                    Mock only: the file name is used, nothing is uploaded.
+                    {isLive
+                      ? "Only the file name is recorded."
+                      : "Mock only: the file name is used, nothing is uploaded."}
                   </p>
                 </div>
               ) : (

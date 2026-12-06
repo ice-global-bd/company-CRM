@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card, PageHeader, StatCard, StatGrid } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { DataState } from "@/components/ui/states";
+import { isLive } from "@/config/env";
 import { visaCategoryIds, visaLabels, visaTags } from "@/config/visa";
 import type { VisaCategoryId } from "@/data/types";
-import { useStaff } from "@/features/shared/lookups";
+import { useAccess, useStaff } from "@/features/shared/lookups";
 import { cn, formatDate, formatDateTime } from "@/lib/format";
 import { DocumentProgress } from "./case-documents";
 import { AddClientDialog } from "./client-dialogs";
@@ -28,6 +29,7 @@ export function VisaTag({ category }: { category: VisaCategoryId }) {
 const isUrgent = (v: ClientView) => v.alerts.some((a) => a.urgent);
 
 export function ClientList() {
+  const access = useAccess("clients");
   const router = useRouter();
   const views = useClientViews();
   const { nameOf } = useStaff();
@@ -164,9 +166,16 @@ export function ClientList() {
         title="Clients"
         subtitle="People who are working with us. Enquiries that have not decided yet are under Leads."
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
-            Add client
-          </Button>
+          // The server lets only owners and managers add a client directly.
+          !isLive || access === "full" ? (
+            <Button
+              variant="primary"
+              icon={Plus}
+              onClick={() => setAdding(true)}
+            >
+              Add client
+            </Button>
+          ) : null
         }
       />
       <StatGrid>

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { FormDialog } from "@/components/ui/form";
 import { toast, withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { leadStages, lostReasons } from "@/config/lists";
 import { useSave } from "@/data";
 import type { Lead } from "@/data/types";
@@ -10,29 +11,15 @@ import { ConvertDialog } from "@/features/clients/client-dialogs";
 /** Stage and owner changes with an activity entry. Closing as lost requires a reason. */
 export function useStageChange() {
   const save = useSave("leads");
-  const log = useSave("activities");
   const [losing, setLosing] = useState<Lead | null>(null);
   const [converting, setConverting] = useState<Lead | null>(null);
 
   const apply = async (lead: Lead, stageId: string, lostReason?: string) => {
     const label = leadStages.find((s) => s.id === stageId)?.label ?? stageId;
-    const now = new Date().toISOString();
     await withToast(
-      save.mutateAsync({
-        id: lead.id,
-        patch: { stageId, lostReason, lastActivityAt: now },
-      }),
+      save.mutateAsync({ id: lead.id, patch: { stageId, lostReason } }),
       `Moved to ${label}`,
     );
-    await log.mutateAsync({
-      create: {
-        leadId: lead.id,
-        kind: "stage",
-        text: `Moved to ${label}${lostReason ? `: ${lostReason}` : ""}`,
-        actor: "You",
-        at: now,
-      },
-    });
   };
 
   const move = (lead: Lead, stageId: string) => {
@@ -52,7 +39,7 @@ export function useStageChange() {
         ),
       );
       toast(
-        `${leads.length === 1 ? "Owner updated" : `${leads.length} leads assigned`} (demo only)`,
+        `${leads.length === 1 ? "Owner updated" : `${leads.length} leads assigned`}${isLive ? "" : " (demo only)"}`,
       );
     } catch (error) {
       toast(

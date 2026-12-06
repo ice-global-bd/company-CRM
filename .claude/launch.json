@@ -20,6 +20,15 @@
         "3101"
       ],
       "port": 3101
+    },
+    {
+      "name": "crm-live",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:live"
+      ],
+      "port": 3100
     }
   ]
 }

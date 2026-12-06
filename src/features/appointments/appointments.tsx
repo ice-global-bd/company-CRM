@@ -19,6 +19,7 @@ import { Form } from "@/components/ui/form";
 import { ConfirmDialog, Drawer } from "@/components/ui/overlay";
 import { DataState } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
+import { isLive as connected } from "@/config/env";
 import { appointmentChannels } from "@/config/lists";
 import { useList, useSave } from "@/data";
 import { useCurrentUserId, usePreferences } from "@/data/preferences";
@@ -377,7 +378,9 @@ function Detail({
           <div className="flex flex-wrap gap-2">
             {a.status !== "Confirmed" ? (
               <Button variant="secondary" onClick={() => void set("Confirmed")}>
-                Simulate calendar confirmation
+                {connected
+                  ? "Mark confirmed"
+                  : "Simulate calendar confirmation"}
               </Button>
             ) : null}
             <Button onClick={() => setAction("reschedule")}>Reschedule</Button>
@@ -500,7 +503,14 @@ function Availability() {
             ? { to: "End time must be after the start time" }
             : {}
         }
-        onSubmit={() => toast("Availability noted (demo only)")}
+        onSubmit={() =>
+          toast(
+            connected
+              ? "Availability is not saved to the server yet."
+              : "Availability noted (demo only)",
+            connected,
+          )
+        }
       />
     </Card>
   );

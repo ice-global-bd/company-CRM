@@ -1,7 +1,9 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import type { Resource } from "./adapter";
+import { isLive } from "@/config/env";
+import type { CrmActions, Resource } from "./adapter";
+import { createApiAdapter } from "./api/adapter";
 import { createMockAdapter } from "./mock/adapter";
 import { usePreferences } from "./preferences";
 import type { CrmRecords, ResourceName } from "./types";
@@ -23,8 +25,8 @@ function useAfterHydration<Q extends { data: unknown }>(query: Q): Q {
     : { ...query, data: undefined, isPending: true, isError: false };
 }
 
-/** The single place a data implementation is chosen. Swap for an API adapter later. */
-export const crm = createMockAdapter();
+/** The single place a data implementation is chosen. */
+export const crm = isLive ? createApiAdapter() : createMockAdapter();
 
 export function useList<K extends ResourceName>(name: K) {
   const { forceEmpty, forceError } = usePreferences();
@@ -36,9 +38,9 @@ export function useList<K extends ResourceName>(name: K) {
 }
 
 export function useFinanceSummary(range: string) {
-  const { forceEmpty, forceError, demoFigures } = usePreferences();
+  const { forceEmpty, forceError } = usePreferences();
   const query = useQuery({
-    queryKey: ["finance", range, forceEmpty, forceError, demoFigures],
+    queryKey: ["finance", range, forceEmpty, forceError],
     queryFn: () => crm.finance.summary(range),
   });
   return useAfterHydration(query);
@@ -48,7 +50,10 @@ export type SaveInput<T> =
   | { id: string; patch: Partial<T> }
   | { create: Omit<T, "id"> & { id?: string } };
 
-/** Create or update a record in memory. Resolves only after the adapter confirms. */
+/**
+ * Create or update a record. Resolves only after the adapter confirms. One save
+ * can change other records too, so everything on screen is read again.
+ */
 export function useSave<K extends ResourceName>(name: K) {
   const client = useQueryClient();
   return useMutation({
@@ -60,6 +65,21 @@ export function useSave<K extends ResourceName>(name: K) {
         ? resource.create(input.create)
         : resource.update(input.id, input.patch);
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: [name] }),
+    onSettled: () => client.invalidateQueries(),
   });
+}
+
+/** Runs an action, then reads everything again. */
+export function useAction() {
+  const client = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: (work: (actions: CrmActions) => Promise<unknown>) =>
+      work(crm.actions),
+    onSettled: () => client.invalidateQueries(),
+  });
+  return {
+    isPending: mutation.isPending,
+    run: <R>(work: (actions: CrmActions) => Promise<R>) =>
+      mutation.mutateAsync(work) as Promise<R>,
+  };
 }

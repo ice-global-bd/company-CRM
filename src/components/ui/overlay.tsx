@@ -1,6 +1,6 @@
 "use client";
 import { EllipsisVertical, X } from "lucide-react";
-import { Dialog as RadixDialog, DropdownMenu } from "radix-ui";
+import { DropdownMenu, Dialog as RadixDialog } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/format";
 import { Button, IconButton } from "./button";

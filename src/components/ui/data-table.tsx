@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { type ReactNode, useState } from "react";
+import { isLive } from "@/config/env";
 import { setPreferences, usePreferences } from "@/data/preferences";
 import { cn } from "@/lib/format";
 import { Button, IconButton } from "./button";
@@ -515,7 +516,8 @@ export function DataTable<T extends { id: string }>({
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[13px] text-ink-2">
         <span>
-          {total} {total === 1 ? "record" : "records"} · Demo data
+          {total} {total === 1 ? "record" : "records"}
+          {isLive ? "" : " · Demo data"}
         </span>
         <div className="flex items-center gap-2 max-md:hidden">
           <label className="flex items-center gap-1">

@@ -1,10 +1,12 @@
 "use client";
 import { Check, Minus, ShieldCheck } from "lucide-react";
-import { StatusBadge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { DataState } from "@/components/ui/states";
+import { statusTones } from "@/config/status";
 import { useList } from "@/data";
+import { plain } from "@/features/finance/words";
 import { leadName } from "@/features/shared/lookups";
 import { formatDate, formatMoney } from "@/lib/format";
 
@@ -15,7 +17,7 @@ export function TransactionsTable() {
   const leads = useList("leads");
   return (
     <Card
-      title="Recent transactions"
+      title="Latest money activity"
       action={
         <LinkButton href="/finance" variant="ghost" size="sm">
           View all
@@ -29,13 +31,14 @@ export function TransactionsTable() {
               id: p.id,
               at: p.at,
               ref: p.reference,
-              type: p.kind === "Payment" ? "Payment received" : p.kind,
+              type: plain("kind", p.kind),
               client: leadName(
                 people,
                 inv.find((i) => i.id === p.invoiceId)?.leadId,
               ),
               amount: p.amount,
               status: p.status,
+              label: plain("payment", p.status),
             })),
             ...inv
               .filter((i) => i.issuedAt)
@@ -43,38 +46,39 @@ export function TransactionsTable() {
                 id: i.id,
                 at: i.issuedAt as string,
                 ref: i.number,
-                type: "Invoice issued",
+                type: "Bill sent to client",
                 client: leadName(people, i.leadId),
                 amount: i.total,
                 status: i.status === "Issued" ? "Pending" : i.status,
+                label: plain("bill", i.status),
               })),
             ...exp.map((e) => ({
               id: e.id,
               at: e.at,
               ref: e.id,
-              type: "Expense",
+              type: "Office spending",
               client: e.vendor,
               amount: e.amount,
               status: e.status,
+              label: plain("spending", e.status),
             })),
           ]
             .sort((a, b) => b.at.localeCompare(a.at))
             .slice(0, 6);
-          if (!rows.length)
-            return <p className="text-ink-2">— No transactions.</p>;
+          if (!rows.length) return <p className="text-ink-2">— Nothing yet.</p>;
           return (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-[13px]">
                 <thead>
                   <tr className="bg-page text-left text-xs">
-                    {["Date", "Reference", "Type", "Client / vendor"].map(
+                    {["Date", "Reference no.", "Type", "From / paid to"].map(
                       (h) => (
                         <th key={h} className="px-2 py-2">
                           {h}
                         </th>
                       ),
                     )}
-                    <th className="px-2 text-right">Amount (demo)</th>
+                    <th className="px-2 text-right">Amount</th>
                     <th className="px-2">Status</th>
                   </tr>
                 </thead>
@@ -91,7 +95,9 @@ export function TransactionsTable() {
                         {formatMoney(r.amount)}
                       </td>
                       <td className="px-2">
-                        <StatusBadge status={r.status} />
+                        <Badge tone={statusTones[r.status] ?? "neutral"}>
+                          {r.label}
+                        </Badge>
                       </td>
                     </tr>
                   ))}
@@ -105,13 +111,7 @@ export function TransactionsTable() {
   );
 }
 
-const columns = [
-  "Leads",
-  "Appointments",
-  "Invoices",
-  "Reports",
-  "Manage access",
-];
+const columns = ["Leads", "Appointments", "Bills", "Reports", "Manage access"];
 /** Reproduces the concept screen. Differences from spec 1.2 await the owner's decision (spec 18.10). */
 const concept: [string, boolean[]][] = [
   ["Counsellor", [true, true, false, false, false]],

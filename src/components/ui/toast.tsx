@@ -1,6 +1,7 @@
 "use client";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { isLive } from "@/config/env";
 import { cn } from "@/lib/format";
 
 interface ToastItem {
@@ -32,7 +33,7 @@ export async function withToast<T>(
 ): Promise<T> {
   try {
     const result = await action;
-    toast(`${success} (demo only)`);
+    toast(isLive ? success : `${success} (demo only)`);
     return result;
   } catch (error) {
     toast(error instanceof Error ? error.message : "Action failed.", true);

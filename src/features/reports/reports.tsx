@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DetailList, FilterSelect, PageHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { destinations } from "@/config/lists";
 import { usePreferences } from "@/data/preferences";
 import { useAccess } from "@/features/shared/lookups";
@@ -62,7 +63,13 @@ export function ReportView({
               icon={Download}
               disabled={!canExport}
               aria-describedby={canExport ? undefined : "export-note"}
-              onClick={() => toast("Export is not available in the demo")}
+              onClick={() =>
+                toast(
+                  isLive
+                    ? "Export is not built yet"
+                    : "Export is not available in the demo",
+                )
+              }
             >
               Export
             </Button>
@@ -136,8 +143,9 @@ export function ReportView({
                       Period: {range.toLowerCase()} (to {dayKey(new Date())},
                       Asia/Dhaka)
                       {destination ? `, destination ${destination}` : ""}.
-                      Method: simple counts of demo records; percentages are a
-                      group’s share of the stated base.
+                      Method: simple counts of {isLive ? "CRM" : "demo"}{" "}
+                      records; percentages are a group’s share of the stated
+                      base.
                     </p>
                   </div>
                 </details>

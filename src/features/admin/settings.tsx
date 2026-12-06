@@ -6,6 +6,7 @@ import { Button, IconButton, LinkButton } from "@/components/ui/button";
 import { Card, Notice, PageHeader, Tabs } from "@/components/ui/card";
 import { type FieldSpec, Form } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
+import { env, isLive } from "@/config/env";
 import {
   appointmentChannels,
   destinations,
@@ -15,6 +16,7 @@ import {
 } from "@/config/lists";
 import { PreferencesGrid } from "@/features/notifications/notifications";
 import { useAccess } from "@/features/shared/lookups";
+import { NotSavedYet } from "./account-security";
 
 function EditableList({
   title,
@@ -39,7 +41,12 @@ function EditableList({
   return (
     <Card
       title={title}
-      footer={note ?? "Edits stay on this screen only (demo)."}
+      footer={
+        note ??
+        (isLive
+          ? "Not saved to the server yet."
+          : "Edits stay on this screen only (demo).")
+      }
     >
       <ul className="divide-y divide-line">
         {items.map((item, i) => (
@@ -116,7 +123,14 @@ function Placeholder({
         <Form
           fields={fields.map((f) => ({ ...f, optional: true }))}
           submitLabel="Save"
-          onSubmit={() => toast("Saved on screen only (demo)")}
+          onSubmit={() =>
+            toast(
+              isLive
+                ? "Not saved: settings are not connected yet."
+                : "Saved on screen only (demo)",
+              isLive,
+            )
+          }
         />
       </fieldset>
     </Card>
@@ -143,6 +157,7 @@ export function SettingsView() {
         title="Settings"
         subtitle="Configuration placeholders. Company facts are left empty until supplied."
       />
+      {isLive ? <NotSavedYet /> : null}
       {readOnly ? <Notice>Read-only for your role.</Notice> : null}
       <Tabs
         items={[
@@ -337,11 +352,12 @@ export function SettingsView() {
                 </Card>
                 <Card
                   title="System configuration"
-                  action={<Badge>Demo build</Badge>}
+                  action={<Badge>{isLive ? "Connected" : "Demo build"}</Badge>}
                 >
                   <p>
-                    Data source: in-memory mock adapter. API base URL: not
-                    configured.
+                    {isLive
+                      ? `Data source: CRM server at ${env.apiBaseUrl}.`
+                      : "Data source: in-memory mock adapter. API base URL: not configured."}
                   </p>
                 </Card>
               </div>

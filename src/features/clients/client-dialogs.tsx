@@ -5,7 +5,8 @@ import { FormDialog, type FormValues } from "@/components/ui/form";
 import { withToast } from "@/components/ui/toast";
 import { contactMethods, destinations } from "@/config/lists";
 import { visaCategoryIds, visaLabels } from "@/config/visa";
-import { useList, useSave } from "@/data";
+import { useAction, useList, useSave } from "@/data";
+import type { CaseInput, ClientInput } from "@/data/adapter";
 import type { Client, Lead, ServiceCase, VisaCategoryId } from "@/data/types";
 import { useStaff } from "@/features/shared/lookups";
 import { fromDhakaInput } from "@/lib/format";
@@ -19,42 +20,22 @@ const text = (v: FormValues, name: string) =>
   String(v[name] ?? "").trim() || undefined;
 const stamp = () => Date.now().toString().slice(-6);
 
-function useNewCase() {
-  const types = useList("visaTypes");
-  const save = useSave("cases");
-  return (client: Pick<Client, "id" | "leadId">, v: FormValues) => {
-    const category = v.category as VisaCategoryId;
-    const now = new Date().toISOString();
-    return save.mutateAsync({
-      create: {
-        id: `SC-${stamp()}`,
-        clientId: client.id,
-        leadId: client.leadId,
-        category,
-        serviceType: visaLabels[category],
-        country: String(v.country),
-        programme: text(v, "programme"),
-        stage:
-          types.data?.find((t) => t.id === category)?.stages[0] ?? "Assessment",
-        ownerId: String(v.counsellorId),
-        priority: v.priority as ServiceCase["priority"],
-        status: "Active",
-        createdAt: now,
-        deadlines: v.deadline
-          ? [
-              {
-                id: "d1",
-                label: "Submit application",
-                date: fromDhakaInput(String(v.deadline)),
-                done: false,
-              },
-            ]
-          : [],
-        history: [{ at: now, text: "Case opened", actor: "You" }],
-      },
-    });
-  };
-}
+const caseInput = (v: FormValues): CaseInput => ({
+  category: v.category as VisaCategoryId,
+  serviceType: visaLabels[v.category as VisaCategoryId],
+  country: String(v.country),
+  programme: text(v, "programme"),
+  deadline: v.deadline ? fromDhakaInput(String(v.deadline)) : undefined,
+});
+
+const clientInput = (v: FormValues): ClientInput => ({
+  fullName: String(v.fullName),
+  phone: text(v, "phone"),
+  email: text(v, "email"),
+  counsellorId: String(v.counsellorId),
+  priority: v.priority as Client["priority"],
+  case: caseInput(v),
+});
 
 /** Open another visa application for an existing client; no second profile is made. */
 export function NewCaseDialog({
@@ -66,7 +47,7 @@ export function NewCaseDialog({
   onClose: () => void;
   onCreated?: (id: string) => void;
 }) {
-  const create = useNewCase();
+  const action = useAction();
   const { counsellors } = useStaff();
   return (
     <FormDialog
@@ -114,7 +95,16 @@ export function NewCaseDialog({
         },
       ]}
       onSubmit={async (v) => {
-        const made = await withToast(create(client, v), "Case opened");
+        const made = await withToast(
+          action.run((a) =>
+            a.openCase(client, {
+              ...caseInput(v),
+              ownerId: String(v.counsellorId),
+              priority: v.priority as Client["priority"],
+            }),
+          ),
+          "Case opened",
+        );
         onCreated?.(made.id);
       }}
     />
@@ -133,12 +123,7 @@ export function ConvertDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const create = useNewCase();
-  const clients = useSave("clients");
-  const leads = useSave("leads");
-  const documents = useList("documents");
-  const saveDocument = useSave("documents");
-  const activity = useSave("activities");
+  const action = useAction();
   const { counsellors } = useStaff();
   return (
     <FormDialog
@@ -219,57 +204,11 @@ export function ConvertDialog({
         </Notice>
       )}
       onSubmit={async (v) => {
-        const id = `CL-${stamp()}`;
-        const now = new Date().toISOString();
-        const person = {
-          fullName: String(v.fullName),
-          phone: text(v, "phone"),
-          email: text(v, "email"),
-        };
-        await withToast(
-          clients.mutateAsync({
-            create: {
-              id,
-              leadId: lead.id,
-              ...person,
-              counsellorId: String(v.counsellorId),
-              teamIds: [],
-              priority: v.priority as Client["priority"],
-              status: "Active",
-              since: now,
-              convertedFromLead: true,
-            },
-          }),
+        const { clientId } = await withToast(
+          action.run((a) => a.convertLead(lead.id, clientInput(v))),
           "Client created",
         );
-        const made = await create({ id, leadId: lead.id }, v);
-        await leads.mutateAsync({
-          id: lead.id,
-          patch: {
-            ...person,
-            clientId: id,
-            stageId: "won",
-            ownerId: String(v.counsellorId),
-            lastActivityAt: now,
-          },
-        });
-        for (const d of (documents.data ?? []).filter(
-          (d) => d.leadId === lead.id,
-        ))
-          await saveDocument.mutateAsync({
-            id: d.id,
-            patch: { clientId: id, caseId: made.id },
-          });
-        await activity.mutateAsync({
-          create: {
-            leadId: lead.id,
-            kind: "stage",
-            text: "Converted from lead to client",
-            actor: "You",
-            at: now,
-          },
-        });
-        router.push(`/clients/${id}`);
+        router.push(`/clients/${clientId}`);
       }}
     />
   );
@@ -277,9 +216,7 @@ export function ConvertDialog({
 
 export function AddClientDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const create = useNewCase();
-  const clients = useSave("clients");
-  const leads = useSave("leads");
+  const action = useAction();
   const existing = useList("clients");
   const { counsellors } = useStaff();
   return (
@@ -343,49 +280,11 @@ export function AddClientDialog({ onClose }: { onClose: () => void }) {
           : {};
       }}
       onSubmit={async (v) => {
-        const n = stamp();
-        const id = `CL-${n}`;
-        const leadId = `LD-${n}`;
-        const now = new Date().toISOString();
-        const person = {
-          fullName: String(v.fullName),
-          phone: text(v, "phone"),
-          email: text(v, "email"),
-        };
-        await leads.mutateAsync({
-          create: {
-            id: leadId,
-            contactId: `CT-${n}`,
-            clientId: id,
-            ...person,
-            type: "general",
-            stageId: "won",
-            ownerId: String(v.counsellorId),
-            destination: String(v.country),
-            source: "manual",
-            consent: { status: "Not recorded" },
-            createdAt: now,
-            lastActivityAt: now,
-          },
-        });
-        await withToast(
-          clients.mutateAsync({
-            create: {
-              id,
-              leadId,
-              ...person,
-              counsellorId: String(v.counsellorId),
-              teamIds: [],
-              priority: v.priority as Client["priority"],
-              status: "Active",
-              since: now,
-              convertedFromLead: false,
-            },
-          }),
+        const { clientId } = await withToast(
+          action.run((a) => a.addClient(clientInput(v))),
           "Client added",
         );
-        await create({ id, leadId }, v);
-        router.push(`/clients/${id}`);
+        router.push(`/clients/${clientId}`);
       }}
     />
   );
@@ -399,7 +298,6 @@ export function EditClientDialog({
   onClose: () => void;
 }) {
   const save = useSave("clients");
-  const leads = useSave("leads");
   const { counsellors, everyone } = useStaff();
   return (
     <FormDialog
@@ -499,10 +397,6 @@ export function EditClientDialog({
           }),
           "Client updated",
         );
-        await leads.mutateAsync({
-          id: client.leadId,
-          patch: { ...person, ownerId: String(v.counsellorId) },
-        });
       }}
     />
   );
@@ -558,7 +452,6 @@ export function CommunicationDialog({
   onClose: () => void;
 }) {
   const activity = useSave("activities");
-  const leads = useSave("leads");
   return (
     <FormDialog
       open
@@ -601,10 +494,6 @@ export function CommunicationDialog({
           }),
           "Communication recorded",
         );
-        await leads.mutateAsync({
-          id: client.leadId,
-          patch: { lastActivityAt: at },
-        });
       }}
     />
   );

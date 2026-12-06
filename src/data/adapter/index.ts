@@ -1,4 +1,7 @@
 import type { CrmRecords, Money, ResourceName } from "../types";
+import type { CrmActions } from "./actions";
+
+export type * from "./actions";
 
 export interface ListQuery {
   search?: string;
@@ -37,4 +40,5 @@ export type CrmDataAdapter = {
   [K in ResourceName]: Resource<CrmRecords[K]>;
 } & {
   finance: { summary(range: string): Promise<FinanceSummary> };
+  actions: CrmActions;
 };

@@ -1,8 +1,13 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { isLive } from "@/config/env";
+import { useSession } from "./api/session";
 import type { RoleId } from "./types";
 
-/** Demo-only preferences. Nothing else is kept in localStorage. */
+/**
+ * Display preferences. The role is chosen here in the demonstration; with a
+ * backend it follows the signed-in account.
+ */
 export interface Preferences {
   role: RoleId;
   collapsed: boolean;
@@ -10,7 +15,6 @@ export interface Preferences {
   theme: "light" | "dark" | "system";
   forceError: boolean;
   forceEmpty: boolean;
-  demoFigures: boolean;
   /** Board column widths the user has set, in pixels. Absent means automatic. */
   boardWidths: Record<string, number>;
   /** Column widths per table, once the user has resized one. */
@@ -24,7 +28,6 @@ const defaults: Preferences = {
   theme: "light",
   forceError: false,
   forceEmpty: false,
-  demoFigures: false,
   boardWidths: {},
   tableWidths: {},
 };
@@ -79,5 +82,7 @@ const staffByRole: Record<RoleId, string> = {
 };
 
 export function useCurrentUserId() {
-  return staffByRole[usePreferences().role];
+  const { role } = usePreferences();
+  const session = useSession();
+  return isLive ? (session?.user.id ?? "") : staffByRole[role];
 }

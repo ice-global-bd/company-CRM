@@ -82,25 +82,33 @@ export const reports: ReportInfo[] = [
   r("services", "Services sold", "finance", "Service cases by type.", [
     ["Services sold", "Cases opened by service type in the period"],
   ]),
-  r("revenue", "Revenue and receivables", "finance", "Invoices by status.", [
-    [
-      "Collected revenue / gross profit",
-      "Net collected after refunds and discounts, less direct delivery cost",
-    ],
-    [
-      "Cash controls",
-      "Outstanding, ageing, refunds, unreconciled, awaiting approval, net movement",
-    ],
-  ]),
   r(
-    "cash-movement",
-    "Reconciled cash movement",
+    "revenue",
+    "Bills and payments",
     "finance",
-    "Reconciled payments only.",
+    "Which bills are paid or late.",
     [
       [
-        "Net movement",
-        "Reconciled receipts less reconciled payments out, from the accounting source",
+        "Money received",
+        "Money clients have actually paid in the chosen period",
+      ],
+      ["Still to be paid", "Money on bills that has not been paid yet"],
+      ["Late bills", "Bills whose pay-by date has passed"],
+    ],
+  ),
+  r(
+    "cash-movement",
+    "Money checked with bank",
+    "finance",
+    "Which payments have been confirmed on the bank statement.",
+    [
+      [
+        "Money left over",
+        "Money received, minus money returned and approved office spending",
+      ],
+      [
+        "Checked with bank",
+        "Someone confirmed the payment appears on the bank statement",
       ],
     ],
   ),

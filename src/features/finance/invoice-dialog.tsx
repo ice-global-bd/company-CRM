@@ -1,6 +1,7 @@
 "use client";
 import { FormDialog } from "@/components/ui/form";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useSave } from "@/data";
 import { leadOptions, useScopedLeads } from "@/features/shared/lookups";
 import { fromDhakaInput } from "@/lib/format";
@@ -21,9 +22,13 @@ export function InvoiceDialog({
       key={leadId}
       open={open}
       onClose={onClose}
-      title="New draft invoice"
-      description="Demo only. A real invoice number and totals will come from the accounting source."
-      submitLabel="Save draft"
+      title="New bill"
+      description={
+        isLive
+          ? "The bill gets its number when you finalise it."
+          : "Sample only. The bill is saved as “Not finalised”."
+      }
+      submitLabel="Save bill"
       initial={{ leadId: leadId ?? "", currency: "BDT" }}
       fields={[
         {
@@ -32,7 +37,7 @@ export function InvoiceDialog({
           type: "select",
           options: leadOptions(leads.data),
         },
-        { name: "description", label: "Description" },
+        { name: "description", label: "What is the bill for?" },
         {
           name: "currency",
           label: "Currency",
@@ -40,7 +45,7 @@ export function InvoiceDialog({
           options: ["BDT", "USD", "AUD", "CAD", "EUR"],
         },
         { name: "amount", label: "Amount", type: "number" },
-        { name: "dueAt", label: "Due date", type: "date" },
+        { name: "dueAt", label: "Pay by", type: "date" },
       ]}
       onSubmit={async (v) => {
         await withToast(
@@ -55,7 +60,7 @@ export function InvoiceDialog({
               dueAt: fromDhakaInput(String(v.dueAt)),
             },
           }),
-          "Draft invoice saved",
+          "Bill saved",
         );
       }}
     />

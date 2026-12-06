@@ -17,7 +17,8 @@
 | Drag and drop | Native HTML5 + "Move to…" menu | No library needed |
 | Dates | Native inputs + `Intl` (Asia/Dhaka) | No library needed |
 | Lint/format | Biome 2.6.9 | Same as website |
-| Later (not built) | NestJS on Render, PostgreSQL on Supabase, Vercel for frontend | Portable to Hostinger |
+| Backend (`backend/`) | NestJS 12, Drizzle ORM, PostgreSQL (PGlite locally) | Separate packages and lockfile |
+| Hosting (not done yet) | Render, Supabase, Vercel | Portable to Hostinger |
 
 ## System Boundaries
 
@@ -28,22 +29,38 @@
 - `src/config/` — navigation, roles, configurable lists, environment configuration.
 - `src/data/types/` — frontend data shapes (not an API contract).
 - `src/data/adapter/` — the `CrmDataAdapter` interface.
-- `src/data/mock/` — the only code that knows about fixtures.
+- `src/data/mock/` — the only code that knows about fixtures. Records are in `dummy.json`.
 - `src/data/index.ts` — the single place an implementation is chosen.
 - `src/i18n/` — shell and common strings.
 
-## Storage Model
+## Backend
+
+- `backend/` is independently deployable; it shares no code at run time with the frontend.
+- Field names and list/page shapes follow `src/data/types` and `src/data/adapter`.
+- Authorisation is enforced on the server by module, action and record scope (`backend/src/access`).
+- Plain PostgreSQL with SQL migrations; files in Supabase Storage or on disk.
+- Config lists exist in both apps (`src/config`, `backend/src/config`); change them together.
+- Layout, routes, rules and gaps: `backend/README.md`.
+
+## Data modes (frontend)
+
+- No `NEXT_PUBLIC_API_BASE_URL`: demonstration, `src/data/mock/`.
+- Set: `src/data/api/` (session, adapter, actions) talks to the backend; `SessionGate` requires
+  sign-in and the role comes from the account.
+- `src/data/index.ts` chooses. Multi-record work goes through `crm.actions`.
+
+## Storage Model (demonstration)
 
 - All records live in browser memory. **A reload resets everything.** Nothing is persisted.
 - `localStorage` holds demo preferences only (role, sidebar state, table density, board and table column widths, theme).
 
-## Auth and Access Model
+## Auth and Access Model (demonstration)
 
-- None. Auth screens accept any well-formed input; nothing is verified or stored.
+- None; connected mode uses the backend's. Auth screens accept any well-formed input; nothing is verified or stored.
 - The role switcher and navigation matrix (`src/config/roles.ts`) only change what the mock UI shows.
   Real authorisation must be enforced server-side by module, action and record scope.
 
-## Future API assumptions (not endpoints)
+## Adapter contract the backend follows
 
 - Each adapter resource maps to a REST collection with list/get/create/update.
 - Lists take `{ search, filters, sort, page, pageSize }` and return `{ items, total, page, pageSize }`.
@@ -62,7 +79,7 @@
 ## Invariants
 
 1. Screens import `@/data` hooks only — never fixtures.
-2. No network request to any external or internal API in this phase.
+2. The frontend's only network requests are to the backend, and only in connected mode.
 3. No secrets, service keys or real personal data in the repository.
 4. No success message before the adapter resolves.
 5. Posted financial records have no edit or delete — only Correct / Reverse.

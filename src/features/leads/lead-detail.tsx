@@ -33,6 +33,7 @@ import {
   PermissionDenied,
 } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { channelLabels, leadStages } from "@/config/lists";
 import { useList, useSave } from "@/data";
 import type { Field, Lead } from "@/data/types";
@@ -44,14 +45,14 @@ import { TaskDialog } from "@/features/tasks/task-dialogs";
 import {
   cn,
   dayKey,
-  fromDhakaInput,
   formatDateTime,
   formatMoney,
+  fromDhakaInput,
   maskEmail,
 } from "@/lib/format";
 import { LeadDialog } from "./lead-dialog";
-import { StudyProfileDialog, WorkProfileDialog } from "./profile-dialog";
 import { RevealPhone } from "./lead-workspace";
+import { StudyProfileDialog, WorkProfileDialog } from "./profile-dialog";
 import { useStageChange } from "./use-stage-change";
 
 function NoteDialog({
@@ -367,6 +368,7 @@ export function ProfileTab({ lead }: { lead: Lead }) {
 
 function ConsentTab({ lead }: { lead: Lead }) {
   const [action, setAction] = useState("");
+  const note = useSave("notes");
   const c = lead.consent;
   return (
     <>
@@ -411,12 +413,29 @@ function ConsentTab({ lead }: { lead: Lead }) {
         open={!!action}
         onClose={() => setAction("")}
         title={`${action} data request`}
-        text="This records a request in the demo only. No data is changed."
+        text={
+          isLive
+            ? "The request is recorded as a note on this lead. No data is changed."
+            : "This records a request in the demo only. No data is changed."
+        }
         confirmLabel="Record request"
         danger={action === "Delete"}
         confirmWord={action === "Delete" ? "DELETE" : undefined}
         reason
-        onConfirm={() => toast(`${action} request noted (demo only)`)}
+        onConfirm={async (why) => {
+          if (!isLive) return toast(`${action} request noted (demo only)`);
+          await withToast(
+            note.mutateAsync({
+              create: {
+                leadId: lead.id,
+                text: `Data request (${action}): ${why}`,
+                author: "You",
+                at: new Date().toISOString(),
+              },
+            }),
+            "Request recorded",
+          );
+        }}
       />
     </>
   );
@@ -479,24 +498,26 @@ export function LeadSummary({
               Check duplicates
             </Link>
           </p>
-          <details>
-            <summary className="cursor-pointer">Integration details</summary>
-            <p>Conversation ID: demo-conv-{lead.id}</p>
-            <p>
-              Idempotency reference: demo-idem-{lead.id}{" "}
-              <button
-                type="button"
-                className="cursor-pointer font-semibold underline"
-                onClick={() =>
-                  void navigator.clipboard
-                    ?.writeText(`demo-idem-${lead.id}`)
-                    .then(() => toast("Reference copied"))
-                }
-              >
-                Copy
-              </button>
-            </p>
-          </details>
+          {isLive ? null : (
+            <details>
+              <summary className="cursor-pointer">Integration details</summary>
+              <p>Conversation ID: demo-conv-{lead.id}</p>
+              <p>
+                Idempotency reference: demo-idem-{lead.id}{" "}
+                <button
+                  type="button"
+                  className="cursor-pointer font-semibold underline"
+                  onClick={() =>
+                    void navigator.clipboard
+                      ?.writeText(`demo-idem-${lead.id}`)
+                      .then(() => toast("Reference copied"))
+                  }
+                >
+                  Copy
+                </button>
+              </p>
+            </details>
+          )}
         </Notice>
       ) : null}
       <Card title="Conversion progress">

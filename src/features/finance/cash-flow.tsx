@@ -8,6 +8,7 @@ import { ColumnChart } from "@/components/ui/charts";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { DataState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { useFinanceSummary, useList } from "@/data";
 import type { Money } from "@/data/types";
 import {
@@ -17,6 +18,7 @@ import {
 import { leadName, useAccess } from "@/features/shared/lookups";
 import { formatDate, formatMoney } from "@/lib/format";
 import { SourceNote } from "./shared";
+import { plain } from "./words";
 
 interface Row {
   id: string;
@@ -44,9 +46,9 @@ export function CashFlow() {
       value: (r) => r.at,
       cell: (r) => formatDate(r.at),
     },
-    { id: "reference", header: "Reference", value: (r) => r.reference },
+    { id: "reference", header: "Reference no.", value: (r) => r.reference },
     { id: "type", header: "Type", value: (r) => r.type, filter: true },
-    { id: "client", header: "Client / vendor", value: (r) => r.client },
+    { id: "client", header: "From / paid to", value: (r) => r.client },
     {
       id: "category",
       header: "Category",
@@ -55,7 +57,7 @@ export function CashFlow() {
     },
     {
       id: "amount",
-      header: "Amount (demo)",
+      header: "Amount",
       value: (r) => r.amount.amount,
       cell: (r) => formatMoney(r.amount),
       align: "right",
@@ -77,8 +79,8 @@ export function CashFlow() {
   return (
     <>
       <PageHeader
-        title="Cash flow"
-        subtitle="Actual money movement, kept apart from forecasts."
+        title="Money overview"
+        subtitle="What came in, what went out, and what is still to be paid."
         actions={
           <>
             <FilterSelect
@@ -91,14 +93,18 @@ export function CashFlow() {
               icon={Download}
               disabled={!full}
               title={full ? undefined : "Your role cannot export"}
-              onClick={() => toast("Export is not available in the demo")}
+              onClick={() =>
+                toast(
+                  isLive
+                    ? "Export is not built yet"
+                    : "Export is not available in the demo",
+                )
+              }
             >
               Export
             </Button>
-            <LinkButton href="/finance/reconciliation">
-              Reconciliation
-            </LinkButton>
-            <LinkButton href="/finance/accounts">Client accounts</LinkButton>
+            <LinkButton href="/finance/reconciliation">Bank check</LinkButton>
+            <LinkButton href="/finance/accounts">Money by client</LinkButton>
           </>
         }
       />
@@ -112,68 +118,94 @@ export function CashFlow() {
                 id: p.id,
                 at: p.at,
                 reference: p.reference,
-                type: p.kind,
+                type: plain("kind", p.kind),
                 client: leadName(people, i?.leadId),
-                category: "Client fees",
+                category: "Client payments",
                 amount: p.amount,
-                status: p.status,
+                status: plain("payment", p.status),
               };
             }),
             ...exp.map((e) => ({
               id: e.id,
               at: e.at,
               reference: e.id,
-              type: "Expense",
+              type: "Office spending",
               client: e.vendor,
               category: e.category,
               amount: e.amount,
-              status: e.status,
+              status: plain("spending", e.status),
             })),
           ].sort((a, b) => b.at.localeCompare(a.at));
-          const card = (label: string, value: Money | null, href: string) => (
+          const card = (
+            label: string,
+            meaning: string,
+            value: Money | null,
+            href: string,
+          ) => (
             <StatCard
               label={label}
               href={href}
               value={value && formatMoney(value)}
-              hint={value ? `${range}, demo figure` : range}
+              hint={meaning}
             />
           );
           return (
             <>
               <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-[var(--card-edge)] bg-surface 2xl:grid-cols-5">
-                {card("Money received", s.received, "/finance/payments")}
                 {card(
-                  "Outstanding invoices",
+                  "Money received",
+                  "Clients paid us",
+                  s.received,
+                  "/finance/payments",
+                )}
+                {card(
+                  "Still to be paid",
+                  "Billed but not paid yet",
                   s.outstanding,
                   "/finance/invoices",
                 )}
-                {card("Expenses", s.expenses, "/finance/expenses")}
-                {card("Refunds", s.refunds, "/finance/payments")}
-                {card("Net cash movement", s.net, "/reports/cash-movement")}
+                {card(
+                  "Office spending",
+                  "Approved costs we paid",
+                  s.expenses,
+                  "/finance/expenses",
+                )}
+                {card(
+                  "Money returned",
+                  "Given back to clients",
+                  s.refunds,
+                  "/finance/payments",
+                )}
+                {card(
+                  "Money left over",
+                  "Received, minus returned and spending",
+                  s.net,
+                  "/reports/cash-movement",
+                )}
               </div>
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
-                <Card title="Cash movement">
+                <Card title={`Money in and money out (${range.toLowerCase()})`}>
                   <ColumnChart
-                    label="Money received and expenses by week"
+                    label="Money received and office spending over time"
                     data={s.movement}
                     series={[
                       { key: "received", label: "Received", color: "navy" },
-                      { key: "expenses", label: "Expenses", color: "gold" },
+                      { key: "expenses", label: "Spending", color: "gold" },
                     ]}
                   />
                 </Card>
-                <Card title="Forecast — not collected">
+                <Card title="Expected, not yet received">
                   <p className="text-[32px] font-bold">
                     {formatMoney(s.forecast)}
                   </p>
                   <p className="text-[13px] text-ink-2">
-                    Expected from open pipeline. Not money received and never
-                    added to the actual totals.
+                    A guess based on enquiries still in progress. We do not have
+                    this money, so it is not counted in the totals.
                   </p>
                 </Card>
               </div>
-              <h2 className="text-[22px] font-bold">Transactions</h2>
-              <DataTable label="transactions" rows={rows} columns={columns} />
+              <h2 className="text-[22px] font-bold">All money activity</h2>
+              <DataTable label="entries" rows={rows} columns={columns} />
               <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[3fr_2fr]">
                 <TransactionsTable />
                 <PermissionSummary />

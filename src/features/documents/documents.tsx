@@ -6,17 +6,19 @@ import { IconButton, LinkButton } from "@/components/ui/button";
 import { Notice, PageHeader } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { DataState } from "@/components/ui/states";
+import { isLive } from "@/config/env";
 import { visaLabels } from "@/config/visa";
 import { useList } from "@/data";
 import type { CrmDocument } from "@/data/types";
 import { DocumentDialog } from "@/features/clients/document-panel";
 import { currentVersion, download } from "@/features/clients/files";
 import { documentState, useClientViews } from "@/features/clients/model";
-import { useScopedLeads } from "@/features/shared/lookups";
+import { useCanOpenDocuments, useScopedLeads } from "@/features/shared/lookups";
 import { formatDate } from "@/lib/format";
 
 /** Every file across clients. Uploading happens inside a client's own profile, so files cannot be misfiled. */
 export function Documents() {
+  const canOpen = useCanOpenDocuments();
   const documents = useList("documents");
   const leads = useScopedLeads();
   const cases = useList("cases");
@@ -34,8 +36,11 @@ export function Documents() {
         }
       />
       <Notice>
-        Demo files are generated samples. Uploads stay in this browser tab until
-        reload.
+        {!canOpen
+          ? "Your role cannot open personal documents."
+          : isLive
+            ? "Personal documents. Every view and download of a file is recorded."
+            : "Demo files are generated samples. Uploads stay in this browser tab until reload."}
       </Notice>
       <DataState queries={[documents, leads, cases, views]}>
         {(rows, people, caseRows) => {

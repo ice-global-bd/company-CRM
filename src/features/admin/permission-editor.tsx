@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/overlay";
 import { withToast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { roleLabels } from "@/config/lists";
 import { accessFor, type ModuleKey, roleIds } from "@/config/roles";
-import { useSave } from "@/data";
+import { useAction, useSave } from "@/data";
 import type { RoleId, User } from "@/data/types";
 
 const modules: [ModuleKey, string][] = [
@@ -55,7 +56,7 @@ export function PermissionEditor({
   user: User;
   readOnly: boolean;
 }) {
-  const save = useSave("users");
+  const { run } = useAction();
   const log = useSave("audit");
   const [role, setRole] = useState(user.role);
   const [scope, setScope] = useState(user.scope);
@@ -74,17 +75,23 @@ export function PermissionEditor({
       .filter((g) => !grants.has(g))
       .map((g) => `Removed: ${g.replace(":", " · ")}`),
   ];
+  // The server has no second-approver step yet; only an owner may grant these roles.
   const needsSecond =
-    role === "owner" ||
-    role === "sysadmin" ||
-    [...grants].some(
-      (g) => !original.has(g) && sensitive.includes(g.split(":")[1] ?? ""),
-    );
+    !isLive &&
+    (role === "owner" ||
+      role === "sysadmin" ||
+      [...grants].some(
+        (g) => !original.has(g) && sensitive.includes(g.split(":")[1] ?? ""),
+      ));
 
   return (
     <Card
       title="Access"
-      footer="Placeholder permissions awaiting the owner's decision. Real enforcement happens on the server later."
+      footer={
+        isLive
+          ? "The server enforces what each role may do; the boxes are shown for reference. A second approver is not built yet."
+          : "Placeholder permissions awaiting the owner's decision. Real enforcement happens on the server later."
+      }
     >
       <div className="mb-3 flex flex-wrap gap-3">
         <label className="text-[13px] font-semibold">
@@ -156,7 +163,7 @@ export function PermissionEditor({
                         <input
                           type="checkbox"
                           aria-label={`${label}: ${a}`}
-                          disabled={readOnly}
+                          disabled={readOnly || isLive}
                           checked={grants.has(id)}
                           onChange={(e) =>
                             setGrants((g) => {
@@ -210,19 +217,20 @@ export function PermissionEditor({
         confirmLabel={needsSecond ? "Send for second approval" : "Apply change"}
         reason
         onConfirm={async (why) => {
-          if (!needsSecond)
+          if (!needsSecond) {
             await withToast(
-              save.mutateAsync({ id: user.id, patch: { role, scope } }),
+              run((x) => x.changeAccess(user, { role, scope }, why)),
               "Access updated",
             );
+            setOriginal(grants);
+            return;
+          }
           await withToast(
             log.mutateAsync({
               create: {
                 at: new Date().toISOString(),
                 actor: "You",
-                action: needsSecond
-                  ? "Requested access change"
-                  : "Changed access",
+                action: "Requested access change",
                 object: user.name,
                 before: `${roleLabels[user.role]}, ${user.scope}`,
                 after: `${roleLabels[role]}, ${scope}`,
@@ -230,13 +238,11 @@ export function PermissionEditor({
                 source: "user",
               },
             }),
-            needsSecond ? "Sent for second approval" : "Recorded in audit log",
+            "Sent for second approval",
           );
-          if (needsSecond) {
-            setRole(user.role);
-            setScope(user.scope);
-            setGrants(original);
-          } else setOriginal(grants);
+          setRole(user.role);
+          setScope(user.scope);
+          setGrants(original);
         }}
       >
         <div className="max-h-48 overflow-y-auto rounded-card bg-light p-3 text-[13px]">

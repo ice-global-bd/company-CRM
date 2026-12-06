@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ThemeChoice } from "@/components/shell/theme";
 import { Avatar, Badge, StatusBadge } from "@/components/ui/badge";
 import { Button, LinkButton } from "@/components/ui/button";
 import {
@@ -9,12 +10,12 @@ import {
   PageHeader,
   Segmented,
 } from "@/components/ui/card";
-import { ThemeChoice } from "@/components/shell/theme";
 import { Form } from "@/components/ui/form";
 import { DataState, NotFoundState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
-import { navGroups } from "@/config/nav";
+import { isLive } from "@/config/env";
 import { roleLabels } from "@/config/lists";
+import { navGroups } from "@/config/nav";
 import { accessFor } from "@/config/roles";
 import { useList } from "@/data";
 import {
@@ -22,6 +23,7 @@ import {
   useCurrentUserId,
   usePreferences,
 } from "@/data/preferences";
+import { PasswordAndSecondFactor, SignOutCard } from "./account-security";
 
 export function Profile() {
   const users = useList("users");
@@ -73,63 +75,71 @@ export function Profile() {
                     ))}
                 </ul>
               </Card>
-              <Card
-                title="Change password"
-                footer="Demo only. Do not enter a real password; nothing is stored."
-              >
-                <Form
-                  submitLabel="Change password"
-                  fields={[
-                    {
-                      name: "current",
-                      label: "Current password",
-                      type: "password",
-                      full: true,
-                    },
-                    { name: "next", label: "New password", type: "password" },
-                    {
-                      name: "again",
-                      label: "Repeat new password",
-                      type: "password",
-                    },
-                  ]}
-                  validate={(v): Record<string, string> =>
-                    v.again && v.again !== v.next
-                      ? { again: "Passwords do not match" }
-                      : {}
-                  }
-                  onSubmit={() =>
-                    toast("Checked on screen only. No password was changed.")
-                  }
-                />
-              </Card>
+              {isLive ? (
+                <PasswordAndSecondFactor />
+              ) : (
+                <Card
+                  title="Change password"
+                  footer="Demo only. Do not enter a real password; nothing is stored."
+                >
+                  <Form
+                    submitLabel="Change password"
+                    fields={[
+                      {
+                        name: "current",
+                        label: "Current password",
+                        type: "password",
+                        full: true,
+                      },
+                      { name: "next", label: "New password", type: "password" },
+                      {
+                        name: "again",
+                        label: "Repeat new password",
+                        type: "password",
+                      },
+                    ]}
+                    validate={(v): Record<string, string> =>
+                      v.again && v.again !== v.next
+                        ? { again: "Passwords do not match" }
+                        : {}
+                    }
+                    onSubmit={() =>
+                      toast("Checked on screen only. No password was changed.")
+                    }
+                  />
+                </Card>
+              )}
               <div className="space-y-4">
-                <section id="sessions">
-                  <Card title="Active sessions">
-                    <ul className="divide-y divide-line">
-                      {sessions.map((s) => (
-                        <li
-                          key={s}
-                          className="flex items-center justify-between gap-2 py-2"
-                        >
-                          {s}
-                          {s === "This browser" ? (
-                            <Badge tone="success">Current</Badge>
-                          ) : (
-                            <Button
-                              size="sm"
-                              onClick={() =>
-                                setSessions(sessions.filter((x) => x !== s))
-                              }
-                            >
-                              Revoke
-                            </Button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </Card>
-                </section>
+                {isLive ? (
+                  <SignOutCard />
+                ) : (
+                  <section id="sessions">
+                    <Card title="Active sessions">
+                      <ul className="divide-y divide-line">
+                        {sessions.map((s) => (
+                          <li
+                            key={s}
+                            className="flex items-center justify-between gap-2 py-2"
+                          >
+                            {s}
+                            {s === "This browser" ? (
+                              <Badge tone="success">Current</Badge>
+                            ) : (
+                              <Button
+                                size="sm"
+                                onClick={() =>
+                                  setSessions(sessions.filter((x) => x !== s))
+                                }
+                              >
+                                Revoke
+                              </Button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </Card>
+                  </section>
+                )}
                 <Card title="Preferences">
                   <p className="mb-1 text-[13px] font-semibold">Appearance</p>
                   <div className="mb-3">
@@ -157,15 +167,17 @@ export function Profile() {
                     }
                   />
                 </Card>
-                <Notice
-                  action={
-                    <LinkButton href="/sign-in" size="sm">
-                      Sign out
-                    </LinkButton>
-                  }
-                >
-                  Sign-in is a mock screen.
-                </Notice>
+                {isLive ? null : (
+                  <Notice
+                    action={
+                      <LinkButton href="/sign-in" size="sm">
+                        Sign out
+                      </LinkButton>
+                    }
+                  >
+                    Sign-in is a mock screen.
+                  </Notice>
+                )}
               </div>
             </div>
           );

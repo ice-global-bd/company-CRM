@@ -1,7 +1,6 @@
 "use client";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,6 +20,7 @@ import { leadName, useAccess } from "@/features/shared/lookups";
 import { formatDate, formatMoney, fromDhakaInput } from "@/lib/format";
 import { InvoiceDialog } from "./invoice-dialog";
 import { SourceNote } from "./shared";
+import { MoneyStatus, plain } from "./words";
 
 const paidMoney = (i: Invoice) => ({
   amount: i.paid,
@@ -47,9 +47,9 @@ function ReceiptPreview({
         <DetailList
           items={[
             ["Client", client],
-            ["Invoice", invoice?.number],
+            ["Bill number", invoice?.number],
             ["Amount", formatMoney(payment.amount)],
-            ["Method", payment.method],
+            ["Paid by", payment.method],
             ["Date", formatDate(payment.at)],
             ["Organisation details", "Placeholder — not yet supplied"],
           ]}
@@ -81,18 +81,18 @@ function InvoiceDrawer({
   return (
     <Drawer open onClose={onClose} title={invoice.number} description={client}>
       <div className="space-y-4">
-        <StatusBadge status={invoice.status} />
-        <Card title="Preview">
+        <MoneyStatus group="bill" status={invoice.status} />
+        <Card title="Bill details">
           <DetailList
             columns={1}
             items={[
-              ["Description", invoice.description],
-              ["Service case", invoice.caseId],
-              ["Issued", formatDate(invoice.issuedAt)],
-              ["Due", formatDate(invoice.dueAt)],
+              ["For", invoice.description],
+              ["Visa case", invoice.caseId],
+              ["Bill date", formatDate(invoice.issuedAt)],
+              ["Pay by", formatDate(invoice.dueAt)],
               ["Amount", formatMoney(invoice.total)],
-              ["Paid", formatMoney(paidMoney(invoice))],
-              ["Void reason", invoice.voidReason ?? "—"],
+              ["Paid so far", formatMoney(paidMoney(invoice))],
+              ["Why it was cancelled", invoice.voidReason ?? "—"],
             ]}
           />
         </Card>
@@ -110,11 +110,11 @@ function InvoiceDrawer({
                         issuedAt: new Date().toISOString(),
                       },
                     }),
-                    "Invoice issued",
+                    "Bill finalised",
                   ).catch(() => {})
                 }
               >
-                Issue invoice
+                Finalise bill
               </Button>
             ) : null}
             <Button
@@ -128,11 +128,11 @@ function InvoiceDrawer({
               disabled={!posted || voided}
               onClick={() => setAction("void")}
             >
-              Void
+              Cancel bill
             </Button>
           </div>
         ) : (
-          <Notice>Read-only access.</Notice>
+          <Notice>You can look, but not change anything.</Notice>
         )}
         <Card title="Payments and receipts">
           {payments.length ? (
@@ -143,8 +143,8 @@ function InvoiceDrawer({
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <span>
-                    {p.kind} · {formatMoney(p.amount)}{" "}
-                    <StatusBadge status={p.status} />
+                    {plain("kind", p.kind)} · {formatMoney(p.amount)}{" "}
+                    <MoneyStatus group="payment" status={p.status} />
                   </span>
                   {p.receiptNo ? (
                     <Button size="sm" onClick={() => setReceipt(p)}>
@@ -181,7 +181,7 @@ function InvoiceDrawer({
           open
           onClose={() => setAction(null)}
           title="Record payment"
-          description="Added as a pending, unreconciled entry. The invoice balance is calculated by the accounting source, not here."
+          description="It shows as “To be confirmed” until someone confirms the money arrived."
           submitLabel="Record payment"
           fields={[
             {
@@ -191,11 +191,11 @@ function InvoiceDrawer({
             },
             {
               name: "method",
-              label: "Method",
+              label: "How was it paid?",
               type: "select",
               options: ["Bank transfer", "Cash", "Mobile wallet"],
             },
-            { name: "reference", label: "External reference" },
+            { name: "reference", label: "Bank or receipt reference number" },
             { name: "at", label: "Date", type: "date" },
           ]}
           validate={(v): Record<string, string> =>
@@ -229,21 +229,21 @@ function InvoiceDrawer({
       <ConfirmDialog
         open={action === "void"}
         onClose={() => setAction(null)}
-        title="Void invoice"
-        text="The original stays visible, marked Voided."
-        confirmLabel="Void invoice"
+        title="Cancel this bill"
+        text="The bill stays on record, marked Cancelled."
+        confirmLabel="Cancel bill"
         danger
         reason
-        confirmWord="VOID"
+        confirmWord="CANCEL"
         onConfirm={async (why) => {
           await withToast(
             save.mutateAsync({
               id: invoice.id,
               patch: { status: "Voided", voidReason: why },
             }),
-            "Invoice voided",
+            "Bill cancelled",
           );
-          toast("Voiding is recorded, never deleted");
+          toast("The cancelled bill is kept on record");
         }}
       />
       {receipt ? (
@@ -267,29 +267,29 @@ export function Invoices() {
   const [creating, setCreating] = useState(false);
   const [receipt, setReceipt] = useState<Payment | null>(null);
   const columns = (people: Lead[]): Column<Invoice>[] => [
-    { id: "number", header: "Number", value: (i) => i.number },
+    { id: "number", header: "Bill number", value: (i) => i.number },
     {
       id: "client",
       header: "Client",
       value: (i) => leadName(people, i.leadId),
       filter: true,
     },
-    { id: "case", header: "Service case", value: (i) => i.caseId ?? "" },
+    { id: "case", header: "Visa case", value: (i) => i.caseId ?? "" },
     {
       id: "issued",
-      header: "Issued",
+      header: "Bill date",
       value: (i) => i.issuedAt ?? "",
       cell: (i) => formatDate(i.issuedAt),
     },
     {
       id: "due",
-      header: "Due",
+      header: "Pay by",
       value: (i) => i.dueAt,
       cell: (i) => formatDate(i.dueAt),
     },
     {
       id: "amount",
-      header: "Amount (demo)",
+      header: "Amount",
       value: (i) => i.total.amount,
       cell: (i) => formatMoney(i.total),
       align: "right",
@@ -304,15 +304,16 @@ export function Invoices() {
     {
       id: "status",
       header: "Status",
-      value: (i) => i.status,
-      cell: (i) => <StatusBadge status={i.status} />,
+      value: (i) => plain("bill", i.status),
+      cell: (i) => <MoneyStatus group="bill" status={i.status} />,
       filter: true,
     },
   ];
   return (
     <>
       <PageHeader
-        title="Invoices & receipts"
+        title="Bills & receipts"
+        subtitle="What clients have been asked to pay, and proof of what they paid."
         actions={
           canPost ? (
             <Button
@@ -320,7 +321,7 @@ export function Invoices() {
               icon={Plus}
               onClick={() => setCreating(true)}
             >
-              New invoice
+              New bill
             </Button>
           ) : null
         }
@@ -330,7 +331,7 @@ export function Invoices() {
         {(rows, pay, people) => {
           const table = (list: Invoice[]) => (
             <DataTable
-              label="invoices"
+              label="bills"
               rows={list}
               columns={columns(people)}
               onOpen={(i) => setOpenId(i.id)}
@@ -344,10 +345,10 @@ export function Invoices() {
             <>
               <Tabs
                 items={[
-                  { id: "all", label: "All invoices", content: table(rows) },
+                  { id: "all", label: "All bills", content: table(rows) },
                   {
                     id: "outstanding",
-                    label: "Outstanding",
+                    label: "Not yet paid",
                     content: table(
                       rows.filter((i) =>
                         ["Issued", "Partly paid", "Overdue"].includes(i.status),
@@ -356,7 +357,7 @@ export function Invoices() {
                   },
                   {
                     id: "overdue",
-                    label: "Overdue",
+                    label: "Late",
                     content: table(rows.filter((i) => i.status === "Overdue")),
                   },
                   {
@@ -386,7 +387,7 @@ export function Invoices() {
                           },
                           {
                             id: "amount",
-                            header: "Amount (demo)",
+                            header: "Amount",
                             value: (p) => p.amount.amount,
                             cell: (p) => formatMoney(p.amount),
                             align: "right",

@@ -1,87 +1,157 @@
 # Progress Tracker
 
 Update this file after every meaningful implementation change.
+Daily detail is in [`../everyday-report/`](../everyday-report).
+
+Last updated: 5 December 2026.
+
+## At a glance
+
+| Phase | Scope | State |
+|---|---|---|
+| 0 | Reference review and project setup | Done |
+| 1 | Design system and main layout | Done |
+| 2 | Core CRM screens | Done |
+| 3 | Remaining CRM screens | Done |
+| 4 | Integration and review | Done, with the gaps listed below |
+| 5 | Owner and client approval of the frontend | Not recorded; owner asked for the backend on 5 December |
+| 6a | Backend, database, authentication, API | **Built, waiting for owner review** |
+| 6b | Connect the frontend to the backend | **Done on this computer, waiting for owner review** |
+| 6c | Deployment and outside services | Not started; needs the owner's accounts and keys |
 
 ## Current Phase
 
-- Phase 5 — frontend approval. **Waiting for the owner's review. Do not start Phase 6.**
+- Phase 6. The screens run against the backend (`npm run dev:live`) or on sample data (`npm run dev`).
 
 ## Current Goal
 
-- Client demonstration of the frontend and collection of feedback.
+- Owner review of `beta`, then deployment.
 
 ## Completed
 
-Units 01–12 in `specs/00-build-plan.md`, and the unit 13 checks listed in `handover-frontend-milestone-1.md`.
+### Build units (`specs/00-build-plan.md`)
 
-Owner review feedback: lead board columns can be resized (added beyond the spec, at the owner's request). Table columns can be resized too, in every data table. Fixed avatar initials showing “S0”.
+- [x] 01 Foundations: tokens, fonts, UI components, component gallery
+- [x] 02 Data types, adapter and sample data
+- [x] 03 App layout, navigation, role switcher, sign-in screens
+- [x] 04 Overview dashboards for each role
+- [x] 05 Leads, lead record, contacts, duplicate review
+- [x] 06 Follow-ups and appointments
+- [x] 07 Applications, documents, CV review
+- [x] 08 Inbox and handoffs
+- [x] 09 Finance
+- [x] 10 Reports and notifications
+- [x] 11 Knowledge base, chatbot settings, integrations
+- [x] 12 Team and access, audit log, settings, profile
+- [x] 13 Responsive checks and handover report (accessibility audit still open, see gaps)
+- [x] 14 Separate lead and client management, visa cases, client documents
+- [x] 15 Backend API: 149 operations, 22 automated tests (`specs/15-backend.md`)
 
-Owner review feedback: app-like layout for phones, foldables and tablets (see ui-context.md).
-Not verified: real devices, touch swipe gestures, home-screen install, dual-screen devices with a hinge gap (no special handling).
-Installing needs HTTPS (a deployment) on Android; no deployment exists yet.
+### Changes requested during owner review
 
-Owner review feedback: dark theme added (light default). Automated text-contrast scan found no failures on 18 routes at 1366px in both themes; icons, borders, charts, dialogs and hover states were not scanned.
-
-Owner review feedback: visual redesign to remove a generic look (see ui-context.md, Surface style). It departs from the concept screens' stat cards and card styling; owner to confirm.
-
-Owner review feedback: all reports on one page with detailed charts.
-
-Unit 14: leads and clients separated, with client workspace, visa cases, document management and visa requirements.
-Open: approved checklists and stages per visa category; document retention and who may view or delete files; whether converted leads should be listed anywhere under Leads.
-Not built: deleting documents, bulk upload, email or message reminders, real file storage.
+- [x] Resizable columns on the lead board and in all data tables
+- [x] App-like layout for phones, foldables and tablets; add to home screen
+- [x] Dark mode (light, dark, follow device)
+- [x] Visual redesign to remove a generic look
+- [x] Overdue leads highlighted in red on the board and table, listed first
+- [x] All reports on one page with charts and data tables
+- [x] Lead and client management separated, six visa categories, per-client documents
+- [x] Money screens rewritten in everyday words, with a word list on each (`features/finance/words.tsx`)
+- [x] Presentation sample data in `src/data/mock/dummy.json` (86 leads, 28 clients, 32 visa cases,
+  177 documents, money across seven months); demonstration money totals are added up from it
+- [x] Repository tidied into `docs/`; daily reports started
 
 ## In Progress
 
 - None.
 
-## Next Up
+## Next Up (to do)
 
-1. Owner review of the demo.
-2. Decide the open questions below.
-3. Close the known gaps the owner wants before approval.
+### Needed from the owner
+
+- [ ] Review `beta` and merge it into `main`
+- [ ] Approve or change the new visual style and dark colours
+- [ ] Supply the real document checklists and processing stages for each visa category
+- [ ] Decide who may view or delete client documents, and how long they are kept
+- [ ] Answer the open questions below
+- [ ] Confirm the four backend assumptions in `specs/15-backend.md`
+- [ ] Create the Supabase and Render accounts and supply keys (see `backend/README.md`)
+- [ ] Say which email, messaging, calendar, AI and accounting services to connect
+
+### Frontend still open
+
+- [ ] Accessibility: keyboard-only pass, full contrast audit, screen reader, 200% zoom
+- [ ] Test on real phones and tablets, including swipe gestures and home-screen install
+- [ ] Automated tests
+- [ ] Delete documents and upload several files at once
+- [ ] Bangla translation (only shell text is separated out)
+- [ ] The smaller gaps in the table below
+
+### Phase 6, backend
+
+- [x] API following `CrmDataAdapter`, database and migrations
+- [x] Sign-in, second factor, server-side permissions
+- [x] File storage with an append-only access log (disk tested; Supabase Storage untried)
+- [x] Server rules for documents, finance, duplicates, reminders and report counts
+- [x] Website and chatbot routes with API keys
+- [x] Frontend connected to the API, with real sign-in, invitations and second factor
+- [ ] Save settings, chatbot settings, notification preferences, availability, duplicate decisions
+- [ ] Server-side paging on screens (they read whole collections)
+- [ ] Try against a real PostgreSQL / Supabase project
+- [ ] Deploy (needs HTTPS for installing on Android)
+- [ ] Connectors: email, WhatsApp, Messenger, calendar, AI and CV reading, accounting
+- [ ] Gaps listed at the end of `backend/README.md`
 
 ## Known Gaps (frontend)
 
 | # | Gap | Source |
 |---|---|---|
-| 1 | Detail drawer overlays from 768px up (bottom sheet below); spec asks for "beside content" at 1400 px and wider | spec 4.1, 12 |
-| 2 | Only shell strings are in `src/i18n/en.ts`; module text is inline; no Bangla translation | spec 14 |
+| 1 | Detail drawer overlays from 768px up (bottom sheet below); spec asks for "beside content" at 1400px and wider | spec 4.1, 12 |
+| 2 | Only shell strings are in `src/i18n/en.ts`; module text is inline | spec 14 |
 | 3 | Table "saved views" not built | spec 3.7 |
 | 4 | Date ranges are presets; no custom range picker | spec 3.9 |
-| 5 | Phone is one field with country code typed; no country-code selector | spec 3.5 |
+| 5 | Phone is one field with the country code typed; no country-code selector | spec 3.5 |
 | 6 | Unsaved-change warning covers dialog close and page reload, not in-app navigation from inline forms | spec 3.5 |
-| 7 | Keyboard-only pass, WCAG contrast audit, screen-reader pass and 200% text zoom not performed | spec 13 |
-| 8 | Permission-denied is per module; limited roles do not get field-level restrictions on most screens | spec 4.3 |
-| 9 | Settings, availability, notification preferences and chatbot publish do not persist even across navigation | by design for the demo |
-| 10 | No automated tests | — |
-| 11 | Tables paginate in the browser; the adapter already accepts page, sort and filter parameters | prompt 13 |
+| 7 | Accessibility checks not performed (see to-do) | spec 13 |
+| 8 | Permission-denied is per module; limited roles get few field-level restrictions | spec 4.3 |
+| 9 | Settings, availability, notification preferences and chatbot publish do not persist | by design for the demo |
+| 10 | Tables paginate in the browser; the adapter already accepts page, sort and filter parameters | prompt 13 |
+| 11 | Report figures such as response time need a server calculation and show "—" | spec 8 |
 
 ## Known Issues
 
 - Biome's native program does not start on the development PC (Microsoft Visual C++ runtime missing:
-  `vcruntime140.dll`). `npm run lint` and `npm run check` fail there. Lint was run with the
-  WebAssembly build of Biome 2.6.9 instead; its one remaining message is a Tailwind-directive parse
-  notice on `globals.css`. Import-order assist was not run. Fix: install the VC++ 2015–2022 x64 runtime.
-- The first six commits on `feat/frontend-milestone-1` group the work by area after it was built;
-  they were not each built on their own.
+  `vcruntime140.dll`), so `npm run lint` and `npm run check` fail there. Lint has been run with the
+  WebAssembly build of Biome 2.6.9 instead. Fix: install the VC++ 2015–2022 x64 runtime.
+- The earliest commits group the work by area after it was built; they were not each built on their own.
+- The visa checklists and stages in the app are examples, not official requirements.
 
 ## Open Questions
 
-Spec section 18 items 1–15 are all unresolved. Additional ones from the owner's prompt:
+Spec section 18 items 1–15 are all unresolved. Additional ones:
 
 | # | Question | What the build does now |
 |---|---|---|
-| A | Lead stages: the spec's [PDF] stages, or the prompt's suggested statuses (New, Assigned, Contacted, Interested, Follow-up Required, Appointment Scheduled, Converted, Not Interested, Closed)? | Spec stages; list is in `src/config/lists.ts` |
-| B | Appointment statuses: spec says Requested / Attended, prompt says Pending / Completed | Spec labels |
-| C | Dashboard money: spec says show "—", prompt asks realistic financial data | "—" by default; "Show demo money figures" switch; tables hold amounts labelled demo |
-| D | The reference was called a PDF; a Markdown spec with PNG concepts was supplied. Is there also a PDF? | Built from the Markdown and `reference/` |
-| E | Concept permission matrix differs from role limits (spec 7.1 vs 1.2) | Concept shown on dashboard, marked unconfirmed |
+| A | Lead stages: the spec's stages, or the prompt's suggested statuses? | Spec stages; list in `src/config/lists.ts` |
+| B | Appointment statuses: "Requested / Attended" or "Pending / Completed"? | Spec labels |
+| C | Is a money forecast wanted, and by what rule? | The demonstration shows an illustrative figure; the backend shows "—" |
+| D | The reference was called a PDF; a Markdown spec with images was supplied. Is there also a PDF? | Built from the Markdown and `docs/spec/reference/` |
+| E | The concept permission matrix differs from the role limits (spec 7.1 and 1.2) | Concept shown on the dashboard, marked unconfirmed |
+| F | Should converted leads be listed anywhere under Leads? | No; they appear only under Clients |
+| G | Spec asks for obviously fictional demo data | Owner asked for a realistic showcase: invented names, `example.com` addresses, `1X00` phone numbers, the yellow "Demo data" label |
 
 ## Architecture Decisions
 
-- Lucide icons instead of Font Awesome: the owner's prompt names Lucide (spec 2 was [PROPOSED]). Lucide has no brand marks, so channels use generic icons in channel colours.
-- Added navigation: Students, Work visa clients, Documents (prompt 4.3, 4.4, 4.8). Students and work clients are views over lead records, not separate records.
-- Added pages: `/finance/reconciliation` (spec 7.2) and `/finance/accounts` (prompt 4.9 client records), linked from Cash flow. Receipts and outstanding balances are tabs under Invoices.
+- Backend in `backend/` with its own lockfile; Drizzle ORM and plain SQL migrations.
+- Embedded PostgreSQL (PGlite) for development and tests, as this PC has no database server.
+- Own sign-in (no paid or provider-specific service), so hosting can move.
+- Row level security is on for every table so Supabase's own web API exposes nothing.
+- No delete routes anywhere.
+
+- Lucide icons instead of Font Awesome: the owner's prompt names Lucide.
+- Leads and clients are separate in navigation and workflow. A converted lead keeps its person record, so history carries over (`specs/14-client-management.md`).
+- The earlier Students and Work visa clients pages were replaced by visa categories under Clients.
+- Added finance pages `/finance/reconciliation` and `/finance/accounts`.
 - Follow-ups live inside Tasks, with contacted No/Yes, result and next date.
 - The UI computes record counts only, never money totals.
 - TanStack Table 8, not 9 (new major with a different API).
@@ -89,7 +159,15 @@ Spec section 18 items 1–15 are all unresolved. Additional ones from the owner'
 
 ## Session Notes
 
-- All work is on `main` (merged 3 December 2026). Older `feat/*` branches are fully contained in it.
+- Local test login (owner request): `npm run dev:admin` in `backend/`. Embedded database only;
+  switch it off with `npm run owner:create` before any real records.
+- In development the backend accepts connections from this computer only.
+
+- Backend: `cd backend`, `npm run dev` (port 4100), `npm test`.
+- Connected screens: `npm run dev:live` (port 3100).
+- Native Biome does not start on this PC; the WebAssembly build also cannot read parameter
+  decorators, so backend files that use them were not linted. Type check covers them.
+
+- Branches: `beta` (new work) and `main` (reviewed, merged by the owner).
 - Run: `npm run dev` (port 3100). Demo controls: yellow "Demo data" button in the top bar.
-- The website project at `Documents/ice-global-site` was read only.
-- An earlier, interrupted session created the initial config, `reference/` and `public/`; they were reviewed and reused.
+- The website project at `Documents/ice-global-site` is read only.

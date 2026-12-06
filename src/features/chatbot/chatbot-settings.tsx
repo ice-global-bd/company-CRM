@@ -6,7 +6,9 @@ import { Button, IconButton } from "@/components/ui/button";
 import { Card, Notice, PageHeader, Tabs } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/overlay";
 import { toast } from "@/components/ui/toast";
+import { isLive } from "@/config/env";
 import { handoffReasons } from "@/config/lists";
+import { NotSavedYet } from "@/features/admin/account-security";
 import { useAccess } from "@/features/shared/lookups";
 
 interface Settings {
@@ -209,6 +211,7 @@ export function ChatbotSettings() {
           </>
         }
       />
+      {isLive ? <NotSavedYet /> : null}
       <Notice tone="warning">
         Changes take effect only after the integration is built.{" "}
         {full ? "" : "Your role can draft but not publish."}
@@ -390,7 +393,10 @@ export function ChatbotSettings() {
               setSaved(draft);
               setReviewing(false);
               toast(
-                "Published in the demo only. This resets when you leave the page.",
+                isLive
+                  ? "Not saved: chatbot settings are not connected yet."
+                  : "Published in the demo only. This resets when you leave the page.",
+                isLive,
               );
             }}
           >
