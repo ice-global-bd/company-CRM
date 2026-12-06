@@ -133,12 +133,46 @@ Writes need an `Idempotency-Key` header, so a retry is not applied twice.
 | PostgreSQL / Supabase | Works by setting `DATABASE_URL`; **not yet tried against a real server** |
 | Supabase Storage | Written; used when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set; **not yet tried** |
 | Email | No connector. Invitation and reset links are returned to the administrator to pass on |
-| WhatsApp, Messenger | No connector. Staff replies are saved and marked `failed` |
+| WhatsApp, Messenger | Written and tested against a pretend Meta server; **not yet tried with real Meta keys**. Off until configured (see below) |
 | Calendar | No connector. Staff confirm appointments by hand |
 | AI assistant, CV reading | No connector |
 | Accounting system | No connector |
 
-Adding keys for the last five does nothing until each connector is written.
+Adding keys for email, calendar, AI and accounting does nothing until each connector is written.
+
+## WhatsApp and Messenger
+
+Both come from one Meta developer app (free to set up). Meta posts each message to this server as it
+happens, and the server saves it. Nothing is read back from Meta later.
+
+**What it does**
+
+- Saves every message to the Inbox. A new person becomes a lead (source `whatsapp` or `messenger`);
+  a WhatsApp number that matches an existing lead's phone joins that lead.
+- Photos and PDF/JPG/PNG/DOCX files are downloaded at once (Meta's links expire) and kept as
+  documents on the lead. Other file types are noted in the message and not saved.
+- Sends staff replies from the Inbox, and follows sent, delivered, read and failed reports.
+- Shows the 24-hour reply window on the conversation. Replies are only sent inside it.
+- Ignores repeated deliveries, and refuses any post that is not signed with the app secret.
+
+**What it does not do**: send message templates (so no first message and no reply after 24 hours;
+the reply is saved and marked "Template only"), pull old chats, or send files.
+
+**Setting up**
+
+1. In the Meta developer app, add the WhatsApp and Messenger products and make a System User token.
+2. Put the values in `backend/.env` (names are in `.env.example`): `META_APP_SECRET`,
+   `META_VERIFY_TOKEN` (any long text you invent), `WHATSAPP_ACCESS_TOKEN`,
+   `WHATSAPP_PHONE_NUMBER_ID`, `MESSENGER_PAGE_TOKEN`, `MESSENGER_PAGE_ID`.
+3. In Meta's webhook settings for both products, set the callback address to
+   `https://<your-server>/api/v1/webhooks/meta` and the verify token to the same text as above.
+   Subscribe WhatsApp to `messages`; subscribe Messenger to `messages`, `messaging_postbacks`,
+   `message_deliveries` and `message_reads`.
+4. Meta needs a public HTTPS address, so the server must be deployed first (or use a tunnel while
+   testing on a computer).
+
+The Connections page shows each channel as "Connected" once the keys are present. Costs: receiving
+and replying inside 24 hours is free; templates (not built) are charged by Meta.
 
 ## Deploy (Render + Supabase, free tiers)
 

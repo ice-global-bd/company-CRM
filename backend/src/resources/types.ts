@@ -3,6 +3,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import type { ModuleKey } from "../access/policy.js";
 import type { Principal } from "../auth/principal.js";
 import type { Executor } from "../database/db.js";
+import type { MessagingService } from "../messaging/messaging.service.js";
 
 // biome-ignore lint/suspicious/noExplicitAny: one engine serves every table.
 export type Row = Record<string, any>;
@@ -11,6 +12,10 @@ export interface Context {
   db: Executor;
   user: Principal;
   now: string;
+  /** Sends replies on WhatsApp and Messenger. Absent outside the resource engine. */
+  messaging?: Pick<MessagingService, "canSend" | "deliver">;
+  /** Work to do once the record is safely saved, such as calling an outside service. */
+  later?: (() => Promise<void>)[];
 }
 
 export interface ResourceDefinition {

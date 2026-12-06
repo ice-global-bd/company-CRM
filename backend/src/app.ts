@@ -25,6 +25,8 @@ import {
 } from "./integration/api-clients.js";
 import { ApiKeyGuard } from "./integration/api-key.guard.js";
 import { InboundController } from "./integration/inbound.controller.js";
+import { MessagingService } from "./messaging/messaging.service.js";
+import { WebhookController } from "./messaging/webhook.controller.js";
 import { ReportsController } from "./reports/reports.controller.js";
 import { peopleResources } from "./resources/definitions/people.js";
 import { workResources } from "./resources/definitions/work.js";
@@ -59,6 +61,7 @@ class AppModule {
         ReportsController,
         ApiClientsController,
         InboundController,
+        WebhookController,
         ...resources.map(resourceController),
       ],
       providers: [
@@ -73,6 +76,7 @@ class AppModule {
         AuthService,
         ResourceService,
         FinanceService,
+        MessagingService,
         ApiKeyGuard,
       ],
     };
@@ -86,7 +90,8 @@ export async function createApp(
 ): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(
     AppModule.forRoot(env, database),
-    options.quiet ? { logger: ["error"] } : {},
+    // The raw bytes are kept so Meta's signature can be checked.
+    { rawBody: true, ...(options.quiet ? { logger: ["error" as const] } : {}) },
   );
   if (env.trustProxy) app.set("trust proxy", env.trustProxy);
   app.use(helmet({ contentSecurityPolicy: env.swagger ? false : undefined }));

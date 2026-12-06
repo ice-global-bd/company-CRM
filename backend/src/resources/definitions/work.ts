@@ -298,11 +298,32 @@ const messageResource: ResourceDefinition = {
       ...input,
       authorName: context.user.name,
       at: context.now,
-      // No messaging connector exists yet, so nothing is claimed as sent.
+      // Nothing is claimed as sent until the channel accepts it.
       delivery: input.author === "staff" ? "failed" : null,
     };
   },
   async afterCreate(row, context) {
+    const [conversation] = await context.db
+      .select()
+      .from(conversations)
+      .where(eq(conversations.id, row.conversationId));
+    // WhatsApp and Messenger replies go out through Meta, once this is saved.
+    const sends =
+      row.author === "staff" &&
+      conversation?.externalRef &&
+      context.messaging?.canSend(conversation.channel);
+    if (sends) {
+      await context.db
+        .update(messages)
+        .set({ delivery: "sending" })
+        .where(eq(messages.id, row.id));
+      await context.db
+        .update(conversations)
+        .set({ lastAt: context.now, aiState: "paused" })
+        .where(eq(conversations.id, row.conversationId));
+      context.later?.push(() => context.messaging!.deliver(row.id));
+      return;
+    }
     await context.db
       .update(conversations)
       .set(

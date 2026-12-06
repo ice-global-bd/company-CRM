@@ -141,7 +141,8 @@ This follows the specification's *proposed* permissions. The owner still needs t
 | 🟡 | Some settings pages do not save yet (they say so on screen) |
 | 🟡 | A secure entry point for the website and chatbot exists, but the website does not use it yet |
 | ⬜ | Putting it online |
-| ⬜ | Sending email, WhatsApp or Messenger messages |
+| 🟡 | WhatsApp and Messenger messages arriving in the Inbox and replies going out (built and tested with a pretend Meta; needs your Meta keys and an online server) |
+| ⬜ | Sending email |
 | ⬜ | Calendar, AI assistant and accounting system connections |
 
 The detailed list is in the [progress tracker](context/progress-tracker.md).

@@ -99,7 +99,9 @@ Last updated: 5 December 2026.
 - [ ] Server-side paging on screens (they read whole collections)
 - [ ] Try against a real PostgreSQL / Supabase project
 - [ ] Deploy (needs HTTPS for installing on Android)
-- [ ] Connectors: email, WhatsApp, Messenger, calendar, AI and CV reading, accounting
+- [x] WhatsApp and Messenger connectors (webhook, signed, saves messages and files, sends replies inside 24 hours); tested against a pretend Meta server
+- [ ] Try the WhatsApp and Messenger connectors with real Meta keys (needs the owner's Meta app, token and an online server)
+- [ ] Connectors: email, calendar, AI and CV reading, accounting
 - [ ] Gaps listed at the end of `backend/README.md`
 
 ## Known Gaps (frontend)

@@ -15,6 +15,13 @@
       "when": 1796445386579,
       "tag": "0001_row_level_security",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796548914004,
+      "tag": "0002_messaging_links",
+      "breakpoints": true
     }
   ]
 }

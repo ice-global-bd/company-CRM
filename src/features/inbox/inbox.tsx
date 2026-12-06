@@ -260,7 +260,7 @@ function Thread({
       .join("\n");
     if (!value) return;
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         create: {
           conversationId: c.id,
           author: note ? "note" : "staff",
@@ -271,11 +271,14 @@ function Thread({
         },
       });
       if (isLive)
+        // The server answers with what the channel did with the reply.
         toast(
           note
             ? "Note saved"
-            : "Saved, but not sent: this channel is not connected yet.",
-          !note,
+            : saved.delivery === "failed"
+              ? "Saved, but not sent. The notice above the messages says why."
+              : "Reply sent",
+          !note && saved.delivery === "failed",
         );
       else
         toast(

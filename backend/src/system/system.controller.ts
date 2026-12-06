@@ -18,6 +18,7 @@ import { Text } from "../common/validation.js";
 import { ENV, Env } from "../config/env.js";
 import { DB, Db } from "../database/db.js";
 import { apiClients, events, failures, settings } from "../database/schema.js";
+import { MessagingService } from "../messaging/messaging.service.js";
 
 class SettingDto {
   @ApiProperty() @IsObject() value!: Record<string, unknown>;
@@ -27,8 +28,6 @@ class SettingDto {
 /** Services still to be connected. Each needs its own connector as well as keys. */
 const pending = [
   ["email", "Email"],
-  ["whatsapp", "WhatsApp"],
-  ["messenger", "Messenger"],
   ["calendar", "Calendar"],
   ["ai", "AI assistant"],
   ["accounting", "Accounting system"],
@@ -42,6 +41,7 @@ export class SystemController {
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
     private readonly audit: AuditService,
+    private readonly messaging: MessagingService,
   ) {}
 
   @Public()
@@ -88,6 +88,16 @@ export class SystemController {
           ? "Connected"
           : "Not configured",
         errors: 0,
+      },
+      {
+        id: "whatsapp",
+        name: "WhatsApp",
+        ...(await this.messaging.status("whatsapp")),
+      },
+      {
+        id: "messenger",
+        name: "Messenger",
+        ...(await this.messaging.status("messenger")),
       },
       ...pending.map(([id, name]) => ({
         id,

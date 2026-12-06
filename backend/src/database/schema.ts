@@ -441,18 +441,28 @@ export const assessments = pgTable("assessments", {
 
 // --- Inbox ------------------------------------------------------------------
 
-export const conversations = pgTable("conversations", {
-  id: id(),
-  leadId: text("lead_id").references(() => leads.id),
-  name: text("name").notNull(),
-  channel: text("channel").notNull(),
-  aiState: text("ai_state").notNull().default("paused"),
-  unread: integer("unread").notNull().default(0),
-  needsReply: boolean("needs_reply").notNull().default(false),
-  lastAt: stamp("last_at"),
-  windowNote: text("window_note"),
-  summary: jsonb("summary").$type<Record<string, unknown>>(),
-});
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: id(),
+    leadId: text("lead_id").references(() => leads.id),
+    name: text("name").notNull(),
+    channel: text("channel").notNull(),
+    aiState: text("ai_state").notNull().default("paused"),
+    unread: integer("unread").notNull().default(0),
+    needsReply: boolean("needs_reply").notNull().default(false),
+    lastAt: stamp("last_at"),
+    windowNote: text("window_note"),
+    summary: jsonb("summary").$type<Record<string, unknown>>(),
+    /** The other side's address on the channel: a phone number or page-scoped id. */
+    externalRef: text("external_ref"),
+    /** When the person last wrote to us. Replies are free for 24 hours after. */
+    customerLastAt: time("customer_last_at"),
+  },
+  (t) => [
+    uniqueIndex("conversations_external_idx").on(t.channel, t.externalRef),
+  ],
+);
 
 export const messages = pgTable(
   "messages",
@@ -467,8 +477,13 @@ export const messages = pgTable(
     at: stamp("at"),
     delivery: text("delivery"),
     sourceIds: list<string>("source_ids"),
+    /** The channel's own id for this message, so a repeat is recognised. */
+    externalId: text("external_id"),
   },
-  (t) => [index("messages_conversation_idx").on(t.conversationId, t.at)],
+  (t) => [
+    index("messages_conversation_idx").on(t.conversationId, t.at),
+    uniqueIndex("messages_external_idx").on(t.externalId),
+  ],
 );
 
 export const handoffs = pgTable("handoffs", {
