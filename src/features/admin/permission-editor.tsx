@@ -94,7 +94,7 @@ export function PermissionEditor({
       }
     >
       <div className="mb-3 flex flex-wrap gap-3">
-        <label className="text-[13px] font-semibold">
+        <label className="text-[0.8125rem] font-semibold">
           Role
           <select
             disabled={readOnly}
@@ -113,7 +113,7 @@ export function PermissionEditor({
             ))}
           </select>
         </label>
-        <label className="text-[13px] font-semibold">
+        <label className="text-[0.8125rem] font-semibold">
           Record scope
           <select
             disabled={readOnly}
@@ -128,7 +128,7 @@ export function PermissionEditor({
         </label>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-[12px]">
+        <table className="w-full min-w-[760px] text-[0.75rem]">
           <thead>
             <tr className="bg-page">
               <th className="sticky left-0 bg-page p-2 text-left">Module</th>
@@ -185,7 +185,7 @@ export function PermissionEditor({
         </table>
       </div>
       {readOnly ? (
-        <p className="mt-2 text-[13px] text-ink-2">
+        <p className="mt-2 text-[0.8125rem] text-ink-2">
           Your role can view but not change access.
         </p>
       ) : (
@@ -245,7 +245,7 @@ export function PermissionEditor({
           setGrants(original);
         }}
       >
-        <div className="max-h-48 overflow-y-auto rounded-card bg-light p-3 text-[13px]">
+        <div className="max-h-48 overflow-y-auto rounded-card bg-light p-3 text-[0.8125rem]">
           <p className="font-bold">Previous → new</p>
           <ul>
             {diff.map((d) => (

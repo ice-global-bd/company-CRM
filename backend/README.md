@@ -174,6 +174,15 @@ the reply is saved and marked "Template only"), pull old chats, or send files.
 The Connections page shows each channel as "Connected" once the keys are present. Costs: receiving
 and replying inside 24 hours is free; templates (not built) are charged by Meta.
 
+## Configuration page
+
+- `GET /config/role-access`, `PUT /config/role-access` (owner only, reason required): changes
+  from the default role matrix, stored in `settings` under `role-access`, applied by
+  `access/policy.ts` at once and when the server starts. Locked cells (owner on team, settings
+  and audit; everyone on their own profile) are ignored. Recorded in the audit log.
+- `GET /config/status`: which settings are present, as true or false. Secret values are never
+  returned.
+
 ## Deploy (Render + Supabase, free tiers)
 
 1. **Supabase**: create a project and a **private** storage bucket named `crm-documents`. Copy the

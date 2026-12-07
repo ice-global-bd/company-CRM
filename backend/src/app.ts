@@ -32,6 +32,7 @@ import { peopleResources } from "./resources/definitions/people.js";
 import { workResources } from "./resources/definitions/work.js";
 import { resourceController } from "./resources/resource.controller.js";
 import { ResourceService } from "./resources/resource.service.js";
+import { ConfigController } from "./system/config.controller.js";
 import { SystemController } from "./system/system.controller.js";
 import { TeamController, userResource } from "./team/team.js";
 import { WorkflowsController } from "./workflows/workflows.controller.js";
@@ -54,6 +55,7 @@ class AppModule {
       controllers: [
         AuthController,
         SystemController,
+        ConfigController,
         TeamController,
         WorkflowsController,
         DocumentsController,

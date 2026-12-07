@@ -148,7 +148,7 @@ export function Form({
       {errorList.length > 1 ? (
         <div
           role="alert"
-          className="mb-4 rounded-card bg-danger-bg p-3 text-[13px] text-danger"
+          className="mb-4 rounded-card bg-danger-bg p-3 text-[0.8125rem] text-danger"
         >
           <p className="font-bold">Please fix {errorList.length} fields:</p>
           <ul className="list-inside list-disc">
@@ -185,7 +185,7 @@ export function Form({
             >
               <Label
                 {...(group ? { id: `${inputId}-label` } : { htmlFor: inputId })}
-                className="mb-1 block text-[13px] font-semibold"
+                className="mb-1 block text-[0.8125rem] font-semibold"
               >
                 {f.label}
                 {f.optional ? (
@@ -212,7 +212,7 @@ export function Form({
                   {pairs(f.options).map(([v, text]) => (
                     <label
                       key={v}
-                      className="flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-line-2 px-3 text-[14px] has-checked:border-navy has-checked:bg-pale pointer-coarse:min-h-11"
+                      className="flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-line-2 px-3 text-[0.875rem] has-checked:border-navy has-checked:bg-pale pointer-coarse:min-h-11"
                     >
                       <input
                         type={f.type === "radio" ? "radio" : "checkbox"}
@@ -237,7 +237,7 @@ export function Form({
                   <input
                     id={inputId}
                     type="file"
-                    className="mx-auto mt-2 block max-w-full text-[13px]"
+                    className="mx-auto mt-2 block max-w-full text-[0.8125rem]"
                     onChange={(e) =>
                       form.setValue(f.name, e.target.files?.[0]?.name ?? "", {
                         shouldDirty: true,
@@ -280,7 +280,7 @@ export function Form({
               {error ? (
                 <p
                   id={describe}
-                  className="mt-1 flex items-center gap-1 text-[13px] text-danger"
+                  className="mt-1 flex items-center gap-1 text-[0.8125rem] text-danger"
                 >
                   <CircleAlert className="size-4 shrink-0" aria-hidden />
                   {error}

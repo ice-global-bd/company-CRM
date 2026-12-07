@@ -26,7 +26,22 @@ import { useCurrentUserId, usePreferences } from "@/data/preferences";
 import type { Lead } from "@/data/types";
 import { leadName, useScopedLeads, useStaff } from "@/features/shared/lookups";
 import { dayKey, formatMoney, formatTime } from "@/lib/format";
-import { PermissionSummary, TransactionsTable } from "./owner-panels";
+import { TransactionsTable } from "./owner-panels";
+
+/** Less-used figures, folded away until asked for. */
+function MoreFigures({ children }: { children: ReactNode }) {
+  return (
+    <details className="group rounded-card bg-surface shadow-card">
+      <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-4 font-semibold text-navy">
+        More figures
+        <span className="text-[0.8125rem] font-normal text-ink-2 group-open:hidden">
+          Upcoming appointments, cases, handoffs, recent activity, sources
+        </span>
+      </summary>
+      <div className="space-y-4 border-t border-line p-4">{children}</div>
+    </details>
+  );
+}
 
 const ranges = ["This month", "Last 30 days", "Last 7 days", "All time"];
 
@@ -139,7 +154,6 @@ export function Overview() {
             (l) => l.stageId === "new" && inRange(l.createdAt),
           );
           const unassigned = allLeads.filter((l) => !l.ownerId && !l.clientId);
-          const won = allLeads.filter((l) => !!l.clientId);
           const active = allLeads.filter((l) => !!l.clientId);
           const open = allLeads.filter((l) => !l.clientId);
           const count = (n: number) =>
@@ -163,7 +177,6 @@ export function Overview() {
 
           const cards: Record<string, ReactNode[]> = {
             operations: [
-              stat("Open leads", count(open.length), "/leads"),
               stat(
                 "New leads",
                 count(fresh.length),
@@ -178,28 +191,14 @@ export function Overview() {
                 "warning",
               ),
               stat(
-                "Pending follow-ups",
-                count(due.length),
-                "/tasks",
-                "Open follow-ups due today or earlier",
-                "warning",
-              ),
-              stat(
                 "Follow-ups overdue",
                 count(overdue.length),
                 "/tasks",
                 undefined,
                 "danger",
               ),
-              stat("Appointments today", count(todays.length), "/appointments"),
+              stat("Open leads", count(open.length), "/leads"),
               stat("Clients", count(active.length), "/clients"),
-              stat(
-                "Converted leads",
-                count(won.length),
-                "/leads",
-                "Clients on record; not an admission or visa result",
-                "success",
-              ),
             ],
             counsellor: [
               stat(
@@ -321,7 +320,9 @@ export function Overview() {
           const financeCards = (
             <Card
               title="Money summary"
-              action={<span className="text-[13px] text-ink-2">{range}</span>}
+              action={
+                <span className="text-[0.8125rem] text-ink-2">{range}</span>
+              }
             >
               <StatGrid>
                 <StatCard
@@ -364,10 +365,10 @@ export function Overview() {
                   href="/finance/payments"
                 />
                 <div className="border-l-[3px] border-dashed border-line-3 px-3 py-1">
-                  <p className="text-[13px] font-semibold text-ink">
+                  <p className="text-[0.8125rem] font-semibold text-ink">
                     Expected, not yet received
                   </p>
-                  <p className="text-[26px] font-bold">
+                  <p className="text-[1.625rem] font-bold">
                     {formatMoney(finance.forecast)}
                   </p>
                   <p className="text-xs text-ink-2">
@@ -409,8 +410,8 @@ export function Overview() {
             </Card>
           );
           const attention = (
-            <Card title="Needs attention">
-              <ul className="divide-y divide-line text-[14px]">
+            <Card title="Needs your attention">
+              <ul className="divide-y divide-line text-[0.875rem]">
                 {unassigned.slice(0, 3).map((l) => (
                   <li
                     key={l.id}
@@ -454,7 +455,11 @@ export function Overview() {
                         </li>
                       ))
                   : null}
-                {!unassigned.length && !fails.length ? (
+                {!unassigned.length &&
+                !(role === "owner" || role === "ops"
+                  ? fails.some((f) => f.state === "Failed")
+                  : false) &&
+                !(money && exps.some((e) => e.status === "Submitted")) ? (
                   <li className="py-2 text-ink-2">Nothing needs attention.</li>
                 ) : null}
               </ul>
@@ -484,7 +489,7 @@ export function Overview() {
                           {formatTime(a.start)}
                         </span>{" "}
                         · {leadName(allLeads, a.leadId)}
-                        <span className="block text-[13px] text-ink-2">
+                        <span className="block text-[0.8125rem] text-ink-2">
                           {a.purpose} · {nameOf(a.counsellorId)}
                         </span>
                       </span>
@@ -500,7 +505,7 @@ export function Overview() {
           const workload = (
             <Card title="Counsellor workload">
               <div className="overflow-x-auto">
-                <table className="w-full text-[13px]">
+                <table className="w-full text-[0.8125rem]">
                   <thead>
                     <tr className="bg-page text-left">
                       <th className="px-2 py-2">Counsellor</th>
@@ -617,7 +622,7 @@ export function Overview() {
                   .map((h) => (
                     <li key={h.id} className="py-2">
                       <span className="font-medium">{h.person}</span>
-                      <span className="flex flex-wrap gap-2 text-[13px] text-ink-2">
+                      <span className="flex flex-wrap gap-2 text-[0.8125rem] text-ink-2">
                         <ChannelLabel channel={h.channel} />· {h.reason}
                       </span>
                     </li>
@@ -786,33 +791,34 @@ export function Overview() {
           }
           return (
             <div className="space-y-5">
+              {grid(
+                <div key="a">{attention}</div>,
+                <div key="t">{schedule(todays, "Today's appointments")}</div>,
+              )}
               <StatGrid>
                 {role === "ops" ? cards.ops : cards.operations}
               </StatGrid>
               {role === "owner" ? financeCards : null}
-              {role === "owner" ? (
-                <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[3fr_2fr]">
-                  <TransactionsTable />
-                  <PermissionSummary />
-                </div>
-              ) : null}
               {grid(
                 <div key="p">{pipeline}</div>,
-                <div key="a">{attention}</div>,
-                <div key="t">{schedule(todays, "Today's appointments")}</div>,
-                <div key="u">
-                  {schedule(upcoming, "Upcoming appointments")}
-                </div>,
                 <div key="w">{workload}</div>,
-                <div key="ap">{applications}</div>,
               )}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-                {sourceCard}
-                {destinationCard}
-                {serviceCard}
-                {handoffCard}
-                {recent}
-              </div>
+              <MoreFigures>
+                {role === "owner" ? <TransactionsTable /> : null}
+                {grid(
+                  <div key="u">
+                    {schedule(upcoming, "Upcoming appointments")}
+                  </div>,
+                  <div key="ap">{applications}</div>,
+                  <div key="h">{handoffCard}</div>,
+                  <div key="r">{recent}</div>,
+                )}
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+                  {sourceCard}
+                  {destinationCard}
+                  {serviceCard}
+                </div>
+              </MoreFigures>
             </div>
           );
         }}

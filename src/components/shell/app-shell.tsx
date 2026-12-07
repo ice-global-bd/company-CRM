@@ -25,12 +25,7 @@ import { Menu } from "@/components/ui/overlay";
 import { PermissionDenied } from "@/components/ui/states";
 import { isLive } from "@/config/env";
 import { roleLabels } from "@/config/lists";
-import {
-  type BadgeKey,
-  moduleForPath,
-  type NavItem,
-  navGroups,
-} from "@/config/nav";
+import { type BadgeKey, moduleForPath } from "@/config/nav";
 import { accessFor, roleIds } from "@/config/roles";
 import { useList } from "@/data";
 import { signOut } from "@/data/api/session";
@@ -49,8 +44,16 @@ import { useStaff } from "@/features/shared/lookups";
 import { TaskDialog } from "@/features/tasks/task-dialogs";
 import { t } from "@/i18n/en";
 import { cn, dayKey } from "@/lib/format";
-import { BottomTabs, CreateButton, HeaderLead, isActive } from "./mobile-nav";
+import { BottomTabs, CreateButton, HeaderLead } from "./mobile-nav";
+import { RoleAccessSync } from "./role-access-sync";
 import { SearchPalette } from "./search-palette";
+import {
+  SectionTabs,
+  type ShownSection,
+  sectionActive,
+  useSections,
+} from "./sections";
+import { TextSizeButton } from "./text-size";
 import { ThemeButton } from "./theme";
 
 function useNavBadges(): Partial<Record<BadgeKey, number>> {
@@ -97,27 +100,26 @@ function useNavBadges(): Partial<Record<BadgeKey, number>> {
 /** `rail` = icons only. "auto" shows the rail between 992 and 1199 px. */
 function Sidebar({ rail }: { rail: boolean }) {
   const path = usePathname();
-  const { role } = usePreferences();
   const badges = useNavBadges();
+  const { main, setup, help } = useSections(badges);
   const wide = rail ? "hidden" : "lg:max-xl:hidden";
   const narrow = rail ? "" : "hidden lg:max-xl:block";
-  const link = (item: NavItem) => {
-    const active = isActive(path, item.href);
-    const count = item.badge ? badges[item.badge] : 0;
+  const link = (section: ShownSection) => {
+    const active = sectionActive(path, section);
     return (
-      <li key={item.href}>
+      <li key={section.label}>
         <Link
-          href={item.href}
-          title={item.label}
+          href={section.href}
+          title={section.label}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-9 items-center gap-3 rounded-control px-3 text-[14px] pointer-coarse:min-h-11",
+            "relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[0.9375rem]",
             active
               ? "bg-gold font-semibold text-on-gold"
               : "text-on-brand hover:bg-on-brand/10",
           )}
         >
-          <item.icon className="size-[18px] shrink-0" aria-hidden />
+          <section.icon className="size-5 shrink-0" aria-hidden />
           <span
             className={cn(
               "min-w-0 flex-1 truncate",
@@ -125,9 +127,9 @@ function Sidebar({ rail }: { rail: boolean }) {
               !rail && "lg:max-xl:sr-only",
             )}
           >
-            {item.label}
+            {section.label}
           </span>
-          {count ? (
+          {section.count ? (
             <>
               <span
                 className={cn(
@@ -136,7 +138,7 @@ function Sidebar({ rail }: { rail: boolean }) {
                   wide,
                 )}
               >
-                {count}
+                {section.count}
               </span>
               <span
                 className={cn(
@@ -170,25 +172,13 @@ function Sidebar({ rail }: { rail: boolean }) {
       </Link>
       <nav
         aria-label="Main"
-        className="min-h-0 flex-1 overflow-y-auto px-3 pb-4"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4"
       >
-        {navGroups.map((group) => {
-          const items = group.items.filter(
-            (i) => accessFor(role, i.module) !== "none",
-          );
-          if (!items.length) return null;
-          return (
-            <div key={group.title} className="mt-3 first:mt-0">
-              <p
-                className={cn("px-3 pb-1 pt-1 text-xs text-on-brand/65", wide)}
-              >
-                {group.title}
-              </p>
-              <hr className={cn("mb-2 border-on-brand/20", narrow)} />
-              <ul className="space-y-0.5">{items.map(link)}</ul>
-            </div>
-          );
-        })}
+        <ul className="space-y-1">{main.map(link)}</ul>
+        <ul className="mt-auto space-y-1 border-t border-on-brand/20 pt-3">
+          {help ? link(help) : null}
+          {setup ? link(setup) : null}
+        </ul>
       </nav>
     </div>
   );
@@ -222,7 +212,7 @@ function DevTools() {
         <Popover.Content
           align="end"
           sideOffset={6}
-          className="z-60 w-72 rounded-card border border-line bg-surface p-4 text-[13px] shadow-overlay"
+          className="z-60 w-72 rounded-card border border-line bg-surface p-4 text-[0.8125rem] shadow-overlay"
         >
           <p className="mb-3 text-ink-2">{t.demoNote}</p>
           <label className="block font-semibold">
@@ -273,7 +263,7 @@ function OfflineBanner() {
   return online ? null : (
     <div
       role="status"
-      className="flex items-center gap-2 bg-warning-bg px-4 py-2 text-[13px] text-warning"
+      className="flex items-center gap-2 bg-warning-bg px-4 py-2 text-[0.8125rem] text-warning"
     >
       <WifiOff className="size-4" aria-hidden />
       {t.offline}
@@ -332,14 +322,17 @@ function TopBar() {
         type="button"
         onClick={() => setSearching(true)}
         aria-label={t.search}
-        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[14px] text-ink-2 lg:max-w-md lg:flex-1 lg:justify-start lg:rounded-control lg:bg-page lg:px-3"
+        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[0.875rem] text-ink-2 lg:max-w-md lg:flex-1 lg:justify-start lg:rounded-control lg:bg-page lg:px-3"
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate max-lg:sr-only">{t.search}</span>
-        <kbd className="ml-auto text-xs max-lg:hidden">Ctrl K</kbd>
+        <kbd className="ml-auto whitespace-nowrap text-xs max-lg:hidden">
+          Ctrl K
+        </kbd>
       </button>
       <div className="flex items-center gap-0.5 sm:gap-2 lg:ml-auto">
         {isLive ? null : <DevTools />}
+        <TextSizeButton />
         <ThemeButton className="max-sm:hidden" />
         {create.length ? (
           <div className="max-lg:hidden">
@@ -380,7 +373,7 @@ function TopBar() {
                 <Popover.Close asChild>
                   <Link
                     href="/notifications"
-                    className="text-[13px] font-semibold text-navy underline"
+                    className="text-[0.8125rem] font-semibold text-navy underline"
                   >
                     View all
                   </Link>
@@ -412,7 +405,9 @@ function TopBar() {
             >
               <Avatar name={name || roleLabels[role]} />
               <span className="text-left leading-4 max-xl:hidden">
-                <span className="block text-[13px] font-semibold">{name}</span>
+                <span className="block text-[0.8125rem] font-semibold">
+                  {name}
+                </span>
                 <Badge>{roleLabels[role]}</Badge>
               </span>
               <ChevronDown className="size-4 max-sm:hidden" aria-hidden />
@@ -449,7 +444,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-30 hidden lg:block",
-          collapsed ? "w-[72px]" : "w-[72px] xl:w-[264px]",
+          collapsed ? "w-18" : "w-18 xl:w-66",
         )}
       >
         <Sidebar rail={collapsed} />
@@ -470,7 +465,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div
         className={cn(
           "flex min-w-0 flex-col",
-          collapsed ? "lg:pl-[72px]" : "lg:pl-[72px] xl:pl-[264px]",
+          collapsed ? "lg:pl-18" : "lg:pl-18 xl:pl-66",
         )}
       >
         <TopBar />
@@ -479,11 +474,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           id="main"
           className="min-w-0 p-3.5 pb-[calc(env(safe-area-inset-bottom)+160px)] md:p-5 md:pb-[calc(env(safe-area-inset-bottom)+160px)] lg:pb-8 xl:p-8"
         >
-          {allowed ? children : <PermissionDenied />}
+          {allowed ? (
+            <>
+              <SectionTabs badges={badges} />
+              {children}
+            </>
+          ) : (
+            <PermissionDenied />
+          )}
         </main>
       </div>
 
       <BottomTabs badges={badges} />
+      <RoleAccessSync />
     </div>
   );
 }

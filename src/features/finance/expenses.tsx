@@ -175,7 +175,10 @@ export function Expenses() {
                           </Button>
                         </div>
                         {own ? (
-                          <p id="own-note" className="text-[13px] text-warning">
+                          <p
+                            id="own-note"
+                            className="text-[0.8125rem] text-warning"
+                          >
                             You added this, so another person must approve or
                             reject it.
                           </p>

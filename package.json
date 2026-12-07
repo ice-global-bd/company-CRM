@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "biome check src",
     "format": "biome check --write src",
-    "check": "npm run typecheck && npm run lint && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run build",
+    "guide:pictures": "node scripts/guide-screenshots.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.10",

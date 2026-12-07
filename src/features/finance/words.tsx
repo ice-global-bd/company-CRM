@@ -99,14 +99,14 @@ const glossary: [term: string, meaning: string, accounting: string][] = [
 export function WordGuide() {
   return (
     <details className="rounded-card bg-surface px-4 py-3 shadow-card">
-      <summary className="cursor-pointer text-[14px] font-semibold text-navy">
+      <summary className="cursor-pointer text-[0.875rem] font-semibold text-navy">
         What do these words mean?
       </summary>
       <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
         {glossary.map(([term, meaning, accounting]) => (
           <div key={term}>
-            <dt className="text-[13px] font-semibold">{term}</dt>
-            <dd className="text-[13px] text-ink-2">
+            <dt className="text-[0.8125rem] font-semibold">{term}</dt>
+            <dd className="text-[0.8125rem] text-ink-2">
               {meaning}
               {accounting === term ? null : (
                 <span className="block text-xs">

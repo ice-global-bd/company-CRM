@@ -559,7 +559,7 @@ export function LeadSummary({
                   );
                 })}
             </ol>
-            <p className="mb-2 text-[13px] text-ink-2">
+            <p className="mb-2 text-[0.8125rem] text-ink-2">
               {leadStages.find((s) => s.id === lead.stageId)?.label}.{" "}
               {mine.filter((t) => t.state === "Done").length} follow-ups
               completed, {mine.filter((t) => t.state !== "Done").length} open.
@@ -605,7 +605,7 @@ export function LeadSummary({
       >
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Avatar name={nameOf(lead.ownerId)} size="sm" />
-          <label className="flex flex-wrap items-center gap-2 text-[13px] font-semibold">
+          <label className="flex flex-wrap items-center gap-2 text-[0.8125rem] font-semibold">
             Assigned to
             <select
               className={select}
@@ -814,13 +814,13 @@ export function LeadSummary({
             <StageBadge stageId={lead.stageId} />
             <ConsentBadge consent={lead.consent} />
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[13px] text-ink-2">
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-ink-2">
             <span>{lead.id}</span>
             <ChannelLabel channel={lead.source} />
             <span>Owner: {nameOf(lead.ownerId)}</span>
           </p>
         </div>
-        <label className="text-[13px] font-semibold">
+        <label className="text-[0.8125rem] font-semibold">
           <span className="sr-only">Stage</span>
           <select
             className={select}
@@ -911,7 +911,7 @@ function Record({
         if (only && lead.type !== only) return <NotFoundState what="Client" />;
         return (
           <>
-            <nav aria-label="Breadcrumb" className="text-[13px]">
+            <nav aria-label="Breadcrumb" className="text-[0.8125rem]">
               <Link
                 href={back[1]}
                 className="font-semibold text-navy underline"

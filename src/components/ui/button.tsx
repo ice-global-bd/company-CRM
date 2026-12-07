@@ -16,9 +16,9 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "min-h-8 px-3 text-[13px] pointer-coarse:min-h-11",
-  md: "min-h-10 px-4 text-[14px] pointer-coarse:min-h-11",
-  lg: "min-h-12 px-6 text-[15px]",
+  sm: "min-h-8 px-3 text-[0.8125rem] pointer-coarse:min-h-11",
+  md: "min-h-10 px-4 text-[0.875rem] pointer-coarse:min-h-11",
+  lg: "min-h-12 px-6 text-[0.9375rem]",
 };
 
 const baseClass =

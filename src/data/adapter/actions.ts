@@ -1,4 +1,5 @@
 /** Things staff do that are more than creating or changing one record. */
+import type { RoleAccessChanges } from "@/config/roles";
 import type {
   ApiClient,
   Client,
@@ -52,6 +53,30 @@ export interface InviteInput {
 }
 
 /** A one-time link to pass on, when there is one. */
+/** Who may open what: the defaults, the cells nobody may change, and the owner's changes. */
+export interface RoleAccessView {
+  roles: RoleId[];
+  modules: string[];
+  defaults: Record<string, Record<string, "full" | "limited" | "none">>;
+  locked: Record<string, string[]>;
+  changes: RoleAccessChanges;
+}
+
+/** Whether each technical setting is in place. Secrets are reported as set or not set only. */
+export interface SystemStatus {
+  environment: string;
+  database: string;
+  databaseSsl: boolean;
+  autoMigrate: boolean;
+  fileStorage: string;
+  apiDocumentation: boolean;
+  allowedOrigins: string[];
+  baseCurrency: string;
+  secrets: Record<string, boolean>;
+  webhookPath: string;
+  graphVersion: string;
+}
+
 export interface Link {
   link?: string;
 }
@@ -100,5 +125,13 @@ export interface CrmActions {
   resetAccess(user: User, reason: string): Promise<Link>;
 
   createApiClient(name: string, scopes: string[]): Promise<{ key: string }>;
+
+  roleAccess(): Promise<RoleAccessView>;
+  saveRoleAccess(
+    changes: RoleAccessChanges,
+    reason: string,
+  ): Promise<RoleAccessView>;
+  /** Null in the demonstration, which has no server. */
+  systemStatus(): Promise<SystemStatus | null>;
   rotateApiClient(client: ApiClient): Promise<{ key: string }>;
 }

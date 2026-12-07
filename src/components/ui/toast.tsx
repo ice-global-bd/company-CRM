@@ -63,7 +63,7 @@ export function Toaster() {
         <div
           key={t.id}
           className={cn(
-            "flex max-w-sm items-center gap-2 rounded-card px-4 py-3 text-[14px] shadow-overlay",
+            "flex max-w-sm items-center gap-2 rounded-card px-4 py-3 text-[0.875rem] shadow-overlay",
             t.failed
               ? "bg-danger-bg text-danger"
               : "bg-success-bg text-success",

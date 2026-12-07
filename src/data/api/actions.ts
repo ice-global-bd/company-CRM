@@ -1,5 +1,10 @@
 import type { CrmDataAdapter } from "../adapter";
-import type { CaseInput, CrmActions } from "../adapter/actions";
+import type {
+  CaseInput,
+  CrmActions,
+  RoleAccessView,
+  SystemStatus,
+} from "../adapter/actions";
 import type { ApiClient, ServiceCase } from "../types";
 import { api, request } from "./session";
 
@@ -140,6 +145,13 @@ export function apiActions(data: Resources): CrmActions {
     },
 
     createApiClient,
+    roleAccess: () => api<RoleAccessView>("/config/role-access"),
+    saveRoleAccess: (changes, reason) =>
+      api<RoleAccessView>("/config/role-access", {
+        method: "PUT",
+        body: { access: changes, reason },
+      }),
+    systemStatus: () => api<SystemStatus>("/config/status"),
     async rotateApiClient(client) {
       const next = await createApiClient(client.name, client.scopes);
       await post(`/api-clients/${client.id}/revoke`);

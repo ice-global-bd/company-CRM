@@ -51,12 +51,12 @@ function Category({
             <li key={r.id} className="flex flex-wrap items-center gap-3 py-2">
               <span className="min-w-40 flex-1">
                 <span className="font-medium">{r.label}</span>
-                <span className="block text-[13px] text-ink-2">
+                <span className="block text-[0.8125rem] text-ink-2">
                   {r.category}
                   {r.expires ? ", has an expiry date" : ""}
                 </span>
               </span>
-              <label className="flex min-h-9 items-center gap-2 text-[13px]">
+              <label className="flex min-h-9 items-center gap-2 text-[0.8125rem]">
                 <input
                   type="checkbox"
                   className="size-4 accent-navy"
@@ -112,7 +112,7 @@ function Category({
         <ol className="divide-y divide-line">
           {type.stages.map((s, i) => (
             <li key={s} className="flex items-center gap-1 py-1">
-              <span className="w-6 text-[13px] text-ink-2">{i + 1}.</span>
+              <span className="w-6 text-[0.8125rem] text-ink-2">{i + 1}.</span>
               <span className="min-w-0 flex-1">{s}</span>
               {readOnly ? null : (
                 <>

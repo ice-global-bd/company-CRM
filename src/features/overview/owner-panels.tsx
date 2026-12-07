@@ -68,7 +68,7 @@ export function TransactionsTable() {
           if (!rows.length) return <p className="text-ink-2">— Nothing yet.</p>;
           return (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-[13px]">
+              <table className="w-full min-w-[560px] text-[0.8125rem]">
                 <thead>
                   <tr className="bg-page text-left text-xs">
                     {["Date", "Reference no.", "Type", "From / paid to"].map(
@@ -131,7 +131,7 @@ export function PermissionSummary() {
       }
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-[13px]">
+        <table className="w-full min-w-[420px] text-[0.8125rem]">
           <thead>
             <tr className="bg-page text-xs">
               <th className="px-2 py-2 text-left">Role</th>

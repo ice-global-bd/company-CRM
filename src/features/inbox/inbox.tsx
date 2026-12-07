@@ -69,7 +69,10 @@ function Bubble({
   return (
     <li className={cn("flex", right ? "justify-end" : "justify-start")}>
       <div
-        className={cn("max-w-[85%] rounded-card px-3 py-2 text-[14px]", style)}
+        className={cn(
+          "max-w-[85%] rounded-card px-3 py-2 text-[0.875rem]",
+          style,
+        )}
       >
         <p className="text-xs font-bold opacity-80">
           {m.author === "ai"
@@ -105,7 +108,7 @@ function Bubble({
             </ul>
           </details>
         ) : null}
-        <p className="text-right text-[11px] opacity-70">
+        <p className="text-right text-[0.6875rem] opacity-70">
           {formatTime(m.at)}
           {m.delivery ? ` · ${m.delivery}` : ""}
         </p>
@@ -306,7 +309,7 @@ function Thread({
         />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{c.name}</p>
-          <p className="flex flex-wrap items-center gap-2 text-[13px]">
+          <p className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
             <ChannelLabel channel={c.channel} />
             <Badge tone={c.aiState === "active" ? "ai" : "neutral"}>
               AI {c.aiState === "active" ? "active" : "paused"}
@@ -408,7 +411,7 @@ function Thread({
             ))}
           </select>
           {isLive ? null : (
-            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-[13px] font-semibold text-navy">
+            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-[0.8125rem] font-semibold text-navy">
               <Paperclip className="size-4" aria-hidden />
               {attachment || "Attach (mock)"}
               <input
@@ -418,7 +421,7 @@ function Thread({
               />
             </label>
           )}
-          <label className="flex min-h-9 items-center gap-1 text-[13px]">
+          <label className="flex min-h-9 items-center gap-1 text-[0.8125rem]">
             <input
               type="checkbox"
               checked={note}
@@ -552,7 +555,7 @@ export function Inbox() {
                             <Badge tone="warning">Needs reply</Badge>
                           ) : null}
                         </span>
-                        <span className="block truncate text-[13px] text-ink-2">
+                        <span className="block truncate text-[0.8125rem] text-ink-2">
                           {
                             msgs
                               .filter(

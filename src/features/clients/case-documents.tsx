@@ -119,7 +119,7 @@ export function CaseDocuments({
         ) : (
           <span className="font-semibold">{title}</span>
         )}
-        <span className="block text-[13px] text-ink-2">
+        <span className="block text-[0.8125rem] text-ink-2">
           {doc
             ? `${currentVersion(doc).fileName}, version ${currentVersion(doc).n}, ${formatDate(doc.uploadedAt)} by ${doc.uploadedBy}`
             : extra.required
@@ -191,12 +191,12 @@ export function CaseDocuments({
         )}
       </div>
       {outstanding.length ? (
-        <p className="text-[13px]">
+        <p className="text-[0.8125rem]">
           <b>Still needed from the client:</b>{" "}
           {outstanding.map((r) => r.requirement.label).join(", ")}.
         </p>
       ) : (
-        <p className="text-[13px] text-success">
+        <p className="text-[0.8125rem] text-success">
           Nothing outstanding on the required list.
         </p>
       )}

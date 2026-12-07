@@ -35,7 +35,7 @@ export function StaffProfile({ id }: { id: string }) {
         if (!u) return <NotFoundState what="Staff member" />;
         return (
           <>
-            <nav aria-label="Breadcrumb" className="text-[13px]">
+            <nav aria-label="Breadcrumb" className="text-[0.8125rem]">
               <Link
                 href="/admin/team"
                 className="font-semibold text-navy underline"

@@ -1,5 +1,5 @@
 "use client";
-import { Plus } from "lucide-react";
+import { Plus, SlidersHorizontal } from "lucide-react";
 import { useRef, useState } from "react";
 import { ChannelLabel, ConsentBadge, StageBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -141,15 +141,15 @@ function BoardCard({
           onClick={onOpen}
           className="min-w-0 flex-1 cursor-pointer text-left"
         >
-          <span className="block break-words text-[14px] font-semibold leading-5">
+          <span className="block break-words text-[0.875rem] font-semibold leading-5">
             {lead.fullName}
           </span>
-          <span className="block text-[13px] leading-5 text-ink-2">
+          <span className="block text-[0.8125rem] leading-5 text-ink-2">
             {[lead.destination, lead.type === "work" ? occupation : lead.level]
               .filter(Boolean)
               .join(", ") || "Not sure"}
           </span>
-          <span className="block text-[13px] leading-5 text-ink-2">
+          <span className="block text-[0.8125rem] leading-5 text-ink-2">
             {lead.intake ? `${lead.intake} intake` : typeLabel(lead)}
           </span>
         </button>
@@ -266,7 +266,7 @@ function Board({
               });
             }}
             className={cn(
-              "min-h-11 shrink-0 cursor-pointer rounded-control px-3.5 text-[13px] font-semibold",
+              "min-h-11 shrink-0 cursor-pointer rounded-control px-3.5 text-[0.8125rem] font-semibold",
               phoneColumn === c.id
                 ? "bg-brand text-on-brand"
                 : "bg-surface text-ink shadow-card",
@@ -351,8 +351,10 @@ function Board({
                 )}
               >
                 <header className="flex items-baseline justify-between gap-2 px-2.5 py-2">
-                  <h2 className="text-[13px] font-semibold">{column.label}</h2>
-                  <span className="text-[13px] tabular-nums text-ink-2">
+                  <h2 className="text-[0.8125rem] font-semibold">
+                    {column.label}
+                  </h2>
+                  <span className="text-[0.8125rem] tabular-nums text-ink-2">
                     {items.length}
                   </span>
                 </header>
@@ -554,6 +556,7 @@ export function LeadWorkspace() {
   const [view, setView] = useState<"board" | "table">("board");
   const [filters, setFilters] = useState<Filters>(noFilters);
   const [search, setSearch] = useState("");
+  const [moreFilters, setMoreFilters] = useState(false);
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState("");
   const canAdd = access !== "none";
@@ -564,6 +567,14 @@ export function LeadWorkspace() {
   const set = (key: keyof Filters) => (v: string) =>
     setFilters((f) => ({ ...f, [key]: v }));
   const selected = all.find((l) => l.id === openId);
+  // Owner stays in view; the other filters wait behind a button unless in use.
+  const extra = [
+    filters.destination,
+    filters.type,
+    filters.source,
+    filters.intake,
+  ].filter(Boolean).length;
+  const showExtra = moreFilters || extra > 0;
 
   return (
     <>
@@ -642,34 +653,49 @@ export function LeadWorkspace() {
           options={[...counsellors, ["none", "Unassigned"]]}
           onChange={set("owner")}
         />
-        <FilterSelect
-          label="Destination"
-          value={filters.destination}
-          options={destinations}
-          onChange={set("destination")}
-        />
-        <FilterSelect
-          label="Type"
-          value={filters.type}
-          options={[
-            ["study", "Study"],
-            ["work", "Work"],
-            ["general", "General"],
-          ]}
-          onChange={set("type")}
-        />
-        <FilterSelect
-          label="Source"
-          value={filters.source}
-          options={Object.entries(channelLabels)}
-          onChange={set("source")}
-        />
-        <FilterSelect
-          label="Intake"
-          value={filters.intake}
-          options={intakes}
-          onChange={set("intake")}
-        />
+        {extra ? null : (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={SlidersHorizontal}
+            aria-expanded={showExtra}
+            onClick={() => setMoreFilters(!showExtra)}
+          >
+            {showExtra ? "Fewer filters" : "More filters"}
+          </Button>
+        )}
+        {showExtra ? (
+          <>
+            <FilterSelect
+              label="Destination"
+              value={filters.destination}
+              options={destinations}
+              onChange={set("destination")}
+            />
+            <FilterSelect
+              label="Type"
+              value={filters.type}
+              options={[
+                ["study", "Study"],
+                ["work", "Work"],
+                ["general", "General"],
+              ]}
+              onChange={set("type")}
+            />
+            <FilterSelect
+              label="Source"
+              value={filters.source}
+              options={Object.entries(channelLabels)}
+              onChange={set("source")}
+            />
+            <FilterSelect
+              label="Intake"
+              value={filters.intake}
+              options={intakes}
+              onChange={set("intake")}
+            />
+          </>
+        ) : null}
         {Object.values(filters).some(Boolean) ? (
           <Button
             variant="ghost"

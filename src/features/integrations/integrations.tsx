@@ -43,7 +43,7 @@ const scopes: [string, string][] = [
 ];
 const scopeName = (id: string) => scopes.find(([s]) => s === id)?.[1] ?? id;
 
-function ApiAccess({ canManage }: { canManage: boolean }) {
+export function ApiAccess({ canManage }: { canManage: boolean }) {
   const clients = useList("apiClients");
   const save = useSave("apiClients");
   const [creating, setCreating] = useState(false);
@@ -526,7 +526,7 @@ export function Integrations() {
                                 ).catch(() => {});
                               }}
                             >
-                              <label className="text-[13px] font-semibold">
+                              <label className="text-[0.8125rem] font-semibold">
                                 Rating
                                 <select
                                   name="rating"
@@ -545,7 +545,7 @@ export function Integrations() {
                                   ))}
                                 </select>
                               </label>
-                              <label className="min-w-48 flex-1 text-[13px] font-semibold">
+                              <label className="min-w-48 flex-1 text-[0.8125rem] font-semibold">
                                 Reviewer comment
                                 <input
                                   name="comment"

@@ -375,7 +375,7 @@ function ResponseTime({ d }: { d: ReportData }) {
           className={wide}
         >
           {waiting.length ? (
-            <ul className="divide-y divide-line text-[13px]">
+            <ul className="divide-y divide-line text-[0.8125rem]">
               {waiting.slice(0, 6).map((l) => (
                 <li
                   key={l.id}
@@ -730,7 +730,7 @@ function Revenue({ d }: { d: ReportData }) {
             ]),
           }}
         >
-          <div className="mb-3 flex gap-4 text-[13px] text-ink-2">
+          <div className="mb-3 flex gap-4 text-[0.8125rem] text-ink-2">
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-[2px] bg-chart-1" />
               Paid
@@ -740,7 +740,7 @@ function Revenue({ d }: { d: ReportData }) {
               Not yet paid
             </span>
           </div>
-          <ul className="space-y-1.5 text-[13px]">
+          <ul className="space-y-1.5 text-[0.8125rem]">
             {d.invoices.map((i) => (
               <li
                 key={i.id}
@@ -830,7 +830,7 @@ function CashMovement({ d }: { d: ReportData }) {
             ]),
           }}
         >
-          <ul className="space-y-1.5 text-[13px]">
+          <ul className="space-y-1.5 text-[0.8125rem]">
             {matched.map((p) => (
               <li
                 key={p.id}
@@ -873,7 +873,7 @@ function CashMovement({ d }: { d: ReportData }) {
         >
           {movement.length ? (
             <div>
-              <div className="mb-3 flex gap-4 text-[13px] text-ink-2">
+              <div className="mb-3 flex gap-4 text-[0.8125rem] text-ink-2">
                 <span className="flex items-center gap-1.5">
                   <span className="size-2.5 rounded-[2px] bg-chart-1" />
                   Received

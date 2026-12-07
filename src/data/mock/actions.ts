@@ -1,7 +1,16 @@
 /** The demonstration's version of each action, changing the sample records. */
+
+import {
+  defaultAccess,
+  lockedAccess,
+  moduleKeys,
+  roleIds,
+  setRoleAccessChanges,
+} from "@/config/roles";
 import { versionUrl } from "@/features/clients/files";
 import type { Resource } from "../adapter";
-import type { CrmActions } from "../adapter/actions";
+import type { CrmActions, RoleAccessView } from "../adapter/actions";
+import { getPreferences, setPreferences } from "../preferences";
 import type { CrmDocument, CrmRecords, ResourceName } from "../types";
 
 type Resources = { [K in ResourceName]: Resource<CrmRecords[K]> };
@@ -13,6 +22,24 @@ const demoKey = { key: "demo_FAKE_KEY_not_a_real_secret_0000" };
 
 const typeOf = (name: string): CrmDocument["type"] =>
   /\.pdf$/i.test(name) ? "pdf" : /\.docx$/i.test(name) ? "docx" : "image";
+
+/** The demonstration keeps role access changes in this browser only. */
+function demoRoleAccess(): RoleAccessView {
+  return {
+    roles: roleIds,
+    modules: moduleKeys,
+    defaults: Object.fromEntries(
+      moduleKeys.map((m) => [
+        m,
+        Object.fromEntries(roleIds.map((r) => [r, defaultAccess(r, m)])),
+      ]),
+    ),
+    locked: Object.fromEntries(
+      moduleKeys.map((m) => [m, lockedAccess[m] ?? []]),
+    ),
+    changes: getPreferences().roleAccess ?? {},
+  };
+}
 
 export function mockActions(data: Resources): CrmActions {
   const logged = async (
@@ -257,6 +284,17 @@ export function mockActions(data: Resources): CrmActions {
         status: "Active",
       });
       return demoKey;
+    },
+    async roleAccess() {
+      return demoRoleAccess();
+    },
+    async saveRoleAccess(changes) {
+      setPreferences({ roleAccess: changes });
+      setRoleAccessChanges(changes);
+      return demoRoleAccess();
+    },
+    async systemStatus() {
+      return null;
     },
     async rotateApiClient(client) {
       await data.apiClients.update(client.id, { masked: "demo_••••••••9C1D" });

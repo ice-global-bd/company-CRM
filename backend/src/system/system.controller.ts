@@ -161,6 +161,8 @@ export class SystemController {
   ) {
     if (key === "chatbot")
       throw new BadRequestException("Use the chatbot settings route.");
+    if (key === "role-access")
+      throw new BadRequestException("Use the role access route.");
     return this.write(key, body, user);
   }
 

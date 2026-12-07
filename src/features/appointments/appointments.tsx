@@ -223,7 +223,7 @@ function Calendar({
                 d === dayKey(new Date()) && "ring-2 ring-gold",
               )}
             >
-              <h3 className="text-[13px] font-bold">{dayLabel(d)}</h3>
+              <h3 className="text-[0.8125rem] font-bold">{dayLabel(d)}</h3>
               {onDay(d).map((a) => block(a))}
               {!onDay(d).length ? (
                 <p className="text-xs text-ink-2">No bookings</p>
@@ -233,10 +233,10 @@ function Calendar({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <h3 className="mb-2 text-[13px] font-semibold">
+          <h3 className="mb-2 text-[0.8125rem] font-semibold">
             Availability and bookings by counsellor
           </h3>
-          <table className="w-full min-w-[560px] table-fixed text-[13px]">
+          <table className="w-full min-w-[560px] table-fixed text-[0.8125rem]">
             <thead>
               <tr className="bg-page text-left">
                 <th className="w-16 p-2">Time</th>
@@ -419,7 +419,7 @@ function Detail({
           />
         </Card>
         <Card title="Reminder log">
-          <p className="text-[13px] text-ink-2">
+          <p className="text-[0.8125rem] text-ink-2">
             24 hours and 1 hour before (template). No reminders are sent in this
             demo.
           </p>

@@ -120,7 +120,7 @@ function Stages({
       title="Application progress"
       action={
         <span className="flex flex-wrap gap-2">
-          <label className="text-[13px] font-semibold">
+          <label className="text-[0.8125rem] font-semibold">
             <span className="sr-only">Stage</span>
             <select
               disabled={readOnly}
@@ -133,7 +133,7 @@ function Stages({
               ))}
             </select>
           </label>
-          <label className="text-[13px] font-semibold">
+          <label className="text-[0.8125rem] font-semibold">
             <span className="sr-only">Case status</span>
             <select
               disabled={readOnly}
@@ -160,7 +160,7 @@ function Stages({
             key={s}
             aria-current={i === current ? "step" : undefined}
             className={cn(
-              "min-w-0 flex-1 border-l-4 py-1 pl-2 text-[13px] md:border-l-0 md:border-t-4 md:pl-0 md:pt-1.5",
+              "min-w-0 flex-1 border-l-4 py-1 pl-2 text-[0.8125rem] md:border-l-0 md:border-t-4 md:pl-0 md:pt-1.5",
               i < current
                 ? "border-success text-ink-2"
                 : i === current
@@ -262,7 +262,7 @@ function Deadlines({
                   </span>
                   <span
                     className={cn(
-                      "text-[13px]",
+                      "text-[0.8125rem]",
                       !d.done && left < 0
                         ? "font-bold text-danger"
                         : !d.done && left <= 14
@@ -313,7 +313,7 @@ function TaskRows({
         >
           <span className="min-w-0">
             <span className="font-medium">{t.title}</span>
-            <span className="block text-[13px] text-ink-2">
+            <span className="block text-[0.8125rem] text-ink-2">
               {formatDateTime(t.dueAt)}, assigned to {nameOf(t.ownerId)}
             </span>
           </span>
@@ -504,7 +504,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
         >
           <TaskRows tasks={openTasks.slice(0, 4)} onComplete={setCompleting} />
           {summary.missing + summary.correction ? (
-            <p className="mt-2 text-[13px]">
+            <p className="mt-2 text-[0.8125rem]">
               Collect from the client:{" "}
               {rows
                 .filter(
@@ -579,7 +579,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
               ["Fee", item.fee ? formatMoney(item.fee) : "Not yet supplied"],
             ]}
           />
-          <details className="mt-3 text-[13px]">
+          <details className="mt-3 text-[0.8125rem]">
             <summary className="cursor-pointer font-semibold text-navy">
               Proposal terms
             </summary>
@@ -784,7 +784,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-[13px]">
+      <nav aria-label="Breadcrumb" className="text-[0.8125rem]">
         <Link href="/clients" className="font-semibold text-navy underline">
           Clients
         </Link>{" "}
@@ -802,10 +802,10 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
                 <VisaTag key={c.id} category={c.category} />
               ))}
               <StatusBadge status={client.status} />
-              <span className="text-[13px] text-ink-2">Priority</span>
+              <span className="text-[0.8125rem] text-ink-2">Priority</span>
               <StatusBadge status={client.priority} />
             </p>
-            <p className="text-[13px] text-ink-2">
+            <p className="text-[0.8125rem] text-ink-2">
               {client.id}. Counsellor:{" "}
               <b className="text-ink">{nameOf(client.counsellorId)}</b>
               {client.teamIds.length
@@ -879,10 +879,10 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
                     : "border-line-2 hover:bg-pale",
                 )}
               >
-                <span className="block text-[13px] font-bold">
+                <span className="block text-[0.8125rem] font-bold">
                   {visaLabels[c.category]}, {c.country}
                 </span>
-                <span className="block text-[13px] text-ink-2">
+                <span className="block text-[0.8125rem] text-ink-2">
                   {c.status === "Active" ? c.stage : `${c.status}: ${c.stage}`}
                 </span>
                 <DocumentProgress approved={s.approved} required={s.required} />
@@ -893,7 +893,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
             <button
               type="button"
               onClick={() => setDialog("case")}
-              className="flex min-h-11 cursor-pointer items-center gap-1 rounded-card border-2 border-dashed border-line-3 px-3 text-[13px] font-semibold text-navy hover:bg-pale"
+              className="flex min-h-11 cursor-pointer items-center gap-1 rounded-card border-2 border-dashed border-line-3 px-3 text-[0.8125rem] font-semibold text-navy hover:bg-pale"
             >
               <Plus className="size-4" aria-hidden />
               New application

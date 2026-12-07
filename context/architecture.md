@@ -52,7 +52,12 @@
 ## Storage Model (demonstration)
 
 - All records live in browser memory. **A reload resets everything.** Nothing is persisted.
-- `localStorage` holds demo preferences only (role, sidebar state, table density, board and table column widths, theme).
+- Role access: defaults in `backend/src/access/policy.ts` (mirrored in `src/config/roles.ts`);
+  the owner's changes are stored in the `settings` table (`role-access`) and enforced by the
+  server. The screens read the signed-in person's access from `/auth/me` to match.
+- Secrets live only in server environment settings. The Configuration page reports whether each is
+  set and never receives a value.
+- `localStorage` holds demo preferences only (role, sidebar state, table density, board and table column widths, theme, text size).
 
 ## Auth and Access Model (demonstration)
 

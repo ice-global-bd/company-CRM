@@ -174,7 +174,7 @@ export function Handoffs() {
                         Resolve
                       </Button>
                     </div>
-                    <label className="block text-[13px] font-semibold">
+                    <label className="block text-[0.8125rem] font-semibold">
                       Assign
                       <select
                         className="control mt-1"
@@ -197,10 +197,10 @@ export function Handoffs() {
                     </label>
                     <Card title="Summary">
                       <p>{h.summary}</p>
-                      <p className="mt-2 text-[13px]">
+                      <p className="mt-2 text-[0.8125rem]">
                         <b>Recommended next step:</b> {h.nextStep}
                       </p>
-                      <p className="text-[13px]">
+                      <p className="text-[0.8125rem]">
                         <b>Follow-up request:</b> Contact in the same channel.
                       </p>
                     </Card>
@@ -229,7 +229,7 @@ export function Handoffs() {
                       />
                     </Card>
                     <Card title="Transcript">
-                      <ul className="space-y-1 text-[13px]">
+                      <ul className="space-y-1 text-[0.8125rem]">
                         {msgs
                           .filter(
                             (m) =>

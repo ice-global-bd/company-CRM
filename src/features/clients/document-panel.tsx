@@ -182,7 +182,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
             {v.n === currentVersion(doc).n ? (
               <Badge tone="info">Current</Badge>
             ) : null}
-            <span className="block text-[13px] text-ink-2">
+            <span className="block text-[0.8125rem] text-ink-2">
               {v.fileName}, {v.sizeKb} KB, {formatDateTime(v.at)} by {v.by}
             </span>
           </span>
@@ -321,7 +321,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={state} />
         {expiringSoon ? <StatusBadge status="Expiring soon" /> : null}
-        <label className="ml-auto flex items-center gap-2 text-[13px] font-semibold">
+        <label className="ml-auto flex items-center gap-2 text-[0.8125rem] font-semibold">
           Review status
           <select
             className="control !min-h-9 !w-auto"

@@ -123,7 +123,7 @@ export function Team() {
                   <>
                     <Card title="Navigation access by role (proposed)">
                       <div className="overflow-x-auto">
-                        <table className="w-full min-w-[700px] text-[13px]">
+                        <table className="w-full min-w-[700px] text-[0.8125rem]">
                           <thead>
                             <tr className="bg-page text-left">
                               <th className="p-2">Role</th>

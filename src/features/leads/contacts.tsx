@@ -163,7 +163,7 @@ export function Duplicates() {
               }
             >
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-[14px]">
+                <table className="w-full min-w-[520px] text-[0.875rem]">
                   <thead>
                     <tr className="bg-page text-left">
                       <th className="p-2">Signal</th>

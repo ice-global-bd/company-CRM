@@ -34,7 +34,7 @@ function Tip({ children }: { children: ReactNode }) {
 
 export function Legend({ items }: { items: [string, SeriesColor][] }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-ink-2">
       {items.map(([label, color]) => (
         <li key={label} className="flex items-center gap-1.5">
           <span className={cn("size-2.5 rounded-[2px]", seriesClass[color])} />
@@ -67,8 +67,10 @@ export function Panel({
       )}
     >
       <figcaption className="mb-3">
-        <span className="block text-[15px] font-semibold">{title}</span>
-        {note ? <span className="text-[13px] text-ink-2">{note}</span> : null}
+        <span className="block text-[0.9375rem] font-semibold">{title}</span>
+        {note ? (
+          <span className="text-[0.8125rem] text-ink-2">{note}</span>
+        ) : null}
       </figcaption>
       <div className="min-w-0 flex-1">
         {empty ? (
@@ -78,7 +80,7 @@ export function Panel({
         )}
       </div>
       {table && !empty ? (
-        <details className="mt-3 border-t border-line pt-2 text-[13px]">
+        <details className="mt-3 border-t border-line pt-2 text-[0.8125rem]">
           <summary className="cursor-pointer font-semibold text-navy">
             Data table
           </summary>
@@ -150,7 +152,7 @@ export function Bars({
           key={d.label}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users reach the same tooltip
           tabIndex={0}
-          className="group/mark relative grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 rounded-control py-1 text-[13px] hover:bg-pale focus-visible:bg-pale"
+          className="group/mark relative grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 rounded-control py-1 text-[0.8125rem] hover:bg-pale focus-visible:bg-pale"
         >
           <span className="truncate pl-1">{d.label}</span>
           <span className="relative h-3 border-l border-line-3">
@@ -197,7 +199,7 @@ export function Stacked({
         {rows.map((r) => (
           <li
             key={r.label}
-            className="grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 py-1 text-[13px]"
+            className="grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 py-1 text-[0.8125rem]"
           >
             <span className="truncate pl-1">{r.label}</span>
             <span className="flex h-3 gap-0.5 border-l border-line-3">
@@ -278,7 +280,7 @@ export function ShareBar({
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {parts.map(([label, value, color]) => (
           <div key={label}>
-            <dt className="flex items-center gap-1.5 text-[13px] text-ink-2">
+            <dt className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2">
               <span
                 className={cn("size-2.5 rounded-[2px]", seriesClass[color])}
               />
@@ -286,7 +288,7 @@ export function ShareBar({
             </dt>
             <dd className="text-xl font-semibold tabular-nums">
               {value}
-              <span className="ml-1.5 text-[13px] font-normal text-ink-2">
+              <span className="ml-1.5 text-[0.8125rem] font-normal text-ink-2">
                 {share(value, base)}
               </span>
             </dd>
@@ -350,7 +352,7 @@ export function Heat({
   );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[460px] border-separate border-spacing-0.5 text-[13px]">
+      <table className="w-full min-w-[460px] border-separate border-spacing-0.5 text-[0.8125rem]">
         <thead>
           <tr className="text-ink-2">
             <th className="px-2 py-1 text-left font-medium">{corner}</th>

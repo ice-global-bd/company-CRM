@@ -36,8 +36,8 @@ function useAttempt() {
 function Heading({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-4">
-      <h1 className="text-[22px] font-bold">{title}</h1>
-      <p className="text-[14px] text-ink-2">{text}</p>
+      <h1 className="text-[1.375rem] font-bold">{title}</h1>
+      <p className="text-[0.875rem] text-ink-2">{text}</p>
     </div>
   );
 }

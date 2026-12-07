@@ -60,6 +60,13 @@ Last updated: 5 December 2026.
 - [x] Presentation sample data in `src/data/mock/dummy.json` (86 leads, 28 clients, 32 visa cases,
   177 documents, money across seven months); demonstration money totals are added up from it
 - [x] Repository tidied into `docs/`; daily reports started
+- [ ] How to use guide (`/guide`, 43 topics, 16 annotated screenshots on 18 topics), maintenance guide (`docs/maintenance-guide.md`) and
+  Configuration page (role access saved and enforced by the server, connection status, website
+  keys, system status) (6 December 2026): **built, waiting for the owner's approval before it is
+  committed**
+- [ ] Simpler layout and a text size control (6 December 2026): **built, waiting for the owner's
+  approval before it is committed**. Menu reduced to sections with page tabs, overview reordered,
+  lead filters folded, text size 80–160%
 
 ## In Progress
 

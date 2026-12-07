@@ -367,6 +367,9 @@ flowchart LR
 
 | Question | Read |
 |---|---|
+| How do I use the CRM day to day? | **How to use** inside the CRM (`/guide`) |
+| How do I add to, change or look after the CRM? | [`docs/maintenance-guide.md`](docs/maintenance-guide.md) |
+| Where are role access, connections and system settings? | **Settings & admin → Configuration** inside the CRM |
 | What is the product and its scope? | [`context/project-overview.md`](context/project-overview.md) |
 | How is it designed? | [`context/architecture.md`](context/architecture.md) |
 | What is done and what is left? | [`context/progress-tracker.md`](context/progress-tracker.md) |

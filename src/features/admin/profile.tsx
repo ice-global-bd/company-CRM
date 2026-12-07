@@ -141,18 +141,22 @@ export function Profile() {
                   </section>
                 )}
                 <Card title="Preferences">
-                  <p className="mb-1 text-[13px] font-semibold">Appearance</p>
+                  <p className="mb-1 text-[0.8125rem] font-semibold">
+                    Appearance
+                  </p>
                   <div className="mb-3">
                     <ThemeChoice />
                   </div>
-                  <p className="mb-1 text-[13px] font-semibold">Language</p>
+                  <p className="mb-1 text-[0.8125rem] font-semibold">
+                    Language
+                  </p>
                   <p className="mb-3">
                     English{" "}
-                    <span className="text-[13px] text-ink-2">
+                    <span className="text-[0.8125rem] text-ink-2">
                       · Bangla translation not yet supplied
                     </span>
                   </p>
-                  <p className="mb-1 text-[13px] font-semibold">
+                  <p className="mb-1 text-[0.8125rem] font-semibold">
                     Table density
                   </p>
                   <Segmented

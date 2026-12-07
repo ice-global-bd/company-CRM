@@ -11,7 +11,7 @@ export function ReportPage({ slug }: { slug: string }) {
   if (!visible.some((r) => r.slug === slug)) return <PermissionDenied />;
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-[13px]">
+      <nav aria-label="Breadcrumb" className="text-[0.8125rem]">
         <Link href="/reports" className="font-semibold text-navy underline">
           All reports
         </Link>{" "}

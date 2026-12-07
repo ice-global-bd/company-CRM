@@ -34,7 +34,7 @@ export function ClientReminders() {
                     >
                       {v.client.fullName}
                     </Link>
-                    <ul className="text-[13px]">
+                    <ul className="text-[0.8125rem]">
                       {v.alerts.map((a) => (
                         <li
                           key={a.text}
