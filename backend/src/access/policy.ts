@@ -20,7 +20,8 @@ export type ModuleKey =
   | "settings"
   | "self";
 
-type Access = "full" | "limited" | "none";
+export type Access = "full" | "limited" | "none";
+export const accessLevels: Access[] = ["full", "limited", "none"];
 const F = "full";
 const L = "limited";
 const N = "none";
@@ -64,8 +65,71 @@ const limited: Partial<Record<RoleId, Partial<Record<ModuleKey, Action[]>>>> = {
   marketing: { knowledge: WRITE, chatbot: ["read", "update"] },
 };
 
-export function accessFor(role: RoleId, module: ModuleKey): Access {
+export const moduleKeys = Object.keys(matrix) as ModuleKey[];
+
+/**
+ * Changes the owner made on the Configuration page, on top of the defaults
+ * above. Loaded from the settings table when the server starts and replaced
+ * whenever they are saved.
+ */
+export type RoleAccessChanges = Partial<
+  Record<ModuleKey, Partial<Record<RoleId, Access>>>
+>;
+let changes: RoleAccessChanges = {};
+
+/** Never changeable, so nobody can lock the owner out or hide their own record. */
+export const lockedAccess: Partial<Record<ModuleKey, RoleId[]>> = {
+  team: ["owner"],
+  settings: ["owner"],
+  audit: ["owner"],
+  self: [...roleIds],
+};
+
+export const isLocked = (role: RoleId, module: ModuleKey) =>
+  lockedAccess[module]?.includes(role) ?? false;
+
+export function defaultAccess(role: RoleId, module: ModuleKey): Access {
   return matrix[module][roleIds.indexOf(role)] ?? "none";
+}
+
+/** Keeps only known roles, modules and levels, and leaves locked cells alone. */
+export function cleanRoleAccess(input: unknown): RoleAccessChanges {
+  const clean: RoleAccessChanges = {};
+  if (!input || typeof input !== "object") return clean;
+  for (const [module, row] of Object.entries(
+    input as Record<string, unknown>,
+  )) {
+    if (
+      !moduleKeys.includes(module as ModuleKey) ||
+      !row ||
+      typeof row !== "object"
+    )
+      continue;
+    for (const [role, level] of Object.entries(
+      row as Record<string, unknown>,
+    )) {
+      const key = module as ModuleKey;
+      if (
+        !roleIds.includes(role as RoleId) ||
+        !accessLevels.includes(level as Access) ||
+        isLocked(role as RoleId, key) ||
+        level === defaultAccess(role as RoleId, key)
+      )
+        continue;
+      clean[key] = { ...clean[key], [role]: level as Access };
+    }
+  }
+  return clean;
+}
+
+export function setRoleAccess(next: unknown) {
+  changes = cleanRoleAccess(next);
+}
+
+export const currentRoleAccess = () => changes;
+
+export function accessFor(role: RoleId, module: ModuleKey): Access {
+  return changes[module]?.[role] ?? defaultAccess(role, module);
 }
 
 export function can(role: RoleId, module: ModuleKey, action: Action) {

@@ -1,6 +1,7 @@
 "use client";
 import { ArrowLeft, PanelRight, Paperclip, RotateCw, Send } from "lucide-react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Badge,
@@ -22,7 +23,7 @@ import { DataState, EmptyState } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
 import { channelLabels } from "@/config/lists";
-import { useList, useSave } from "@/data";
+import { crm, useList, useSave } from "@/data";
 import type { Conversation, Lead, Message, Source, Task } from "@/data/types";
 import { LeadDialog } from "@/features/leads/lead-dialog";
 import { useScopedLeads } from "@/features/shared/lookups";
@@ -40,6 +41,21 @@ const templates = [
   "Thank you for contacting us. When is a good time to talk?",
   "আপনার সুবিধাজনক সময় জানাবেন। (ডেমো)",
 ];
+
+/** Which company number or page a conversation came in on. */
+function AccountName({ id }: { id?: string }) {
+  const mine = useQuery({
+    queryKey: ["channels", "mine"],
+    queryFn: () => crm.actions.myChannels(),
+    staleTime: 60_000,
+  });
+  const account = id ? mine.data?.find((a) => a.id === id) : undefined;
+  return account ? (
+    <span className="text-ink-2">
+      via <b className="font-semibold">{account.name}</b>
+    </span>
+  ) : null;
+}
 
 function Bubble({
   m,
@@ -69,7 +85,10 @@ function Bubble({
   return (
     <li className={cn("flex", right ? "justify-end" : "justify-start")}>
       <div
-        className={cn("max-w-[85%] rounded-card px-3 py-2 text-[14px]", style)}
+        className={cn(
+          "max-w-[85%] rounded-card px-3 py-2 text-[0.875rem]",
+          style,
+        )}
       >
         <p className="text-xs font-bold opacity-80">
           {m.author === "ai"
@@ -105,7 +124,7 @@ function Bubble({
             </ul>
           </details>
         ) : null}
-        <p className="text-right text-[11px] opacity-70">
+        <p className="text-right text-[0.6875rem] opacity-70">
           {formatTime(m.at)}
           {m.delivery ? ` · ${m.delivery}` : ""}
         </p>
@@ -260,7 +279,7 @@ function Thread({
       .join("\n");
     if (!value) return;
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         create: {
           conversationId: c.id,
           author: note ? "note" : "staff",
@@ -271,11 +290,14 @@ function Thread({
         },
       });
       if (isLive)
+        // The server answers with what the channel did with the reply.
         toast(
           note
             ? "Note saved"
-            : "Saved, but not sent: this channel is not connected yet.",
-          !note,
+            : saved.delivery === "failed"
+              ? "Saved, but not sent. The notice above the messages says why."
+              : "Reply sent",
+          !note && saved.delivery === "failed",
         );
       else
         toast(
@@ -303,8 +325,9 @@ function Thread({
         />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{c.name}</p>
-          <p className="flex flex-wrap items-center gap-2 text-[13px]">
+          <p className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
             <ChannelLabel channel={c.channel} />
+            <AccountName id={c.accountId} />
             <Badge tone={c.aiState === "active" ? "ai" : "neutral"}>
               AI {c.aiState === "active" ? "active" : "paused"}
             </Badge>
@@ -405,7 +428,7 @@ function Thread({
             ))}
           </select>
           {isLive ? null : (
-            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-[13px] font-semibold text-navy">
+            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-[0.8125rem] font-semibold text-navy">
               <Paperclip className="size-4" aria-hidden />
               {attachment || "Attach (mock)"}
               <input
@@ -415,7 +438,7 @@ function Thread({
               />
             </label>
           )}
-          <label className="flex min-h-9 items-center gap-1 text-[13px]">
+          <label className="flex min-h-9 items-center gap-1 text-[0.8125rem]">
             <input
               type="checkbox"
               checked={note}
@@ -454,12 +477,17 @@ export function Inbox() {
     <>
       <PageHeader
         title="Inbox"
-        subtitle={`Conversations by channel. Replies go through the originating channel.${isLive ? " No channel is connected yet." : " Mock only."}`}
+        subtitle={`Conversations on your WhatsApp numbers, Facebook pages and the website chat. A reply goes out from the number or page the conversation came in on.${isLive ? "" : " Mock only."}`}
       />
       <DataState queries={[conversations, messages, sources, tasks, leads]}>
         {(all, msgs, srcs, taskRows, people) => {
+          // The server already limits number and page conversations to the
+          // staff on them, whoever owns the person record.
           const visible = all.filter(
-            (c) => !c.leadId || people.some((l) => l.id === c.leadId),
+            (c) =>
+              !!c.accountId ||
+              !c.leadId ||
+              people.some((l) => l.id === c.leadId),
           );
           const rows = visible
             .filter(
@@ -545,11 +573,12 @@ export function Inbox() {
                         </span>
                         <span className="flex flex-wrap items-center gap-2 text-xs">
                           <ChannelLabel channel={c.channel} />
+                          <AccountName id={c.accountId} />
                           {c.needsReply ? (
                             <Badge tone="warning">Needs reply</Badge>
                           ) : null}
                         </span>
-                        <span className="block truncate text-[13px] text-ink-2">
+                        <span className="block truncate text-[0.8125rem] text-ink-2">
                           {
                             msgs
                               .filter(

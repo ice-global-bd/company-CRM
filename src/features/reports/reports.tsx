@@ -77,7 +77,7 @@ export function ReportView({
         }
       />
       {canExport ? null : (
-        <p id="export-note" className="text-[13px] text-ink-2">
+        <p id="export-note" className="text-[0.8125rem] text-ink-2">
           Export is disabled: your role does not have export permission.
         </p>
       )}
@@ -90,7 +90,7 @@ export function ReportView({
             <a
               key={r.slug}
               href={`#${r.slug}`}
-              className="flex min-h-9 shrink-0 items-center rounded-control bg-surface px-3 text-[13px] font-medium shadow-card hover:bg-pale pointer-coarse:min-h-11"
+              className="flex min-h-9 shrink-0 items-center rounded-control bg-surface px-3 text-[0.8125rem] font-medium shadow-card hover:bg-pale pointer-coarse:min-h-11"
             >
               {r.title}
             </a>
@@ -119,11 +119,11 @@ export function ReportView({
                       <h2 className="text-lg font-semibold tracking-[-0.01em]">
                         {r.title}
                       </h2>
-                      <p className="text-[13px] text-ink-2">{r.text}</p>
+                      <p className="text-[0.8125rem] text-ink-2">{r.text}</p>
                     </div>
                     <Link
                       href={`/reports/${r.slug}`}
-                      className="text-[13px] font-semibold text-navy underline"
+                      className="text-[0.8125rem] font-semibold text-navy underline"
                     >
                       Open on its own
                     </Link>
@@ -131,7 +131,7 @@ export function ReportView({
                 )}
                 <Body d={data} />
                 <details
-                  className="rounded-card bg-surface p-4 text-[13px] shadow-card"
+                  className="rounded-card bg-surface p-4 text-[0.8125rem] shadow-card"
                   open={single}
                 >
                   <summary className="cursor-pointer font-semibold">

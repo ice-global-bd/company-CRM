@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { DetailList, Notice, Tabs, Timeline } from "@/components/ui/card";
 import { FormDialog } from "@/components/ui/form";
 import { ConfirmDialog, Dialog } from "@/components/ui/overlay";
-import { withToast } from "@/components/ui/toast";
+import { toast, withToast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
-import { documentGroups, reviewStatuses } from "@/config/visa";
+import { reviewStatuses } from "@/config/visa";
 import { crm, useAction, useSave } from "@/data";
 import type {
   CrmDocument,
@@ -17,6 +17,7 @@ import type {
   ReviewStatus,
 } from "@/data/types";
 import { formatDate, formatDateTime, fromDhakaInput } from "@/lib/format";
+import { maxCategoryLength, useDocumentCategories } from "./categories";
 import { ReplaceDialog } from "./document-dialogs";
 import { currentVersion, download } from "./files";
 import { documentState } from "./model";
@@ -119,6 +120,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
   const { state, expiringSoon } = documentState(doc);
 
   const action = useAction();
+  const categories = useDocumentCategories();
 
   // Opening a document is itself recorded.
   useEffect(() => {
@@ -182,7 +184,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
             {v.n === currentVersion(doc).n ? (
               <Badge tone="info">Current</Badge>
             ) : null}
-            <span className="block text-[13px] text-ink-2">
+            <span className="block text-[0.8125rem] text-ink-2">
               {v.fileName}, {v.sizeKb} KB, {formatDateTime(v.at)} by {v.by}
             </span>
           </span>
@@ -321,7 +323,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={state} />
         {expiringSoon ? <StatusBadge status="Expiring soon" /> : null}
-        <label className="ml-auto flex items-center gap-2 text-[13px] font-semibold">
+        <label className="ml-auto flex items-center gap-2 text-[0.8125rem] font-semibold">
           Review status
           <select
             className="control !min-h-9 !w-auto"
@@ -431,8 +433,9 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
             {
               name: "category",
               label: "Category",
-              type: "select",
-              options: documentGroups,
+              type: "combobox",
+              options: [...categories.ready, ...categories.created],
+              helper: "Choose one from the list, or type a new category.",
             },
             {
               name: "expiresAt",
@@ -448,13 +451,21 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
             },
           ]}
           onSubmit={async (v) => {
+            const category = String(v.category).trim().replace(/\s+/g, " ");
+            if (!category || category.length > maxCategoryLength) {
+              toast(
+                `Give a category of up to ${maxCategoryLength} letters.`,
+                true,
+              );
+              throw new Error("Category too long");
+            }
             const latest = await crm.documents.get(doc.id);
             await withToast(
               save.mutateAsync({
                 id: doc.id,
                 patch: {
                   name: String(v.name),
-                  category: String(v.category),
+                  category,
                   description: String(v.description) || undefined,
                   expiresAt: v.expiresAt
                     ? fromDhakaInput(String(v.expiresAt))

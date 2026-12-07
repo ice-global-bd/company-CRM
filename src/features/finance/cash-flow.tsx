@@ -11,10 +11,6 @@ import { toast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
 import { useFinanceSummary, useList } from "@/data";
 import type { Money } from "@/data/types";
-import {
-  PermissionSummary,
-  TransactionsTable,
-} from "@/features/overview/owner-panels";
 import { leadName, useAccess } from "@/features/shared/lookups";
 import { formatDate, formatMoney } from "@/lib/format";
 import { SourceNote } from "./shared";
@@ -195,21 +191,17 @@ export function CashFlow() {
                   />
                 </Card>
                 <Card title="Expected, not yet received">
-                  <p className="text-[32px] font-bold">
+                  <p className="text-[2rem] font-bold">
                     {formatMoney(s.forecast)}
                   </p>
-                  <p className="text-[13px] text-ink-2">
+                  <p className="text-[0.8125rem] text-ink-2">
                     A guess based on enquiries still in progress. We do not have
                     this money, so it is not counted in the totals.
                   </p>
                 </Card>
               </div>
-              <h2 className="text-[22px] font-bold">All money activity</h2>
+              <h2 className="text-[1.375rem] font-bold">All money activity</h2>
               <DataTable label="entries" rows={rows} columns={columns} />
-              <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[3fr_2fr]">
-                <TransactionsTable />
-                <PermissionSummary />
-              </div>
             </>
           );
         }}

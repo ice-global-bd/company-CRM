@@ -2,7 +2,21 @@ import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
+/** WhatsApp and Messenger, both reached through Meta's Graph API. */
+export interface MetaEnv {
+  /**
+   * Checks that a message really came from Meta. Optional here: it can also be
+   * entered on the Configuration page. A value set here wins.
+   */
+  appSecret: string;
+  /** Echoed back once, when the webhook address is registered with Meta. */
+  verifyToken: string;
+  graphUrl: string;
+  graphVersion: string;
+}
+
 export interface Env {
+  meta: MetaEnv;
   production: boolean;
   port: number;
   corsOrigins: string[];
@@ -41,6 +55,15 @@ export function loadEnv(): Env {
   if (production && !databaseUrl)
     throw new Error("DATABASE_URL must be set in production.");
   return {
+    meta: {
+      appSecret: source.META_APP_SECRET ?? "",
+      verifyToken: source.META_VERIFY_TOKEN ?? "",
+      graphUrl: (source.META_GRAPH_URL || "https://graph.facebook.com").replace(
+        /\/$/,
+        "",
+      ),
+      graphVersion: source.META_GRAPH_VERSION || "v23.0",
+    },
     production,
     port: Number(source.PORT || 4100),
     corsOrigins: (source.CORS_ORIGINS ?? "http://localhost:3100")

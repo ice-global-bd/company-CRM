@@ -153,7 +153,7 @@ export function ClientAccounts() {
                         <p>
                           {formatMoney(i.total)} · pay by {formatDate(i.dueAt)}
                         </p>
-                        <ul className="text-[13px] text-ink-2">
+                        <ul className="text-[0.8125rem] text-ink-2">
                           {pay
                             .filter((p) => p.invoiceId === i.id)
                             .map((p) => (

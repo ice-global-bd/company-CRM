@@ -55,7 +55,7 @@ export function SummaryCard({ conversation }: { conversation: Conversation }) {
     </div>
   );
   return (
-    <section className="space-y-2 rounded-card bg-ai-bg p-3 text-[13px]">
+    <section className="space-y-2 rounded-card bg-ai-bg p-3 text-[0.8125rem]">
       <h3 className="flex items-center gap-1.5 font-bold text-ai">
         <Sparkles className="size-4" aria-hidden />
         AI summary — {s.state === "confirmed" ? "confirmed" : "unconfirmed"}
@@ -174,7 +174,7 @@ export function AssessmentCard({ leadId }: { leadId: string }) {
               <h3 className="text-lg font-bold">Preliminary assessment</h3>
               <Badge tone="ai">AI · not a decision</Badge>
             </div>
-            <p className="text-[13px] text-ink-2">
+            <p className="text-[0.8125rem] text-ink-2">
               Programme: {a.programme} · Checked: {formatDate(a.generatedAt)}
             </p>
             {stale ? (
@@ -194,7 +194,7 @@ export function AssessmentCard({ leadId }: { leadId: string }) {
               ))}
             </ul>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[460px] text-[13px]">
+              <table className="w-full min-w-[460px] text-[0.8125rem]">
                 <thead>
                   <tr className="bg-page text-left">
                     <th className="p-2">Requirement</th>
@@ -217,13 +217,13 @@ export function AssessmentCard({ leadId }: { leadId: string }) {
                 </tbody>
               </table>
             </div>
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               <b>Missing:</b> {a.missing.join(", ")}
             </p>
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               <b>Alternatives suggested:</b> {a.alternatives.join(", ")}
             </p>
-            <div className="text-[13px]">
+            <div className="text-[0.8125rem]">
               <b>Sources:</b>
               <ul>
                 {used.map((s) => (

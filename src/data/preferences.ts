@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { isLive } from "@/config/env";
+import { type RoleAccessChanges, subscribeRoleAccess } from "@/config/roles";
 import { useSession } from "./api/session";
 import type { RoleId } from "./types";
 
@@ -13,6 +14,10 @@ export interface Preferences {
   collapsed: boolean;
   compact: boolean;
   theme: "light" | "dark" | "system";
+  /** Text size in percent of normal (100). Everything sized in rem follows it. */
+  textSize: number;
+  /** Demonstration only: role access changes made on the Configuration page. */
+  roleAccess: RoleAccessChanges;
   forceError: boolean;
   forceEmpty: boolean;
   /** Board column widths the user has set, in pixels. Absent means automatic. */
@@ -26,6 +31,8 @@ const defaults: Preferences = {
   collapsed: false,
   compact: false,
   theme: "light",
+  textSize: 100,
+  roleAccess: {},
   forceError: false,
   forceEmpty: false,
   boardWidths: {},
@@ -59,6 +66,12 @@ export function setPreferences(patch: Partial<Preferences>) {
   }
   for (const listener of listeners) listener();
 }
+
+// Menus and pages read role access while drawing, so a change redraws them.
+subscribeRoleAccess(() => {
+  current = { ...getPreferences() };
+  for (const listener of listeners) listener();
+});
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

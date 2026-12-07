@@ -61,8 +61,9 @@ html {
 body {
   background: var(--page-bg);
   color: var(--text-primary);
-  font-size: 15px;
-  line-height: 24px;
+  /* rem, so the text size setting (html font-size) reaches everything. */
+  font-size: 0.9375rem;
+  line-height: 1.6;
 }
 
 ::selection {
@@ -106,7 +107,8 @@ body {
   input,
   select,
   textarea {
-    font-size: 16px;
+    /* Never below 16px, or phones zoom in when a field is tapped. */
+    font-size: max(16px, 1rem);
   }
 }
 
@@ -171,8 +173,8 @@ body {
   .control {
     width: 100%;
     min-width: 0;
-    min-height: 44px;
-    padding: 8px 12px;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
     border: 1px solid var(--border-strong);
     border-radius: 4px;
     background: var(--surface);

@@ -1,5 +1,12 @@
 "use client";
-import { Check, CircleAlert, Download, Eye, Upload } from "lucide-react";
+import {
+  Check,
+  CircleAlert,
+  Download,
+  Eye,
+  FileArchive,
+  Upload,
+} from "lucide-react";
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
@@ -10,7 +17,7 @@ import type { CrmDocument, ServiceCase, VisaType } from "@/data/types";
 import { cn, formatDate } from "@/lib/format";
 import { UploadDialog } from "./document-dialogs";
 import { DocumentDialog } from "./document-panel";
-import { currentVersion, download } from "./files";
+import { currentVersion, download, downloadZip } from "./files";
 import { checklist, type RequirementRow, summarise } from "./model";
 
 export function DocumentProgress({
@@ -56,15 +63,29 @@ export function CaseDocuments({
   types,
   documents,
   readOnly,
+  clientName,
 }: {
   item: ServiceCase;
   types: VisaType[];
   documents: CrmDocument[];
   readOnly?: boolean;
+  /** Names the zip of all files. */
+  clientName?: string;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [uploading, setUploading] = useState<string | null>(null);
   const [openId, setOpenId] = useState("");
+  const [zipping, setZipping] = useState(false);
+  const files = documents.filter((d) => d.caseId === item.id);
+  const zipAll = () => {
+    setZipping(true);
+    void downloadZip(
+      files,
+      [clientName, visaLabels[item.category], "documents"]
+        .filter(Boolean)
+        .join(" - "),
+    ).finally(() => setZipping(false));
+  };
   const rows = checklist(item, types, documents);
   const summary = summarise(rows);
   const requirements = rows.map((r) => r.requirement);
@@ -119,9 +140,9 @@ export function CaseDocuments({
         ) : (
           <span className="font-semibold">{title}</span>
         )}
-        <span className="block text-[13px] text-ink-2">
+        <span className="block text-[0.8125rem] text-ink-2">
           {doc
-            ? `${currentVersion(doc).fileName}, version ${currentVersion(doc).n}, ${formatDate(doc.uploadedAt)} by ${doc.uploadedBy}`
+            ? `${doc.category}: ${currentVersion(doc).fileName}, version ${currentVersion(doc).n}, ${formatDate(doc.uploadedAt)} by ${doc.uploadedBy}`
             : extra.required
               ? "Required, not yet received"
               : "Optional"}
@@ -180,23 +201,35 @@ export function CaseDocuments({
             ]}
           />
         </div>
-        {readOnly ? null : (
-          <Button
-            variant="primary"
-            icon={Upload}
-            onClick={() => setUploading("")}
-          >
-            Upload document
-          </Button>
-        )}
+        <span className="flex flex-wrap gap-2">
+          {files.length ? (
+            <Button
+              icon={FileArchive}
+              loading={zipping}
+              onClick={zipAll}
+              title="One zip file, with a folder for each category"
+            >
+              Download all ({files.length}) as zip
+            </Button>
+          ) : null}
+          {readOnly ? null : (
+            <Button
+              variant="primary"
+              icon={Upload}
+              onClick={() => setUploading("")}
+            >
+              Upload document
+            </Button>
+          )}
+        </span>
       </div>
       {outstanding.length ? (
-        <p className="text-[13px]">
+        <p className="text-[0.8125rem]">
           <b>Still needed from the client:</b>{" "}
           {outstanding.map((r) => r.requirement.label).join(", ")}.
         </p>
       ) : (
-        <p className="text-[13px] text-success">
+        <p className="text-[0.8125rem] text-success">
           Nothing outstanding on the required list.
         </p>
       )}

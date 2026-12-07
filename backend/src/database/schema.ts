@@ -441,18 +441,61 @@ export const assessments = pgTable("assessments", {
 
 // --- Inbox ------------------------------------------------------------------
 
-export const conversations = pgTable("conversations", {
-  id: id(),
-  leadId: text("lead_id").references(() => leads.id),
-  name: text("name").notNull(),
-  channel: text("channel").notNull(),
-  aiState: text("ai_state").notNull().default("paused"),
-  unread: integer("unread").notNull().default(0),
-  needsReply: boolean("needs_reply").notNull().default(false),
-  lastAt: stamp("last_at"),
-  windowNote: text("window_note"),
-  summary: jsonb("summary").$type<Record<string, unknown>>(),
-});
+/**
+ * One WhatsApp number or Facebook page the company uses. The access key is
+ * stored encrypted and never returned; `memberIds` are the staff who may read
+ * and reply to its conversations.
+ */
+export const channelAccounts = pgTable(
+  "channel_accounts",
+  {
+    id: id(),
+    channel: text("channel").notNull(),
+    name: text("name").notNull(),
+    /** WhatsApp phone number id, or Facebook page id. */
+    externalId: text("external_id").notNull(),
+    /** What Meta calls it: the phone number, or the page name. */
+    display: text("display"),
+    tokenEncrypted: text("token_encrypted").notNull(),
+    tokenHint: text("token_hint").notNull(),
+    status: text("status").notNull().default("Active"),
+    memberIds: list<string>("member_ids"),
+    checkedAt: time("checked_at"),
+    createdAt: stamp("created_at"),
+    createdBy: text("created_by").notNull(),
+  },
+  (t) => [uniqueIndex("channel_accounts_external_key").on(t.channel, t.externalId)],
+);
+
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: id(),
+    leadId: text("lead_id").references(() => leads.id),
+    name: text("name").notNull(),
+    channel: text("channel").notNull(),
+    aiState: text("ai_state").notNull().default("paused"),
+    unread: integer("unread").notNull().default(0),
+    needsReply: boolean("needs_reply").notNull().default(false),
+    lastAt: stamp("last_at"),
+    windowNote: text("window_note"),
+    summary: jsonb("summary").$type<Record<string, unknown>>(),
+    /** The other side's address on the channel: a phone number or page-scoped id. */
+    externalRef: text("external_ref"),
+    /** When the person last wrote to us. Replies are free for 24 hours after. */
+    customerLastAt: time("customer_last_at"),
+    /** The company number or page this conversation runs through. */
+    accountId: text("account_id").references(() => channelAccounts.id),
+  },
+  (t) => [
+    // The same person writing to two of our numbers is two conversations.
+    uniqueIndex("conversations_external_idx").on(
+      t.channel,
+      t.accountId,
+      t.externalRef,
+    ),
+  ],
+);
 
 export const messages = pgTable(
   "messages",
@@ -467,8 +510,13 @@ export const messages = pgTable(
     at: stamp("at"),
     delivery: text("delivery"),
     sourceIds: list<string>("source_ids"),
+    /** The channel's own id for this message, so a repeat is recognised. */
+    externalId: text("external_id"),
   },
-  (t) => [index("messages_conversation_idx").on(t.conversationId, t.at)],
+  (t) => [
+    index("messages_conversation_idx").on(t.conversationId, t.at),
+    uniqueIndex("messages_external_idx").on(t.externalId),
+  ],
 );
 
 export const handoffs = pgTable("handoffs", {
@@ -672,3 +720,49 @@ export const answers = pgTable("answer_samples", {
   rating: text("rating"),
   comment: text("comment"),
 });
+
+// --- Client portal ----------------------------------------------------------
+
+/**
+ * A client's own sign-in to see how their applications are progressing.
+ * Kept apart from staff accounts: a portal session can never reach a staff route.
+ */
+export const portalAccounts = pgTable(
+  "portal_accounts",
+  {
+    id: id(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => clients.id),
+    email: text("email").notNull(),
+    passwordHash: text("password_hash"),
+    /** Invited (no password yet), Active or Disabled. */
+    status: text("status").notNull().default("Invited"),
+    inviteHash: text("invite_hash"),
+    inviteExpiresAt: time("invite_expires_at"),
+    failedLogins: integer("failed_logins").notNull().default(0),
+    lockedUntil: time("locked_until"),
+    lastLogin: time("last_login"),
+    createdAt: stamp("created_at"),
+    createdBy: text("created_by").notNull(),
+  },
+  (t) => [
+    uniqueIndex("portal_accounts_client_key").on(t.clientId),
+    uniqueIndex("portal_accounts_email_key").on(t.email),
+  ],
+);
+
+export const portalSessions = pgTable(
+  "portal_sessions",
+  {
+    id: id(),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => portalAccounts.id),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: stamp("created_at"),
+    expiresAt: time("expires_at").notNull(),
+    revokedAt: time("revoked_at"),
+  },
+  (t) => [index("portal_sessions_account_idx").on(t.accountId)],
+);

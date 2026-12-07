@@ -53,7 +53,7 @@ export function MonthGrid({
           .filter(([, items]) => items.length)
           .map(([day, items]) => (
             <li key={day}>
-              <p className="text-[13px] font-bold">
+              <p className="text-[0.8125rem] font-bold">
                 {new Intl.DateTimeFormat("en-GB", {
                   weekday: "short",
                   day: "numeric",

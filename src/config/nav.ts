@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookOpen,
+  BookOpenCheck,
   Bot,
   CalendarDays,
   CreditCard,
@@ -16,6 +17,7 @@ import {
   ReceiptText,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   SquareCheckBig,
   UserCheck,
   UserCog,
@@ -93,7 +95,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
     items: [
       item("Clients", "/clients", UserCheck, "clients", "clientAlerts"),
       item("Visa cases", "/applications", FileText, "applications"),
-      item("Documents", "/documents", FolderOpen, "applications"),
+      item("All client files", "/documents", FolderOpen, "applications"),
       item("Visa requirements", "/clients/requirements", ListChecks, "clients"),
     ],
   },
@@ -145,10 +147,20 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: "Admin",
     items: [
+      item(
+        "Configuration",
+        "/admin/configuration",
+        SlidersHorizontal,
+        "settings",
+      ),
       item("Team & access", "/admin/team", UserCog, "team", "pendingAccess"),
       item("Audit log", "/admin/audit", ShieldCheck, "audit"),
       item("Settings", "/admin/settings", Settings, "settings"),
     ],
+  },
+  {
+    title: "Help",
+    items: [item("How to use", "/guide", BookOpenCheck, "self")],
   },
 ];
 
@@ -171,3 +183,97 @@ export function moduleForPath(path: string): ModuleKey {
     .sort((a, b) => b[0].length - a[0].length)[0];
   return hit ? hit[1] : "self";
 }
+
+/** Every page, in menu order. */
+export const pages = navGroups.flatMap((g) => g.items);
+
+/**
+ * What the menu shows: a few sections instead of every page. A section with
+ * more than one page shows the others as tabs at the top of the page.
+ */
+export interface NavSection {
+  label: string;
+  /** Shorter name for the phone tab bar. */
+  short: string;
+  icon: LucideIcon;
+  /** Its pages, in tab order. The link opens the first one the user may see. */
+  hrefs: string[];
+  /** Other paths that belong here, such as record pages not in the menu. */
+  also?: string[];
+}
+
+export const navSections: NavSection[] = [
+  { label: "Overview", short: "Home", icon: Home, hrefs: ["/"] },
+  {
+    label: "Inbox",
+    short: "Inbox",
+    icon: MessageSquare,
+    hrefs: ["/inbox", "/handoffs"],
+  },
+  {
+    label: "Tasks & appointments",
+    short: "Tasks",
+    icon: SquareCheckBig,
+    hrefs: ["/tasks", "/appointments"],
+  },
+  {
+    label: "Leads",
+    short: "Leads",
+    icon: Users,
+    hrefs: ["/leads"],
+    also: ["/contacts"],
+  },
+  {
+    label: "Clients",
+    short: "Clients",
+    icon: UserCheck,
+    hrefs: ["/clients", "/applications", "/documents"],
+  },
+  {
+    label: "Money",
+    short: "Money",
+    icon: Wallet,
+    hrefs: [
+      "/finance",
+      "/finance/invoices",
+      "/finance/payments",
+      "/finance/expenses",
+    ],
+    also: ["/finance"],
+  },
+  { label: "Reports", short: "Reports", icon: PieChart, hrefs: ["/reports"] },
+];
+
+/** Setting-up and checking pages, kept out of the way of daily work. */
+export const setupSection: NavSection = {
+  label: "Settings & admin",
+  short: "Settings",
+  icon: Settings,
+  hrefs: [
+    "/admin/configuration",
+    "/admin/team",
+    "/admin/settings",
+    "/clients/requirements",
+    "/knowledge",
+    "/chatbot",
+    "/integrations",
+    "/admin/audit",
+  ],
+  also: ["/admin"],
+};
+
+/** The guide, open to everyone. */
+export const helpSection: NavSection = {
+  label: "How to use",
+  short: "Help",
+  icon: BookOpenCheck,
+  hrefs: ["/guide"],
+};
+
+/** Tab names, where the page name would repeat the section name. */
+export const tabLabels: Record<string, string> = {
+  "/inbox": "Messages",
+  "/finance": "Summary",
+  "/clients": "Clients",
+  "/admin/team": "Team & access",
+};

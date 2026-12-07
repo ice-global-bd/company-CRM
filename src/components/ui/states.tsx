@@ -36,7 +36,9 @@ function Message({
     <div className="flex flex-col items-center gap-2 rounded-card bg-surface px-4 py-10 text-center shadow-card">
       <Icon className="size-8 text-navy" aria-hidden />
       <p className="text-lg font-bold">{title}</p>
-      {text ? <p className="max-w-md text-[14px] text-ink-2">{text}</p> : null}
+      {text ? (
+        <p className="max-w-md text-[0.875rem] text-ink-2">{text}</p>
+      ) : null}
       {children}
     </div>
   );

@@ -37,7 +37,7 @@ export function NotificationList({
                   <Link
                     href={n.href}
                     className={cn(
-                      "block text-[14px] hover:underline",
+                      "block text-[0.875rem] hover:underline",
                       !n.read && "font-semibold",
                     )}
                   >

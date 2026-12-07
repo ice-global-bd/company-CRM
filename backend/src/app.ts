@@ -25,11 +25,21 @@ import {
 } from "./integration/api-clients.js";
 import { ApiKeyGuard } from "./integration/api-key.guard.js";
 import { InboundController } from "./integration/inbound.controller.js";
+import { ChannelsController } from "./messaging/channels.controller.js";
+import { ChannelsService } from "./messaging/channels.service.js";
+import { MessagingService } from "./messaging/messaging.service.js";
+import { WebhookController } from "./messaging/webhook.controller.js";
+import {
+  PortalAdminController,
+  PortalController,
+} from "./portal/portal.controller.js";
+import { PortalService } from "./portal/portal.service.js";
 import { ReportsController } from "./reports/reports.controller.js";
 import { peopleResources } from "./resources/definitions/people.js";
 import { workResources } from "./resources/definitions/work.js";
 import { resourceController } from "./resources/resource.controller.js";
 import { ResourceService } from "./resources/resource.service.js";
+import { ConfigController } from "./system/config.controller.js";
 import { SystemController } from "./system/system.controller.js";
 import { TeamController, userResource } from "./team/team.js";
 import { WorkflowsController } from "./workflows/workflows.controller.js";
@@ -52,6 +62,7 @@ class AppModule {
       controllers: [
         AuthController,
         SystemController,
+        ConfigController,
         TeamController,
         WorkflowsController,
         DocumentsController,
@@ -59,6 +70,10 @@ class AppModule {
         ReportsController,
         ApiClientsController,
         InboundController,
+        WebhookController,
+        ChannelsController,
+        PortalController,
+        PortalAdminController,
         ...resources.map(resourceController),
       ],
       providers: [
@@ -73,6 +88,9 @@ class AppModule {
         AuthService,
         ResourceService,
         FinanceService,
+        PortalService,
+        MessagingService,
+        ChannelsService,
         ApiKeyGuard,
       ],
     };
@@ -86,7 +104,8 @@ export async function createApp(
 ): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(
     AppModule.forRoot(env, database),
-    options.quiet ? { logger: ["error"] } : {},
+    // The raw bytes are kept so Meta's signature can be checked.
+    { rawBody: true, ...(options.quiet ? { logger: ["error" as const] } : {}) },
   );
   if (env.trustProxy) app.set("trust proxy", env.trustProxy);
   app.use(helmet({ contentSecurityPolicy: env.swagger ? false : undefined }));

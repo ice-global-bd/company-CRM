@@ -1,0 +1,669 @@
+{
+  "overview": {
+    "src": "/guide/overview.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The Overview page with the menu, top bar and today's work",
+    "marks": [
+      {
+        "x": 0,
+        "y": 10,
+        "w": 19.3,
+        "h": 90,
+        "label": "The menu. Click a part of the CRM to open it."
+      },
+      {
+        "x": 20.8,
+        "y": 1.7,
+        "w": 32.8,
+        "h": 5.5,
+        "label": "Search for any person, case or page (Ctrl + K)."
+      },
+      {
+        "x": 74.5,
+        "y": 1.9,
+        "w": 7.5,
+        "h": 5,
+        "label": "Add a lead, task, appointment or bill from any page."
+      },
+      {
+        "x": 68.1,
+        "y": 2.2,
+        "w": 2.6,
+        "h": 4.5,
+        "label": "Make the text bigger or smaller."
+      },
+      {
+        "x": 82.6,
+        "y": 2.2,
+        "w": 2.6,
+        "h": 4.5,
+        "label": "Alerts, such as a new message or a late bill."
+      },
+      {
+        "x": 21.7,
+        "y": 22.1,
+        "w": 37.4,
+        "h": 51.3,
+        "label": "Start here each morning: what needs doing today."
+      },
+      {
+        "x": 60.2,
+        "y": 22.1,
+        "w": 37.4,
+        "h": 55.7,
+        "label": "Today's appointments, in time order."
+      },
+      {
+        "x": 0.9,
+        "y": 86.5,
+        "w": 17.6,
+        "h": 5.5,
+        "label": "This guide, whenever you need it."
+      }
+    ]
+  },
+  "text-size": {
+    "src": "/guide/text-size.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The text size control open below the Aa button",
+    "marks": [
+      {
+        "x": 48.5,
+        "y": 13.6,
+        "w": 3.2,
+        "h": 5.5,
+        "label": "Smaller text."
+      },
+      {
+        "x": 52.3,
+        "y": 13.6,
+        "w": 13.3,
+        "h": 5.5,
+        "label": "Or drag the slider, from 80% to 160%."
+      },
+      {
+        "x": 66.3,
+        "y": 13.6,
+        "w": 3.2,
+        "h": 5.5,
+        "label": "Bigger text."
+      },
+      {
+        "x": 55,
+        "y": 20.1,
+        "w": 7.5,
+        "h": 4.5,
+        "label": "Back to the normal size."
+      }
+    ]
+  },
+  "leads": {
+    "src": "/guide/leads.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The lead board with its columns, filters and an overdue card",
+    "marks": [
+      {
+        "x": 85.1,
+        "y": 13.8,
+        "w": 12.5,
+        "h": 6,
+        "label": "Add a new enquiry."
+      },
+      {
+        "x": 21.7,
+        "y": 37.6,
+        "w": 4.5,
+        "h": 4.5,
+        "label": "Switch between the board and a table."
+      },
+      {
+        "x": 31.1,
+        "y": 37.3,
+        "w": 16.4,
+        "h": 5.3,
+        "label": "Type a name or ID to find a lead."
+      },
+      {
+        "x": 48.1,
+        "y": 37.6,
+        "w": 11.2,
+        "h": 4.5,
+        "label": "Show only one counsellor's leads."
+      },
+      {
+        "x": 59.9,
+        "y": 37.9,
+        "w": 8.8,
+        "h": 4,
+        "label": "More filters: destination, type, source, intake."
+      },
+      {
+        "x": 22.1,
+        "y": 50,
+        "w": 16.7,
+        "h": 15,
+        "label": "Red card: a follow-up is overdue. Deal with these first."
+      },
+      {
+        "x": 40.8,
+        "y": 46.4,
+        "w": 4.8,
+        "h": 2.6,
+        "label": "Each column is a stage. Drag a card to move it on."
+      }
+    ]
+  },
+  "add-lead": {
+    "src": "/guide/add-lead.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The Add new lead form",
+    "marks": [
+      {
+        "x": 23.4,
+        "y": 16.7,
+        "w": 26.1,
+        "h": 11.1,
+        "label": "Write the person's full name."
+      },
+      {
+        "x": 50.6,
+        "y": 16.7,
+        "w": 26.1,
+        "h": 11.1,
+        "label": "A phone number or an email: at least one."
+      },
+      {
+        "x": 23.4,
+        "y": 43.5,
+        "w": 6.2,
+        "h": 5,
+        "label": "What they are asking about: study, work or general."
+      },
+      {
+        "x": 23.4,
+        "y": 71.7,
+        "w": 26.1,
+        "h": 8.6,
+        "label": "Where they heard of us."
+      },
+      {
+        "x": 23.4,
+        "y": 82.3,
+        "w": 26.1,
+        "h": 8.6,
+        "label": "Did they agree to be contacted?"
+      },
+      {
+        "x": 69.9,
+        "y": 88.5,
+        "w": 6.7,
+        "h": 5,
+        "label": "Save. You are warned about a possible duplicate."
+      }
+    ]
+  },
+  "lead-detail": {
+    "src": "/guide/lead-detail.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "A lead's page with its stage, actions and tabs",
+    "marks": [
+      {
+        "x": 83.5,
+        "y": 32.8,
+        "w": 13,
+        "h": 4.5,
+        "label": "Change the stage here."
+      },
+      {
+        "x": 36.7,
+        "y": 42,
+        "w": 7.7,
+        "h": 4.5,
+        "label": "Set a follow-up with a date."
+      },
+      {
+        "x": 30.1,
+        "y": 42,
+        "w": 6,
+        "h": 4.5,
+        "label": "Book an appointment."
+      },
+      {
+        "x": 45,
+        "y": 42,
+        "w": 7.8,
+        "h": 4.5,
+        "label": "Write a note for colleagues."
+      },
+      {
+        "x": 21.7,
+        "y": 48,
+        "w": 5.2,
+        "h": 5.5,
+        "label": "Details, conversations, notes and history are in these tabs."
+      },
+      {
+        "x": 22.8,
+        "y": 80.5,
+        "w": 10.5,
+        "h": 5,
+        "label": "When they decide to go ahead, make them a client."
+      }
+    ]
+  },
+  "client": {
+    "src": "/guide/client.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "A client's profile with visa cases, documents and tabs",
+    "marks": [
+      {
+        "x": 52.9,
+        "y": 27.6,
+        "w": 6.8,
+        "h": 4,
+        "label": "Upload a document for this client."
+      },
+      {
+        "x": 38.7,
+        "y": 40.9,
+        "w": 10.9,
+        "h": 10.2,
+        "label": "Open another visa case."
+      },
+      {
+        "x": 22.8,
+        "y": 40.9,
+        "w": 15.2,
+        "h": 10.2,
+        "label": "A visa case. Click it to see that case."
+      },
+      {
+        "x": 28.4,
+        "y": 63.2,
+        "w": 17.5,
+        "h": 5.5,
+        "label": "Documents still needed are counted here."
+      },
+      {
+        "x": 73.9,
+        "y": 72.8,
+        "w": 13.5,
+        "h": 4.5,
+        "label": "Move the application to its next stage."
+      }
+    ]
+  },
+  "inbox": {
+    "src": "/guide/inbox.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The Inbox with a WhatsApp conversation open",
+    "marks": [
+      {
+        "x": 21.7,
+        "y": 43.9,
+        "w": 20.4,
+        "h": 11.1,
+        "label": "Conversations. Click one to open it."
+      },
+      {
+        "x": 67.1,
+        "y": 34.3,
+        "w": 6.2,
+        "h": 4,
+        "label": "Stop the chatbot answering this person."
+      },
+      {
+        "x": 43.1,
+        "y": 80.5,
+        "w": 30.2,
+        "h": 8.3,
+        "label": "Write your reply here."
+      },
+      {
+        "x": 64,
+        "y": 90.9,
+        "w": 6.9,
+        "h": 4.5,
+        "label": "Tick for a note only staff can see."
+      },
+      {
+        "x": 59.5,
+        "y": 96.5,
+        "w": 13.8,
+        "h": 3.5,
+        "label": "Send. Under the message you will see sent, delivered, read or failed."
+      },
+      {
+        "x": 32.9,
+        "y": 13,
+        "w": 10.4,
+        "h": 5.5,
+        "label": "People who asked for a staff member."
+      }
+    ]
+  },
+  "tasks": {
+    "src": "/guide/tasks.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The task list with its tabs and actions",
+    "marks": [
+      {
+        "x": 86.2,
+        "y": 22.3,
+        "w": 11.4,
+        "h": 5,
+        "label": "Add a follow-up."
+      },
+      {
+        "x": 39.1,
+        "y": 39.2,
+        "w": 7.7,
+        "h": 5.5,
+        "label": "Late tasks. Do these first."
+      },
+      {
+        "x": 29.8,
+        "y": 32,
+        "w": 5.9,
+        "h": 4.5,
+        "label": "See tasks on a calendar."
+      },
+      {
+        "x": 103.6,
+        "y": 62.2,
+        "w": 8,
+        "h": 4,
+        "label": "Say what happened, then the task is done."
+      },
+      {
+        "x": 37,
+        "y": 13,
+        "w": 13,
+        "h": 5.5,
+        "label": "Appointments are in the next tab."
+      }
+    ]
+  },
+  "appointments": {
+    "src": "/guide/appointments.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The appointment calendar for this week",
+    "marks": [
+      {
+        "x": 84.4,
+        "y": 22.3,
+        "w": 13.2,
+        "h": 5,
+        "label": "Book a new appointment."
+      },
+      {
+        "x": 75.6,
+        "y": 48.7,
+        "w": 4.3,
+        "h": 4.5,
+        "label": "Show a day, a week or a month."
+      },
+      {
+        "x": 23.4,
+        "y": 59.1,
+        "w": 16.8,
+        "h": 7,
+        "label": "Click an appointment to confirm, move it, or mark it attended or no-show."
+      },
+      {
+        "x": 21.7,
+        "y": 31.9,
+        "w": 11.2,
+        "h": 4.5,
+        "label": "Show one counsellor's diary."
+      }
+    ]
+  },
+  "money": {
+    "src": "/guide/money.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The Money summary with its tabs and figures",
+    "marks": [
+      {
+        "x": 21.7,
+        "y": 13,
+        "w": 8.6,
+        "h": 5.5,
+        "label": "Money pages are tabs: summary, bills, payments, spending."
+      },
+      {
+        "x": 60.4,
+        "y": 22.5,
+        "w": 9.4,
+        "h": 4.5,
+        "label": "Choose the period."
+      },
+      {
+        "x": 78.5,
+        "y": 22.3,
+        "w": 8.2,
+        "h": 5,
+        "label": "Match payments to the bank statement."
+      },
+      {
+        "x": 59.7,
+        "y": 50.5,
+        "w": 37.9,
+        "h": 12.1,
+        "label": "Click a figure to see the records behind it."
+      },
+      {
+        "x": 22.8,
+        "y": 43.6,
+        "w": 73.6,
+        "h": 2.8,
+        "label": "Plain meanings of the money words."
+      }
+    ]
+  },
+  "bills": {
+    "src": "/guide/bills.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The list of bills and receipts",
+    "marks": [
+      {
+        "x": 89.6,
+        "y": 22.3,
+        "w": 8.1,
+        "h": 5,
+        "label": "Make a new bill."
+      },
+      {
+        "x": 35.3,
+        "y": 50.4,
+        "w": 3.9,
+        "h": 5.5,
+        "label": "Bills past their pay-by date."
+      },
+      {
+        "x": 22.6,
+        "y": 59.7,
+        "w": 21.1,
+        "h": 5.3,
+        "label": "Find a bill by number or client."
+      },
+      {
+        "x": 22.6,
+        "y": 74.2,
+        "w": 7.2,
+        "h": 2.6,
+        "label": "Open a bill to record a payment or print a receipt."
+      }
+    ]
+  },
+  "spending": {
+    "src": "/guide/spending.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The office spending list",
+    "marks": [
+      {
+        "x": 86.6,
+        "y": 22.3,
+        "w": 11.1,
+        "h": 5,
+        "label": "Record a cost, with its proof of payment."
+      },
+      {
+        "x": 53.5,
+        "y": 52.4,
+        "w": 11.9,
+        "h": 4.5,
+        "label": "Show what is waiting for approval."
+      },
+      {
+        "x": 22.6,
+        "y": 73.1,
+        "w": 9.1,
+        "h": 2.6,
+        "label": "Open an item to approve or reject it (not your own)."
+      }
+    ]
+  },
+  "reports": {
+    "src": "/guide/reports.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "The Reports page with its jump links and filters",
+    "marks": [
+      {
+        "x": 21.7,
+        "y": 25.4,
+        "w": 10.8,
+        "h": 4.5,
+        "label": "Jump to a report."
+      },
+      {
+        "x": 70,
+        "y": 15,
+        "w": 9.4,
+        "h": 4.5,
+        "label": "Every report follows these filters."
+      },
+      {
+        "x": 21.7,
+        "y": 33.5,
+        "w": 12.8,
+        "h": 3.5,
+        "label": "Each report has a chart and a table."
+      }
+    ]
+  },
+  "team": {
+    "src": "/guide/team.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "Team & access with the staff list",
+    "marks": [
+      {
+        "x": 88.2,
+        "y": 20.5,
+        "w": 9.4,
+        "h": 5,
+        "label": "Invite a new staff member."
+      },
+      {
+        "x": 26.1,
+        "y": 30.1,
+        "w": 12.9,
+        "h": 5.5,
+        "label": "What each role can do."
+      },
+      {
+        "x": 22.6,
+        "y": 60.4,
+        "w": 5.3,
+        "h": 2.6,
+        "label": "Click a person to change their role or suspend them."
+      },
+      {
+        "x": 21.7,
+        "y": 13,
+        "w": 10.8,
+        "h": 5.5,
+        "label": "Settings & admin pages are tabs."
+      }
+    ]
+  },
+  "configuration": {
+    "src": "/guide/configuration.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "Configuration, Role access, with a choice for each role and area",
+    "marks": [
+      {
+        "x": 21.7,
+        "y": 31.9,
+        "w": 7.7,
+        "h": 5.5,
+        "label": "Role access: what each role may open."
+      },
+      {
+        "x": 64.5,
+        "y": 71.9,
+        "w": 6.9,
+        "h": 4.5,
+        "label": "Choose Full, Limited or No access."
+      },
+      {
+        "x": 27.8,
+        "y": 49.2,
+        "w": 9.3,
+        "h": 5,
+        "label": "Save, with a reason. It applies straight away."
+      },
+      {
+        "x": 44.5,
+        "y": 49.2,
+        "w": 12.2,
+        "h": 5,
+        "label": "Undo every change."
+      },
+      {
+        "x": 29.6,
+        "y": 31.9,
+        "w": 11.5,
+        "h": 5.5,
+        "label": "Which services are set up, and what each needs."
+      }
+    ]
+  },
+  "connections": {
+    "src": "/guide/connections.jpg",
+    "width": 1366,
+    "height": 800,
+    "alt": "Configuration, Connections & keys, with a card for each service",
+    "marks": [
+      {
+        "x": 21.7,
+        "y": 39.5,
+        "w": 76,
+        "h": 10.4,
+        "label": "Keys are set on the server, never typed here."
+      },
+      {
+        "x": 21.7,
+        "y": 59.1,
+        "w": 37.4,
+        "h": 30.5,
+        "label": "Each service: whether it is set up, its settings, and where to get them."
+      }
+    ]
+  }
+}

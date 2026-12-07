@@ -16,7 +16,7 @@ export function DocumentReview({ id }: { id: string }) {
         if (!doc) return <NotFoundState what="Document" />;
         return (
           <>
-            <nav aria-label="Breadcrumb" className="text-[13px]">
+            <nav aria-label="Breadcrumb" className="text-[0.8125rem]">
               <Link
                 href={
                   doc.clientId

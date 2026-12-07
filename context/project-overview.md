@@ -45,11 +45,17 @@ Leads are lightweight enquiries. Clients have started working with us and have a
 
 - Backend (`backend/`): database, authentication, permissions, API, file storage, finance rules.
 
+- Client portal (owner request, 7 December 2026): clients sign in with their own email and
+  password to see each application's milestones (step reached, dates, plain explanation). Staff
+  give access from the client's page and preview exactly what the client sees. Read only, no
+  documents, money or notes. Pages under `/portal` in the same frontend.
+
 ### Out of Scope (until the owner asks)
 - Deployment, third-party connectors, background jobs.
 - Business rules nobody has decided: lead scoring, eligibility, automatic assignment, merging
   duplicates, forecasting.
-- The public website and its chat widget. Student self-service portal. Accounting ledger.
+- The public website and its chat widget. Client uploads, messages or payments through the
+  portal. Accounting ledger.
 
 ## Success Criteria
 

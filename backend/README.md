@@ -77,6 +77,7 @@ connections from this computer only. Do not keep real records under this account
 | `src/finance/` | Invoices, payments, expenses, reconciliation, totals |
 | `src/integration/` | API keys and the routes the website calls |
 | `src/workflows/` | Lead conversion, duplicates, assessment outcome, handoff claim |
+| `src/portal/` | Client portal: client accounts and sessions, what a client sees, staff preview |
 | `src/team/`, `src/reports/`, `src/system/` | Staff accounts; counts and reminders; health, connections, settings |
 | `drizzle/` | Plain SQL migrations |
 
@@ -94,7 +95,7 @@ plus any field as a filter, answering `{ items, total, page, pageSize }`. `pageS
 |---|---|---|
 | Leads | `contacts`, `leads`, `study-profiles`, `work-profiles`, `activities`, `notes` | `leads/:id/convert`, `leads/:id/duplicates` |
 | Clients | `clients`, `cases`, `visa-types`, `assessments`, `sources` | `assessments/:id/outcome` |
-| Documents | `documents` | `POST documents` (multipart, field `file`), `documents/:id/versions`, `.../versions/:n/file`, `.../review`, `.../comments` |
+| Documents | `documents` | `POST documents` (multipart, field `file`), `documents/:id/versions`, `.../versions/:n/file`, `.../review`, `.../comments`, `GET documents/categories` (category names in use) |
 | Daily work | `tasks`, `appointments`, `conversations`, `messages`, `handoffs`, `notifications` | `handoffs/:id/claim`, `reminders` |
 | Finance | `invoices`, `payments`, `expenses`, `statement-lines` | `invoices/:id/issue`, `.../void`, `payments/:id/confirm`, `.../fail`, `.../refund`, `.../reverse`, `expenses/:id/approve`, `.../reject`, `statement-lines/:id/match`, `finance/summary` |
 | Administration | `users`, `audit`, `knowledge`, `answers`, `api-clients`, `events`, `failures` | `users/:id/reset-access`, `api-clients/:id/revoke`, `settings`, `chatbot/settings`, `connections`, `reports/summary`, `health` |
@@ -133,12 +134,97 @@ Writes need an `Idempotency-Key` header, so a retry is not applied twice.
 | PostgreSQL / Supabase | Works by setting `DATABASE_URL`; **not yet tried against a real server** |
 | Supabase Storage | Written; used when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set; **not yet tried** |
 | Email | No connector. Invitation and reset links are returned to the administrator to pass on |
-| WhatsApp, Messenger | No connector. Staff replies are saved and marked `failed` |
+| WhatsApp, Messenger | Written and tested against a pretend Meta server; **not yet tried with real Meta keys**. Off until configured (see below) |
 | Calendar | No connector. Staff confirm appointments by hand |
 | AI assistant, CV reading | No connector |
 | Accounting system | No connector |
 
-Adding keys for the last five does nothing until each connector is written.
+Adding keys for email, calendar, AI and accounting does nothing until each connector is written.
+
+## WhatsApp and Messenger
+
+Both come from one Meta developer app (free to set up). Meta posts each message to this server as it
+happens, and the server saves it. Nothing is read back from Meta later.
+
+**What it does**
+
+- Saves every message to the Inbox. A new person becomes a lead (source `whatsapp` or `messenger`);
+  a WhatsApp number that matches an existing lead's phone joins that lead.
+- Photos and PDF/JPG/PNG/DOCX files are downloaded at once (Meta's links expire) and kept as
+  documents on the lead. Other file types are noted in the message and not saved.
+- Sends staff replies from the Inbox, and follows sent, delivered, read and failed reports.
+- Shows the 24-hour reply window on the conversation. Replies are only sent inside it.
+- Ignores repeated deliveries, and refuses any post that is not signed with the app secret.
+
+**What it does not do**: send message templates (so no first message and no reply after 24 hours;
+the reply is saved and marked "Template only"), pull old chats, or send files.
+
+**Several numbers and pages, each with its own staff**
+
+- Numbers and pages live in `channel_accounts`: name, Meta's id (WhatsApp phone number id or page
+  id), the access key encrypted with `ENCRYPTION_KEY` (AES-256-GCM; only its last four characters
+  are ever returned), on or paused, and `member_ids`, the staff who use it.
+- A message is saved only if it arrives for one of our active numbers or pages; its conversation
+  records which (`conversations.account_id`). The same person writing to two numbers is two
+  conversations. Replies go out from that number or page, with its own key.
+- Counsellors see and answer only conversations on numbers and pages they are given; the owner and
+  operations see all. New-message alerts go to the staff on that number (or owner and operations).
+- Only the owner and system administrator add numbers, replace keys, pause, or choose staff. Each
+  change is in the audit log. A key is checked with Meta before it is saved.
+
+| Route | Who | Does |
+|---|---|---|
+| `GET channels` | integrations, read | Meta app status, numbers and pages (never keys) |
+| `GET channels/mine` | inbox | The numbers and pages this person works on |
+| `POST channels` | owner, sysadmin | Add a number or page (checked with Meta first) |
+| `PATCH channels/:id` | owner, sysadmin | Rename, replace key, pause or turn on, choose staff |
+| `POST channels/:id/check` | owner, sysadmin | Ask Meta again whether the saved key works |
+| `PUT channels/meta-app` | owner, sysadmin | Save the app secret and verify token (encrypted) |
+
+**Setting up**
+
+1. In the Meta developer app, add the WhatsApp and Messenger products and make a System User token.
+2. In the CRM: *Configuration → WhatsApp & Messenger → Enter app values*: the app secret and a
+   verify token (any long text you invent). `META_APP_SECRET` and `META_VERIFY_TOKEN` in
+   `backend/.env` also work and win if set.
+3. In Meta's webhook settings for both products, set the callback address to
+   `https://<your-server>/api/v1/webhooks/meta` and the verify token to the same text.
+   Subscribe WhatsApp to `messages`; subscribe Messenger to `messages`, `messaging_postbacks`,
+   `message_echoes`, `message_deliveries` and `message_reads`.
+4. *Add WhatsApp number* / *Add Facebook page* for each one: name, id and access key; tick its staff.
+5. Meta needs a public HTTPS address, so the server must be deployed first (or use a tunnel while
+   testing on a computer).
+
+`ENCRYPTION_KEY` must not change once keys are saved: they could no longer be read, and would
+have to be entered again. Costs: receiving and replying inside 24 hours is free; templates (not
+built) are charged by Meta.
+
+## Client portal
+
+Clients sign in to see their applications' milestones. Their accounts and sessions are separate
+from staff accounts; a client session cannot open any staff route.
+
+| Who | Route | Does |
+|---|---|---|
+| Client | `POST portal/set-password` | Sets a password from the one-time link (also a reset) |
+| Client | `POST portal/login` | Returns a session token for 14 days |
+| Client | `GET portal/me` | Their own progress: applications, stage, milestones with dates |
+| Client | `POST portal/logout` | Ends the session |
+| Staff (clients, read) | `GET clients/:id/portal` | Access status and exactly what the client sees |
+| Staff (clients, update) | `POST clients/:id/portal/link` | Creates access or a new password link (7 days) for the given email |
+| Staff (clients, update) | `POST clients/:id/portal/disable` | Turns access off and signs the client out |
+
+The link is returned to the staff member to pass on (no email service). What is shown is decided
+in one place, `src/portal/portal.view.ts`; nothing else is sent to a client.
+
+## Configuration page
+
+- `GET /config/role-access`, `PUT /config/role-access` (owner only, reason required): changes
+  from the default role matrix, stored in `settings` under `role-access`, applied by
+  `access/policy.ts` at once and when the server starts. Locked cells (owner on team, settings
+  and audit; everyone on their own profile) are ignored. Recorded in the audit log.
+- `GET /config/status`: which settings are present, as true or false. Secret values are never
+  returned.
 
 ## Deploy (Render + Supabase, free tiers)
 

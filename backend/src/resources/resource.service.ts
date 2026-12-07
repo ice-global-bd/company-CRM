@@ -21,6 +21,7 @@ import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 import { AuditService } from "../audit/audit.service.js";
 import type { Principal } from "../auth/principal.js";
 import { DB, Db, Executor } from "../database/db.js";
+import { MessagingService } from "../messaging/messaging.service.js";
 import type { Context, ResourceDefinition, Row } from "./types.js";
 
 const reserved = new Set(["search", "sort", "direction", "page", "pageSize"]);
@@ -37,10 +38,17 @@ export class ResourceService {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly audit: AuditService,
+    private readonly messaging: MessagingService,
   ) {}
 
   private context(user: Principal, db: Executor = this.db): Context {
-    return { db, user, now: new Date().toISOString() };
+    return {
+      db,
+      user,
+      now: new Date().toISOString(),
+      messaging: this.messaging,
+      later: [],
+    };
   }
 
   private concealed(definition: ResourceDefinition, user: Principal) {
@@ -164,8 +172,10 @@ export class ResourceService {
   }
 
   async create(definition: ResourceDefinition, input: Row, user: Principal) {
-    return this.db.transaction(async (tx) => {
+    let later: (() => Promise<void>)[] = [];
+    const created = await this.db.transaction(async (tx) => {
       const context = this.context(user, tx);
+      later = context.later!;
       const values = definition.beforeCreate
         ? await definition.beforeCreate({ ...input }, context)
         : { ...input };
@@ -184,6 +194,16 @@ export class ResourceService {
       });
       return (await this.shape(definition, [row!], context))[0]!;
     });
+    if (!later.length) return created;
+    // The record is saved. Now the outside call, and the answer shows its result.
+    for (const task of later) await task();
+    const [fresh] = (await this.db
+      .select()
+      .from(definition.table as PgTable)
+      .where(eq(columns(definition).id!, created.id))) as Row[];
+    return (
+      await this.shape(definition, [fresh ?? created], this.context(user))
+    )[0]!;
   }
 
   async update(

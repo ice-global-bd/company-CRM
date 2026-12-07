@@ -19,9 +19,16 @@ export interface Reply {
   headers: Headers;
 }
 
-export async function startApp() {
+export async function startApp(meta: Partial<Env["meta"]> = {}) {
   const dataDir = await mkdtemp(join(tmpdir(), "crm-test-"));
   const env: Env = {
+    meta: {
+      appSecret: "",
+      verifyToken: "",
+      graphUrl: "http://127.0.0.1:9",
+      graphVersion: "v1",
+      ...meta,
+    },
     production: false,
     port: 0,
     corsOrigins: ["http://localhost:3100"],

@@ -19,11 +19,11 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line-2 pb-3 md:pb-4">
       <div className="min-w-0">
-        <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.015em] md:text-2xl md:leading-8">
+        <h1 className="text-[1.3125rem] font-semibold leading-7 tracking-[-0.015em] md:text-2xl md:leading-8">
           {title}
         </h1>
         {subtitle ? (
-          <p className="text-[14px] text-ink-2 max-sm:hidden">{subtitle}</p>
+          <p className="text-[0.875rem] text-ink-2 max-sm:hidden">{subtitle}</p>
         ) : null}
       </div>
       {actions ? (
@@ -55,13 +55,13 @@ export function Card({
     >
       {title || action ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold leading-6">{title}</h2>
+          <h2 className="text-[0.9375rem] font-semibold leading-6">{title}</h2>
           {action}
         </div>
       ) : null}
       {children}
       {footer ? (
-        <div className="mt-3 border-t border-line pt-3 text-[13px] text-ink-2">
+        <div className="mt-3 border-t border-line pt-3 text-[0.8125rem] text-ink-2">
           {footer}
         </div>
       ) : null}
@@ -88,7 +88,7 @@ export function StatCard({
   const alert = tone === "danger" && !!value;
   const body = (
     <>
-      <span className="flex items-center gap-1 text-[13px] text-ink-2">
+      <span className="flex items-center gap-1 text-[0.8125rem] text-ink-2">
         {label}
         {definition ? (
           <span title={definition}>
@@ -99,7 +99,7 @@ export function StatCard({
       </span>
       <span
         className={cn(
-          "block break-words text-[24px] font-semibold leading-8 tracking-[-0.02em] tabular-nums md:text-[28px] md:leading-9",
+          "block break-words text-[1.5rem] font-semibold leading-8 tracking-[-0.02em] tabular-nums md:text-[1.75rem] md:leading-9",
           alert && "text-danger",
         )}
       >
@@ -140,7 +140,7 @@ export function Notice({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 border-l-[3px] border-current px-3 py-2.5 text-[13px]",
+        "flex flex-wrap items-center gap-3 border-l-[3px] border-current px-3 py-2.5 text-[0.8125rem]",
         toneClass[tone],
       )}
     >
@@ -187,7 +187,7 @@ export function Timeline({
             aria-hidden
           />
           <div className="font-medium">{i.title}</div>
-          <div className="text-[13px] text-ink-2">
+          <div className="text-[0.8125rem] text-ink-2">
             {formatDateTime(i.at)}
             {i.meta ? <> · {i.meta}</> : null}
           </div>
@@ -226,7 +226,7 @@ export function Tabs({
           <RadixTabs.Trigger
             key={t.id}
             value={t.id}
-            className="min-h-11 shrink-0 cursor-pointer border-b-[3px] border-transparent px-3 text-[14px] font-semibold text-ink-2 data-[state=active]:border-gold data-[state=active]:text-ink"
+            className="min-h-11 shrink-0 cursor-pointer border-b-[3px] border-transparent px-3 text-[0.875rem] font-semibold text-ink-2 data-[state=active]:border-gold data-[state=active]:text-ink"
           >
             {t.label}
           </RadixTabs.Trigger>
@@ -262,7 +262,7 @@ export function Segmented<T extends string>({
           aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={cn(
-            "min-h-9 cursor-pointer px-3 text-[13px] font-semibold pointer-coarse:min-h-11",
+            "min-h-9 cursor-pointer px-3 text-[0.8125rem] font-semibold pointer-coarse:min-h-11",
             value === id
               ? "bg-brand text-on-brand"
               : "bg-surface text-navy hover:bg-pale",
@@ -290,7 +290,7 @@ export function FilterSelect({
     typeof o === "string" ? ([o, o] as [string, string]) : o,
   );
   return (
-    <label className="inline-flex items-center gap-1.5 text-[13px]">
+    <label className="inline-flex items-center gap-1.5 text-[0.8125rem]">
       <span className="sr-only">{label}</span>
       <select
         value={value}

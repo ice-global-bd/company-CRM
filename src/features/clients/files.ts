@@ -3,6 +3,7 @@ import { isLive } from "@/config/env";
 import { maxFileMb } from "@/config/visa";
 import { crm } from "@/data";
 import type { CrmDocument, DocumentVersion } from "@/data/types";
+import { makeZip, safeName, type ZipEntry } from "@/lib/zip";
 
 export function fileType(name: string): CrmDocument["type"] | null {
   const extension = name.split(".").pop()?.toLowerCase() ?? "";
@@ -106,3 +107,57 @@ export async function download(doc: CrmDocument, version: DocumentVersion) {
 
 export const currentVersion = (doc: CrmDocument) =>
   doc.versions.reduce((a, b) => (b.n > a.n ? b : a));
+
+/**
+ * Downloads the current version of each document in one zip, with a folder
+ * per category. With a backend, every file read is recorded as usual.
+ */
+export async function downloadZip(docs: CrmDocument[], zipName: string) {
+  const entries: ZipEntry[] = [];
+  const used = new Set<string>();
+  let missing = 0;
+  for (const doc of docs) {
+    const version = currentVersion(doc);
+    try {
+      const url = await crm.actions.documentUrl(doc, version, "download");
+      if (!url) {
+        missing++;
+        continue;
+      }
+      const data = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      // Generated demo images are PNG whatever the record says.
+      const fileName =
+        !isLive && !version.url && doc.type === "image"
+          ? version.fileName.replace(/\.jpe?g$/i, ".png")
+          : version.fileName;
+      const extension = fileName.includes(".")
+        ? `.${fileName.split(".").pop()}`
+        : "";
+      const folder = safeName(doc.category || "Other");
+      const base = safeName(doc.name);
+      let path = `${folder}/${base}${extension}`;
+      for (let n = 2; used.has(path.toLowerCase()); n++)
+        path = `${folder}/${base} (${n})${extension}`;
+      used.add(path.toLowerCase());
+      entries.push({ path, data });
+    } catch {
+      missing++;
+    }
+  }
+  if (!entries.length) {
+    toast("None of these documents has a file to download.", true);
+    return 0;
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(makeZip(entries));
+  link.download = `${safeName(zipName)}.zip`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  toast(
+    missing
+      ? `Zip of ${entries.length} files started. ${missing} had no file and were left out.`
+      : `Zip of ${entries.length} files started`,
+    !!missing,
+  );
+  return entries.length;
+}

@@ -15,7 +15,7 @@ import type { ResourceDefinition, Row } from "../resources/types.js";
 
 export class DocumentPatch {
   @OptText() name?: string;
-  @OptText() category?: string;
+  @OptText(60) category?: string;
   @OptText(2000) description?: string;
   @OptText(80) caseId?: string;
   @OptText(80) requirementId?: string;

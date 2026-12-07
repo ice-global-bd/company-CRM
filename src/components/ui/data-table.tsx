@@ -220,7 +220,7 @@ export function DataTable<T extends { id: string }>({
                     checked={c.getIsVisible()}
                     onCheckedChange={(v) => c.toggleVisibility(!!v)}
                     onSelect={(e) => e.preventDefault()}
-                    className="flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 text-[14px] outline-none data-highlighted:bg-pale"
+                    className="flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 text-[0.875rem] outline-none data-highlighted:bg-pale"
                   >
                     <span className="w-4">{c.getIsVisible() ? "✓" : ""}</span>
                     {byId.get(c.id)?.header}
@@ -250,7 +250,7 @@ export function DataTable<T extends { id: string }>({
         </div>
       ) : null}
       {bulkActions && selected.length ? (
-        <div className="flex flex-wrap items-center gap-2 bg-pale px-3 py-2 text-[13px] font-semibold">
+        <div className="flex flex-wrap items-center gap-2 bg-pale px-3 py-2 text-[0.8125rem] font-semibold">
           {selected.length} selected{" "}
           {bulkActions(selected, () => setSelection({}))}
         </div>
@@ -270,7 +270,7 @@ export function DataTable<T extends { id: string }>({
           <div className="hidden max-h-[70vh] overflow-auto md:block">
             <table
               className={cn(
-                "w-full border-collapse text-[13px]",
+                "w-full border-collapse text-[0.8125rem]",
                 fixed && "table-fixed",
               )}
               style={
@@ -281,9 +281,10 @@ export function DataTable<T extends { id: string }>({
               <thead className="sticky top-0 z-10 border-b border-line-2 bg-page">
                 <tr ref={sizing.head}>
                   {bulkActions ? (
-                    <th className="w-10 px-3 py-2">
+                    <th className="w-10 px-3 py-2 align-middle">
                       <input
                         type="checkbox"
+                        className="mx-auto block size-4"
                         aria-label="Select all rows on this page"
                         checked={table.getIsAllPageRowsSelected()}
                         onChange={table.getToggleAllPageRowsSelectedHandler()}
@@ -369,9 +370,10 @@ export function DataTable<T extends { id: string }>({
                     )}
                   >
                     {bulkActions ? (
-                      <td className="px-3 text-center">
+                      <td className="px-3 align-middle">
                         <input
                           type="checkbox"
+                          className="mx-auto block size-4"
                           aria-label="Select row"
                           checked={row.getIsSelected()}
                           onChange={row.getToggleSelectedHandler()}
@@ -448,13 +450,16 @@ export function DataTable<T extends { id: string }>({
                 >
                   <div className="flex items-start gap-2">
                     {bulkActions ? (
-                      <input
-                        type="checkbox"
-                        aria-label="Select row"
-                        checked={row.getIsSelected()}
-                        onChange={row.getToggleSelectedHandler()}
-                        className="mt-1.5 size-5"
-                      />
+                      // Same height as the title button, so both are centred on one line.
+                      <span className="flex min-h-11 shrink-0 items-center">
+                        <input
+                          type="checkbox"
+                          aria-label="Select row"
+                          checked={row.getIsSelected()}
+                          onChange={row.getToggleSelectedHandler()}
+                          className="block size-5"
+                        />
+                      </span>
                     ) : null}
                     <div className="min-w-0 flex-1 font-semibold">
                       {onOpen ? (
@@ -477,7 +482,7 @@ export function DataTable<T extends { id: string }>({
                     </div>
                     {rowActions?.(row.original)}
                   </div>
-                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
+                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.8125rem]">
                     {rest.slice(0, 6).map((cell) => (
                       <div key={cell.id} className="min-w-0 break-words">
                         <dt className="text-xs text-ink-2">
@@ -514,7 +519,7 @@ export function DataTable<T extends { id: string }>({
           </Button>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[13px] text-ink-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[0.8125rem] text-ink-2">
         <span>
           {total} {total === 1 ? "record" : "records"}
           {isLive ? "" : " · Demo data"}

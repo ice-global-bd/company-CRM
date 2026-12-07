@@ -27,7 +27,7 @@ export function BarList({
       {data.map((d) => (
         <li
           key={d.label}
-          className="grid grid-cols-[minmax(90px,38%)_1fr_32px] items-center gap-2 text-[13px]"
+          className="grid grid-cols-[minmax(90px,38%)_1fr_32px] items-center gap-2 text-[0.8125rem]"
         >
           <span className="truncate" title={d.label}>
             {d.label}
@@ -54,7 +54,7 @@ export interface Series {
 }
 
 const colors = { navy: "var(--navy-ink)", gold: "var(--brand-gold)" };
-const tick = { fontSize: 12, fill: "var(--text-secondary)" };
+const tick = { fontSize: "0.75rem", fill: "var(--text-secondary)" };
 
 /** Grouped columns with a table alternative. */
 export function ColumnChart({
@@ -95,7 +95,7 @@ export function ColumnChart({
               }}
             />
             {series.length > 1 ? (
-              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Legend wrapperStyle={{ fontSize: "0.75rem" }} />
             ) : null}
             {series.map((s) => (
               <Bar
@@ -109,7 +109,7 @@ export function ColumnChart({
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <details className="mt-2 text-[13px]">
+      <details className="mt-2 text-[0.8125rem]">
         <summary className="cursor-pointer font-semibold text-navy">
           Show data as a table
         </summary>

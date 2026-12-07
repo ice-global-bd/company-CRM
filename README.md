@@ -141,7 +141,8 @@ This follows the specification's *proposed* permissions. The owner still needs t
 | 🟡 | Some settings pages do not save yet (they say so on screen) |
 | 🟡 | A secure entry point for the website and chatbot exists, but the website does not use it yet |
 | ⬜ | Putting it online |
-| ⬜ | Sending email, WhatsApp or Messenger messages |
+| 🟡 | WhatsApp and Messenger messages arriving in the Inbox and replies going out (built and tested with a pretend Meta; needs your Meta keys and an online server) |
+| ⬜ | Sending email |
 | ⬜ | Calendar, AI assistant and accounting system connections |
 
 The detailed list is in the [progress tracker](context/progress-tracker.md).
@@ -366,6 +367,9 @@ flowchart LR
 
 | Question | Read |
 |---|---|
+| How do I use the CRM day to day? | **How to use** inside the CRM (`/guide`) |
+| How do I add to, change or look after the CRM? | [`docs/maintenance-guide.md`](docs/maintenance-guide.md) |
+| Where are role access, connections and system settings? | **Settings & admin → Configuration** inside the CRM |
 | What is the product and its scope? | [`context/project-overview.md`](context/project-overview.md) |
 | How is it designed? | [`context/architecture.md`](context/architecture.md) |
 | What is done and what is left? | [`context/progress-tracker.md`](context/progress-tracker.md) |

@@ -13,49 +13,36 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, Menu, type MenuItem } from "@/components/ui/overlay";
-import { type BadgeKey, type NavItem, navGroups } from "@/config/nav";
-import { accessFor } from "@/config/roles";
-import { usePreferences } from "@/data/preferences";
+import { pages } from "@/config/nav";
 import { t } from "@/i18n/en";
 import { cn } from "@/lib/format";
+import {
+  type Badges,
+  isActive,
+  type ShownSection,
+  sectionActive,
+  useSections,
+} from "./sections";
+import { TextSizeSlider } from "./text-size";
 import { ThemeChoice } from "./theme";
 import { useInstall } from "./use-install";
 
-type Badges = Partial<Record<BadgeKey, number>>;
+export { isActive };
 
-export const isActive = (path: string, href: string) => {
-  if (href === "/" || href === "/finance") return path === href;
-  if (href === "/leads" && path.startsWith("/contacts")) return true;
-  if (href === "/clients" && path.startsWith("/clients/requirements"))
-    return false;
-  return path === href || path.startsWith(`${href}/`);
-};
-
-const allItems = navGroups.flatMap((g) => g.items);
-/** The first four are shown on phones; wider screens have room for two more. */
+const allItems = pages;
+/** Phone tab bar order; wider screens show two more. */
 const tabOrder = [
-  "/",
-  "/leads",
-  "/clients",
-  "/tasks",
-  "/inbox",
-  "/appointments",
-  "/applications",
-  "/finance",
-  "/reports",
+  "Overview",
+  "Leads",
+  "Clients",
+  "Tasks & appointments",
+  "Inbox",
+  "Money",
 ];
-
-function useAllowed() {
-  const { role } = usePreferences();
-  return (item: NavItem) => accessFor(role, item.module) !== "none";
-}
-
-const shortLabel = (item: NavItem) =>
-  item.href === "/finance" ? "Finance" : (item.label.split(" ")[0] ?? "");
 
 function Count({ value }: { value?: number }) {
   return value ? (
-    <span className="absolute -right-2.5 -top-1 min-w-4 rounded-full bg-red px-1 text-center text-[10px] font-bold leading-4 text-on-brand">
+    <span className="absolute -right-2.5 -top-1 min-w-4 rounded-full bg-red px-1 text-center text-[0.625rem] font-bold leading-4 text-on-brand">
       {value}
     </span>
   ) : null;
@@ -72,7 +59,7 @@ function InstallSection() {
       </p>
       {state === "ready" ? (
         <>
-          <p className="mb-3 text-[13px] text-ink-2">
+          <p className="mb-3 text-[0.8125rem] text-ink-2">
             Opens from your home screen without browser bars.
           </p>
           <Button variant="primary" size="lg" onClick={() => void prompt()}>
@@ -80,7 +67,7 @@ function InstallSection() {
           </Button>
         </>
       ) : (
-        <ul className="mt-1 text-[13px] text-ink-2">
+        <ul className="mt-1 text-[0.8125rem] text-ink-2">
           <li>
             <b>iPhone or iPad:</b> Share button, then “Add to Home Screen”.
           </li>
@@ -102,56 +89,81 @@ function MoreSheet({
   onClose: () => void;
 }) {
   const path = usePathname();
-  const allowed = useAllowed();
+  const { main, setup, help } = useSections(badges);
   const tile =
     "pressable flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl p-2 text-center text-xs font-semibold leading-4";
+  const tiles = (
+    entries: {
+      key: string;
+      href: string;
+      label: string;
+      icon: ShownSection["icon"];
+      count?: number;
+      active: boolean;
+    }[],
+  ) => (
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {entries.map((e) => (
+        <li key={e.key}>
+          <Link
+            href={e.href}
+            onClick={onClose}
+            aria-current={e.active ? "page" : undefined}
+            className={cn(tile, e.active ? "bg-gold text-on-gold" : "bg-page")}
+          >
+            <span className="relative">
+              <e.icon
+                className={cn("size-6", !e.active && "text-navy")}
+                aria-hidden
+              />
+              <Count value={e.count} />
+            </span>
+            {e.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <Dialog open onClose={onClose} title="Menu">
       <div className="app-chrome space-y-5">
-        {navGroups.map((group) => {
-          const items = group.items.filter(allowed);
-          if (!items.length) return null;
-          return (
-            <section key={group.title}>
-              <h3 className="mb-2 text-[13px] font-semibold text-ink">
-                {group.title}
-              </h3>
-              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {items.map((item) => {
-                  const active = isActive(path, item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          tile,
-                          active ? "bg-gold text-on-gold" : "bg-page",
-                        )}
-                      >
-                        <span className="relative">
-                          <item.icon
-                            className={cn("size-6", !active && "text-navy")}
-                            aria-hidden
-                          />
-                          <Count
-                            value={item.badge ? badges[item.badge] : undefined}
-                          />
-                        </span>
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-        })}
         <section>
-          <h3 className="mb-2 text-[13px] font-semibold text-ink">
+          <h3 className="mb-2 text-[0.8125rem] font-semibold text-ink">
+            Daily work
+          </h3>
+          {tiles(
+            [...main, ...(help ? [help] : [])].map((s) => ({
+              key: s.label,
+              href: s.href,
+              label: s.label,
+              icon: s.icon,
+              count: s.count,
+              active: sectionActive(path, s),
+            })),
+          )}
+        </section>
+        {setup ? (
+          <section>
+            <h3 className="mb-2 text-[0.8125rem] font-semibold text-ink">
+              {setup.label}
+            </h3>
+            {tiles(
+              setup.items.map((i) => ({
+                key: i.href,
+                href: i.href,
+                label: i.label,
+                icon: i.icon,
+                count: i.badge ? badges[i.badge] : undefined,
+                active: isActive(path, i.href),
+              })),
+            )}
+          </section>
+        ) : null}
+        <section className="space-y-3">
+          <h3 className="text-[0.8125rem] font-semibold text-ink">
             Appearance
           </h3>
+          <TextSizeSlider />
           <ThemeChoice />
         </section>
         <InstallSection />
@@ -179,15 +191,15 @@ function MoreSheet({
 
 export function BottomTabs({ badges }: { badges: Badges }) {
   const path = usePathname();
-  const allowed = useAllowed();
+  const { main } = useSections(badges);
   const [more, setMore] = useState(false);
   const tabs = tabOrder
-    .map((href) => allItems.find((i) => i.href === href))
-    .filter((i): i is NavItem => !!i && allowed(i))
+    .map((label) => main.find((s) => s.label === label))
+    .filter((s): s is ShownSection => !!s)
     .slice(0, 6);
-  const covered = tabs.some((i) => isActive(path, i.href));
+  const covered = tabs.some((s) => sectionActive(path, s));
   const tab =
-    "pressable flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] font-semibold";
+    "pressable flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold";
   const pill = (active: boolean) =>
     cn(
       "relative flex h-7 w-14 items-center justify-center rounded-full",
@@ -201,10 +213,10 @@ export function BottomTabs({ badges }: { badges: Badges }) {
       >
         <div className="mx-auto flex max-w-3xl px-[env(safe-area-inset-left)] py-1">
           {tabs.map((item, index) => {
-            const active = isActive(path, item.href);
+            const active = sectionActive(path, item);
             return (
               <Link
-                key={item.href}
+                key={item.label}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
@@ -216,12 +228,10 @@ export function BottomTabs({ badges }: { badges: Badges }) {
                 <span className={pill(active)}>
                   <span className="relative">
                     <item.icon className="size-5" aria-hidden />
-                    <Count
-                      value={item.badge ? badges[item.badge] : undefined}
-                    />
+                    <Count value={item.count} />
                   </span>
                 </span>
-                {shortLabel(item)}
+                {item.short}
               </Link>
             );
           })}

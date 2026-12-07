@@ -51,6 +51,46 @@ const matrix: Record<ModuleKey, Access[]> = {
   self: [F, F, F, F, F, F, F],
 };
 
-export function accessFor(role: RoleId, module: ModuleKey): Access {
+export const moduleKeys = Object.keys(matrix) as ModuleKey[];
+
+export function defaultAccess(role: RoleId, module: ModuleKey): Access {
   return matrix[module][roleIds.indexOf(role)] ?? "none";
+}
+
+/** Changes from the defaults, set on the Configuration page. */
+export type RoleAccessChanges = Partial<
+  Record<ModuleKey, Partial<Record<RoleId, Access>>>
+>;
+
+/** Kept in step with the server (`backend/src/access/policy.ts`). */
+export const lockedAccess: Partial<Record<ModuleKey, RoleId[]>> = {
+  team: ["owner"],
+  settings: ["owner"],
+  audit: ["owner"],
+  self: [...roleIds],
+};
+
+export const isLocked = (role: RoleId, module: ModuleKey) =>
+  lockedAccess[module]?.includes(role) ?? false;
+
+let changes: RoleAccessChanges = {};
+const listeners = new Set<() => void>();
+
+/** Applies saved changes; screens showing menus read them again. */
+export function setRoleAccessChanges(next: RoleAccessChanges) {
+  changes = next ?? {};
+  for (const listener of listeners) listener();
+}
+
+export const roleAccessChanges = () => changes;
+
+export function subscribeRoleAccess(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function accessFor(role: RoleId, module: ModuleKey): Access {
+  return changes[module]?.[role] ?? defaultAccess(role, module);
 }

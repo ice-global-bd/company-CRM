@@ -16,7 +16,7 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBearerAuth, ApiConsumes, ApiTags } from "@nestjs/swagger";
-import { and, eq, max } from "drizzle-orm";
+import { and, asc, eq, max } from "drizzle-orm";
 import type { Response } from "express";
 import { assertLead } from "../access/scope.js";
 import { AuditService } from "../audit/audit.service.js";
@@ -43,7 +43,7 @@ class UploadDto {
   @OptText(80) caseId?: string;
   @OptText(80) requirementId?: string;
   @Text() name!: string;
-  @Text() category!: string;
+  @Text(60) category!: string;
   @OptText(2000) description?: string;
   @OptTime() expiresAt?: string;
 }
@@ -99,6 +99,20 @@ export class DocumentsController {
       sha256: sha256(file!.buffer),
       sizeKb: Math.max(1, Math.round(file!.size / 1024)),
     };
+  }
+
+  /**
+   * Every category already given to a document, so staff can reuse each
+   * other's. Only the names, never which client they belong to.
+   */
+  @Require("documents")
+  @Get("categories")
+  async categories() {
+    const rows = await this.db
+      .selectDistinct({ category: documents.category })
+      .from(documents)
+      .orderBy(asc(documents.category));
+    return { categories: rows.map((r) => r.category) };
   }
 
   @Require("documents", "create")

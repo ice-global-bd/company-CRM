@@ -18,6 +18,8 @@ import { Text } from "../common/validation.js";
 import { ENV, Env } from "../config/env.js";
 import { DB, Db } from "../database/db.js";
 import { apiClients, events, failures, settings } from "../database/schema.js";
+import { META_APP_KEY } from "../messaging/channels.service.js";
+import { MessagingService } from "../messaging/messaging.service.js";
 
 class SettingDto {
   @ApiProperty() @IsObject() value!: Record<string, unknown>;
@@ -27,8 +29,6 @@ class SettingDto {
 /** Services still to be connected. Each needs its own connector as well as keys. */
 const pending = [
   ["email", "Email"],
-  ["whatsapp", "WhatsApp"],
-  ["messenger", "Messenger"],
   ["calendar", "Calendar"],
   ["ai", "AI assistant"],
   ["accounting", "Accounting system"],
@@ -42,6 +42,7 @@ export class SystemController {
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
     private readonly audit: AuditService,
+    private readonly messaging: MessagingService,
   ) {}
 
   @Public()
@@ -89,6 +90,16 @@ export class SystemController {
           : "Not configured",
         errors: 0,
       },
+      {
+        id: "whatsapp",
+        name: "WhatsApp",
+        ...(await this.messaging.status("whatsapp")),
+      },
+      {
+        id: "messenger",
+        name: "Messenger",
+        ...(await this.messaging.status("messenger")),
+      },
       ...pending.map(([id, name]) => ({
         id,
         name,
@@ -101,7 +112,10 @@ export class SystemController {
 
   private async read() {
     const rows = await this.db.select().from(settings);
-    return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    // Meta's secrets are encrypted, and still never listed.
+    return Object.fromEntries(
+      rows.filter((r) => r.key !== META_APP_KEY).map((r) => [r.key, r.value]),
+    );
   }
 
   private async write(key: string, body: SettingDto, user: Principal) {
@@ -151,6 +165,10 @@ export class SystemController {
   ) {
     if (key === "chatbot")
       throw new BadRequestException("Use the chatbot settings route.");
+    if (key === "role-access")
+      throw new BadRequestException("Use the role access route.");
+    if (key === META_APP_KEY)
+      throw new BadRequestException("Use the WhatsApp and Messenger route.");
     return this.write(key, body, user);
   }
 

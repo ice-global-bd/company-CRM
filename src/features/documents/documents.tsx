@@ -1,8 +1,8 @@
 "use client";
-import { Download, Eye } from "lucide-react";
+import { Download, Eye, FileArchive } from "lucide-react";
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
-import { IconButton, LinkButton } from "@/components/ui/button";
+import { Button, IconButton, LinkButton } from "@/components/ui/button";
 import { Notice, PageHeader } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { DataState } from "@/components/ui/states";
@@ -11,7 +11,11 @@ import { visaLabels } from "@/config/visa";
 import { useList } from "@/data";
 import type { CrmDocument } from "@/data/types";
 import { DocumentDialog } from "@/features/clients/document-panel";
-import { currentVersion, download } from "@/features/clients/files";
+import {
+  currentVersion,
+  download,
+  downloadZip,
+} from "@/features/clients/files";
 import { documentState, useClientViews } from "@/features/clients/model";
 import { useCanOpenDocuments, useScopedLeads } from "@/features/shared/lookups";
 import { formatDate } from "@/lib/format";
@@ -24,11 +28,12 @@ export function Documents() {
   const cases = useList("cases");
   const views = useClientViews();
   const [openId, setOpenId] = useState("");
+  const [zipping, setZipping] = useState(false);
   return (
     <>
       <PageHeader
-        title="Documents"
-        subtitle="All client files. To add one, open the client."
+        title="All client files"
+        subtitle="Every document across all clients you can see. Tick several to download them as one zip. To add one, open the client's Checklist & files tab."
         actions={
           <LinkButton href="/clients" variant="secondary">
             Choose a client
@@ -106,6 +111,28 @@ export function Documents() {
                 rows={visible}
                 columns={columns}
                 onOpen={(d) => setOpenId(d.id)}
+                bulkActions={(selected, clear) => (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon={FileArchive}
+                    loading={zipping}
+                    onClick={() => {
+                      setZipping(true);
+                      const people = new Set(selected.map(client));
+                      void downloadZip(
+                        selected,
+                        people.size === 1
+                          ? `${[...people][0]} - documents`
+                          : "Client documents",
+                      )
+                        .then((n) => n && clear())
+                        .finally(() => setZipping(false));
+                    }}
+                  >
+                    Download as zip
+                  </Button>
+                )}
                 rowActions={(d) => (
                   <span className="inline-flex">
                     <IconButton

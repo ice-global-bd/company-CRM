@@ -53,6 +53,10 @@ The first look read as generic. These rules replace parts of spec 3.2–3.8 and 
 
 Inter 400/500/600/700 with Noto Sans Bengali fallback (`next/font`). Scale: spec 3.2. Sentence case.
 
+Text sizes are in rem, never px (owner request, 6 December 2026): the **Text size** control in the top
+bar and the phone menu sets the root font size from 80% to 160% (`components/shell/text-size.tsx`,
+saved on the device, applied before first paint). Write `text-[0.8125rem]`, not `text-[13px]`.
+
 ## Border Radius
 
 | Context | Radius |
@@ -68,13 +72,23 @@ Own components in `src/components/ui/` on Radix primitives. Preview all of them 
 
 ## Layout Patterns
 
-- Sidebar 264px, collapses to 72px, from 992px up.
+- Sidebar 16.5rem (264px at normal size), collapses to 4.5rem, from 992px up.
+- Menu (owner request, 6 December 2026, "make it easier"): seven sections plus **Settings & admin**
+  at the bottom, instead of twenty pages. A section with several pages shows them as tabs at the
+  top of the page (`navSections` in `config/nav.ts`, `components/shell/sections.tsx`). Its count
+  adds up the counts of its pages. **How to use** (`/guide`, everyone) and **Settings & admin**
+  (first tab: Configuration) sit at the bottom of the menu.
+- Guide text lives in `src/features/guide/content.ts`, one task per topic, plain words. Change it
+  when a screen changes. 18 topics show a real screenshot with numbered boxes and a matching
+  numbered list (`shots.json`, `public/guide/`), retaken with `npm run guide:pictures`.
+- Overview for owner and manager: what needs attention and today's appointments first, four
+  headline figures, then money; less-used panels sit in a closed "More figures" section.
 - Below 992px the CRM behaves like an app (owner request, replaces the spec's off-canvas menu): compact header with back button, bottom tab bar (4 tabs on phones, 6 from 576px) plus "More" menu sheet, floating Create button, safe-area padding.
 - Below 768px dialogs and drawers are bottom sheets with swipe-down to close.
 - Below 576px: lead board shows one stage with stage tabs and sideways swipe; an open inbox thread is full screen. From 576px (unfolded foldables) the inbox has two panes and boards scroll sideways.
 - Installable: `src/app/manifest.ts`, icons in `public/icons/` (made from the official mark on white; needs owner approval). No offline mode.
 - App-like CSS lives in `src/styles/mobile.css`.
-- Top bar 72px (desktop): demo ribbon, search (Ctrl/Cmd+K), Create menu, notifications, user menu.
+- Top bar 72px (desktop): demo ribbon, search (Ctrl/Cmd+K), text size, theme, Create menu, notifications, user menu.
 - Drawer 440px, right side; full screen on phones. (Spec asks "beside content at 1400px+"; currently overlays at all widths — see tracker.)
 - Lead board columns are resizable from 768px up (drag, arrow keys, double-click to reset; 200–560px).
 - Table columns are resizable from 768px up (shared `DataTable`): automatic until first resize; 80–640px; double-click a bar or use Reset column widths.

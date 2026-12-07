@@ -224,7 +224,7 @@ export function ClientList() {
                     aria-selected={category === id}
                     onClick={() => setCategory(id)}
                     className={cn(
-                      "min-h-10 shrink-0 cursor-pointer rounded-control px-3 text-[13px] font-semibold pointer-coarse:min-h-11",
+                      "min-h-10 shrink-0 cursor-pointer rounded-control px-3 text-[0.8125rem] font-semibold pointer-coarse:min-h-11",
                       category === id
                         ? "bg-brand text-on-brand"
                         : "bg-surface shadow-card hover:bg-pale",
@@ -251,7 +251,7 @@ export function ClientList() {
                         >
                           {v.client.fullName}
                         </Link>
-                        <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-x-3 text-[13px]">
+                        <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-x-3 text-[0.8125rem]">
                           {v.alerts.slice(0, 3).map((a) => (
                             <span
                               key={a.text}
@@ -294,7 +294,7 @@ function NextAppointment({ list }: { list: ClientView[] }) {
     .flatMap((v) => (v.appointment ? [{ v, a: v.appointment }] : []))
     .sort((x, y) => x.a.start.localeCompare(y.a.start))[0];
   return next ? (
-    <p className="mt-2 text-[13px] text-ink-2">
+    <p className="mt-2 text-[0.8125rem] text-ink-2">
       Next appointment among these: {next.v.client.fullName},{" "}
       {formatDateTime(next.a.start)}.
     </p>

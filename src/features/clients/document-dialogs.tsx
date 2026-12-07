@@ -6,10 +6,11 @@ import { Notice } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/overlay";
 import { toast, withToast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
-import { acceptedFiles, documentGroups, maxFileMb } from "@/config/visa";
+import { acceptedFiles, maxFileMb } from "@/config/visa";
 import { useAction } from "@/data";
 import type { CrmDocument, ServiceCase, VisaRequirement } from "@/data/types";
 import { fromDhakaInput } from "@/lib/format";
+import { CategoryField } from "./categories";
 import { currentVersion, fileError, fileType } from "./files";
 
 export function FilePicker({
@@ -48,7 +49,7 @@ export function FilePicker({
       {error ? (
         <p
           role="alert"
-          className="mt-1 flex items-center gap-1 text-[13px] text-danger"
+          className="mt-1 flex items-center gap-1 text-[0.8125rem] text-danger"
         >
           <CircleAlert className="size-4" aria-hidden />
           {error}
@@ -131,7 +132,7 @@ export function UploadDialog({
           error={tried ? problem : file ? problem : ""}
         />
         <div className="grid gap-3 md:grid-cols-2">
-          <label className="text-[13px] font-semibold">
+          <label className="text-[0.8125rem] font-semibold">
             Checklist item
             <select
               className="control mt-1 font-normal"
@@ -146,19 +147,11 @@ export function UploadDialog({
               ))}
             </select>
           </label>
-          <label className="text-[13px] font-semibold">
-            Category
-            <select
-              className="control mt-1 font-normal"
-              value={category || wanted?.category || "Other"}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {documentGroups.map((g) => (
-                <option key={g}>{g}</option>
-              ))}
-            </select>
-          </label>
-          <label className="text-[13px] font-semibold">
+          <CategoryField
+            value={category || wanted?.category || "Other"}
+            onChange={setCategory}
+          />
+          <label className="text-[0.8125rem] font-semibold">
             Document name
             <input
               className="control mt-1 font-normal"
@@ -167,7 +160,7 @@ export function UploadDialog({
               placeholder={wanted?.label ?? file?.name ?? ""}
             />
           </label>
-          <label className="text-[13px] font-semibold">
+          <label className="text-[0.8125rem] font-semibold">
             Expiry date{" "}
             <span className="font-normal text-ink-2">(Optional)</span>
             <input
@@ -177,7 +170,7 @@ export function UploadDialog({
               onChange={(e) => setExpires(e.target.value)}
             />
           </label>
-          <label className="text-[13px] font-semibold md:col-span-2">
+          <label className="text-[0.8125rem] font-semibold md:col-span-2">
             Description{" "}
             <span className="font-normal text-ink-2">(Optional)</span>
             <textarea

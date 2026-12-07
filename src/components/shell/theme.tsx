@@ -80,7 +80,7 @@ export function ThemeChoice() {
           aria-pressed={theme === id}
           onClick={() => setPreferences({ theme: id })}
           className={cn(
-            "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl text-[13px] font-semibold",
+            "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl text-[0.8125rem] font-semibold",
             theme === id ? "bg-brand text-on-brand" : "bg-page text-ink",
           )}
         >
