@@ -3,13 +3,14 @@
  * and works out where each numbered marker goes.
  *
  *   npm run build && npm run start          (in another window, port 3100)
- *   node scripts/guide-screenshots.mjs
+ *   node scripts/guide-screenshots.mjs              (every picture)
+ *   npm run guide:pictures -- client inbox         (only these, by id)
  *
  * Writes public/guide/<id>.jpg and src/features/guide/shots.json. Run it again
  * whenever a screen in the guide changes. A marker whose control is not found
  * stops the run and names it, so a renamed button is noticed.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch } from "./cdp.mjs";
@@ -168,7 +169,7 @@ const shots = [
         "A visa case. Click it to see that case.",
       ],
       [
-        { text: "Documents (", css: "main button" },
+        { text: "Checklist & files (", css: "main button" },
         "Documents still needed are counted here.",
       ],
       [
@@ -407,15 +408,21 @@ const press = (q) => `(() => {
 const pct = (n, of) => Math.round((n / of) * 1000) / 10;
 
 const out = join(root, "public", "guide");
+const data = join(root, "src", "features", "guide", "shots.json");
 mkdirSync(out, { recursive: true });
+// Named ids retake only those pictures and keep the others as they are.
+const only = process.argv.slice(2);
+const unknown = only.filter((id) => !shots.some((s) => s.id === id));
+if (unknown.length) throw new Error(`No such picture: ${unknown.join(", ")}`);
+const result =
+  only.length && existsSync(data) ? JSON.parse(readFileSync(data, "utf8")) : {};
 const browser = await launch({ width, height });
-const result = {};
 try {
   await browser.goto(`${base}/`);
   await browser.evaluate(
     `localStorage.setItem("ice-crm-demo", JSON.stringify({ role: "owner", theme: "light", textSize: 100, collapsed: false })); true`,
   );
-  for (const shot of shots) {
+  for (const shot of shots.filter((s) => !only.length || only.includes(s.id))) {
     await browser.goto(base + shot.path);
     await browser.evaluate(settle);
     for (const q of shot.click ?? []) {
@@ -460,8 +467,8 @@ try {
 } finally {
   await browser.close();
 }
-writeFileSync(
-  join(root, "src", "features", "guide", "shots.json"),
-  `${JSON.stringify(result, null, 2)}\n`,
+const ordered = Object.fromEntries(
+  shots.filter((s) => result[s.id]).map((s) => [s.id, result[s.id]]),
 );
+writeFileSync(data, `${JSON.stringify(ordered, null, 2)}\n`);
 console.log("done");

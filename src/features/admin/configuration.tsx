@@ -2,7 +2,9 @@
 /**
  * One place for the technical set-up: who may open what, which services are
  * connected and what each needs, website keys, and how the system is running.
- * Secret values are never typed or shown here; see "Connections & keys".
+ * Server secrets are never typed or shown here; see "Connections & keys".
+ * WhatsApp and Messenger keys are the exception: entered once on their own
+ * tab, stored encrypted by the server, never shown again.
  */
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -12,7 +14,7 @@ import {
   Lock,
   RotateCcw,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, LinkButton } from "@/components/ui/button";
 import {
@@ -36,6 +38,7 @@ import type { RoleAccessView, SystemStatus } from "@/data/adapter/actions";
 import { usePreferences } from "@/data/preferences";
 import type { RoleId } from "@/data/types";
 import { ApiAccess } from "@/features/integrations/integrations";
+import { Channels } from "./channels";
 import { useAccess } from "@/features/shared/lookups";
 import { cn } from "@/lib/format";
 
@@ -320,26 +323,17 @@ const services: Service[] = [
   {
     name: "WhatsApp",
     purpose: "Receives WhatsApp messages in the Inbox and sends replies.",
-    settings: [
-      "META_APP_SECRET",
-      "META_VERIFY_TOKEN",
-      "WHATSAPP_ACCESS_TOKEN",
-      "WHATSAPP_PHONE_NUMBER_ID",
-    ],
+    settings: ["META_APP_SECRET", "META_VERIFY_TOKEN"],
     where:
-      "Meta developer app: App settings (secret), WhatsApp, API Setup (number id), System User (permanent token).",
+      "Numbers, their keys and who uses each are added on the WhatsApp & Messenger tab. The two settings above can be set there too.",
     built: true,
   },
   {
     name: "Facebook Messenger",
     purpose: "Receives page messages in the Inbox and sends replies.",
-    settings: [
-      "META_APP_SECRET",
-      "META_VERIFY_TOKEN",
-      "MESSENGER_PAGE_TOKEN",
-      "MESSENGER_PAGE_ID",
-    ],
-    where: "Meta developer app: Messenger, API Setup (page token and id).",
+    settings: ["META_APP_SECRET", "META_VERIFY_TOKEN"],
+    where:
+      "Pages, their keys and who uses each are added on the WhatsApp & Messenger tab.",
     built: true,
   },
   {
@@ -422,11 +416,12 @@ function Connections() {
   return (
     <div className="space-y-4">
       <Notice>
-        Keys and passwords are <b>not typed on this page</b>. They are set where
-        the server runs (on Render: the service&apos;s Environment page; on a
-        computer: <code>backend/.env</code>), then the server is restarted. That
-        way a secret is never stored in the database or shown in a browser. This
-        page only shows whether each one is present.
+        Server keys and passwords are <b>not typed on this page</b>. They are
+        set where the server runs (on Render: the service&apos;s Environment
+        page; on a computer: <code>backend/.env</code>), then the server is
+        restarted. This page only shows whether each one is present. WhatsApp
+        numbers and Facebook pages are the exception: add them, with their keys,
+        on the <b>WhatsApp &amp; Messenger</b> tab.
       </Notice>
       {isLive ? null : (
         <Notice tone="info">
@@ -594,6 +589,12 @@ function System() {
 
 export function Configuration() {
   const integrations = useAccess("integrations");
+  // A link such as /admin/configuration#channels opens that tab.
+  const [tab, setTab] = useState("access");
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) setTab(id);
+  }, []);
   const links: [string, string, string][] = [
     [
       "Lists, hours, templates, privacy",
@@ -628,10 +629,20 @@ export function Configuration() {
         subtitle="Technical set-up: who may open what, connected services, website keys and how the system is running."
       />
       <Tabs
+        value={tab}
+        onChange={(id) => {
+          setTab(id);
+          window.history.replaceState(null, "", `#${id}`);
+        }}
         items={[
           { id: "access", label: "Role access", content: <RoleAccess /> },
           ...(integrations !== "none"
             ? [
+                {
+                  id: "channels",
+                  label: "WhatsApp & Messenger",
+                  content: <Channels />,
+                },
                 {
                   id: "connections",
                   label: "Connections & keys",

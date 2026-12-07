@@ -441,6 +441,32 @@ export const assessments = pgTable("assessments", {
 
 // --- Inbox ------------------------------------------------------------------
 
+/**
+ * One WhatsApp number or Facebook page the company uses. The access key is
+ * stored encrypted and never returned; `memberIds` are the staff who may read
+ * and reply to its conversations.
+ */
+export const channelAccounts = pgTable(
+  "channel_accounts",
+  {
+    id: id(),
+    channel: text("channel").notNull(),
+    name: text("name").notNull(),
+    /** WhatsApp phone number id, or Facebook page id. */
+    externalId: text("external_id").notNull(),
+    /** What Meta calls it: the phone number, or the page name. */
+    display: text("display"),
+    tokenEncrypted: text("token_encrypted").notNull(),
+    tokenHint: text("token_hint").notNull(),
+    status: text("status").notNull().default("Active"),
+    memberIds: list<string>("member_ids"),
+    checkedAt: time("checked_at"),
+    createdAt: stamp("created_at"),
+    createdBy: text("created_by").notNull(),
+  },
+  (t) => [uniqueIndex("channel_accounts_external_key").on(t.channel, t.externalId)],
+);
+
 export const conversations = pgTable(
   "conversations",
   {
@@ -458,9 +484,16 @@ export const conversations = pgTable(
     externalRef: text("external_ref"),
     /** When the person last wrote to us. Replies are free for 24 hours after. */
     customerLastAt: time("customer_last_at"),
+    /** The company number or page this conversation runs through. */
+    accountId: text("account_id").references(() => channelAccounts.id),
   },
   (t) => [
-    uniqueIndex("conversations_external_idx").on(t.channel, t.externalRef),
+    // The same person writing to two of our numbers is two conversations.
+    uniqueIndex("conversations_external_idx").on(
+      t.channel,
+      t.accountId,
+      t.externalRef,
+    ),
   ],
 );
 
@@ -687,3 +720,49 @@ export const answers = pgTable("answer_samples", {
   rating: text("rating"),
   comment: text("comment"),
 });
+
+// --- Client portal ----------------------------------------------------------
+
+/**
+ * A client's own sign-in to see how their applications are progressing.
+ * Kept apart from staff accounts: a portal session can never reach a staff route.
+ */
+export const portalAccounts = pgTable(
+  "portal_accounts",
+  {
+    id: id(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => clients.id),
+    email: text("email").notNull(),
+    passwordHash: text("password_hash"),
+    /** Invited (no password yet), Active or Disabled. */
+    status: text("status").notNull().default("Invited"),
+    inviteHash: text("invite_hash"),
+    inviteExpiresAt: time("invite_expires_at"),
+    failedLogins: integer("failed_logins").notNull().default(0),
+    lockedUntil: time("locked_until"),
+    lastLogin: time("last_login"),
+    createdAt: stamp("created_at"),
+    createdBy: text("created_by").notNull(),
+  },
+  (t) => [
+    uniqueIndex("portal_accounts_client_key").on(t.clientId),
+    uniqueIndex("portal_accounts_email_key").on(t.email),
+  ],
+);
+
+export const portalSessions = pgTable(
+  "portal_sessions",
+  {
+    id: id(),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => portalAccounts.id),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: stamp("created_at"),
+    expiresAt: time("expires_at").notNull(),
+    revokedAt: time("revoked_at"),
+  },
+  (t) => [index("portal_sessions_account_idx").on(t.accountId)],
+);

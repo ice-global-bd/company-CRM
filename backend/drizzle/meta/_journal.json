@@ -22,6 +22,20 @@
       "when": 1796548914004,
       "tag": "0002_messaging_links",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796635272667,
+      "tag": "0003_client_portal",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796637084676,
+      "tag": "0004_channel_accounts",
+      "breakpoints": true
     }
   ]
 }

@@ -104,6 +104,10 @@ export function apiActions(data: Resources): CrmActions {
       post(`/documents/${doc.id}/comments`, { text }),
     // The server records access itself when the file is fetched.
     recordDocumentAccess: async () => {},
+    documentCategories: () =>
+      api<{ categories: string[] }>("/documents/categories").then(
+        (r) => r.categories,
+      ),
     documentUrl(doc, version, use) {
       const disposition = use === "preview" ? "inline" : "attachment";
       const path = `/documents/${doc.id}/versions/${version.n}/file?disposition=${disposition}`;
@@ -152,6 +156,26 @@ export function apiActions(data: Resources): CrmActions {
         body: { access: changes, reason },
       }),
     systemStatus: () => api<SystemStatus>("/config/status"),
+    portalStatus: (clientId) => api(`/clients/${clientId}/portal`),
+    async portalLink(clientId, email) {
+      const reply = await post<{ token: string; expiresAt: string }>(
+        `/clients/${clientId}/portal/link`,
+        { email },
+      );
+      return {
+        link: `${window.location.origin}/portal/set-password#${reply.token}`,
+        expiresAt: reply.expiresAt,
+      };
+    },
+    portalDisable: (clientId) => post(`/clients/${clientId}/portal/disable`),
+    channels: () => api("/channels"),
+    addChannel: (input) => post("/channels", input),
+    updateChannel: (id, patch) =>
+      api(`/channels/${id}`, { method: "PATCH", body: patch }),
+    checkChannel: (id) => post(`/channels/${id}/check`),
+    saveMetaApp: (input) =>
+      api("/channels/meta-app", { method: "PUT", body: input }),
+    myChannels: () => api("/channels/mine"),
     async rotateApiClient(client) {
       const next = await createApiClient(client.name, client.scopes);
       await post(`/api-clients/${client.id}/revoke`);

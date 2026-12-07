@@ -60,11 +60,28 @@ Last updated: 5 December 2026.
 - [x] Presentation sample data in `src/data/mock/dummy.json` (86 leads, 28 clients, 32 visa cases,
   177 documents, money across seven months); demonstration money totals are added up from it
 - [x] Repository tidied into `docs/`; daily reports started
-- [x] How to use guide (`/guide`, 43 topics, 16 annotated screenshots on 18 topics), maintenance guide (`docs/maintenance-guide.md`) and
+- [x] How to use guide (`/guide`, 46 topics, 16 annotated screenshots on 18 topics), maintenance guide (`docs/maintenance-guide.md`) and
   Configuration page (role access saved and enforced by the server, connection status, website
   keys, system status) (6 December 2026): approved and committed 7 December 2026
 - [x] Simpler layout and a text size control (6 December 2026): approved and committed 7 December 2026. Menu reduced to sections with page tabs, overview reordered,
   lead filters folded, text size 80–160%
+- [x] Document categories and zip download (7 December 2026). Upload and Edit details offer
+  ready-made categories (Personal, University, Payment, …) plus any staff have created, and
+  "+ New category…". Category shown on each file. "Download all as zip" on a client's Documents
+  tab (renamed "Checklist & files") and "Download as zip" for ticked files on the All client files page (renamed from "Documents"); folders per category.
+  New route `GET /documents/categories`; category limited to 60 characters.
+- [x] Several WhatsApp numbers and Facebook pages, each with its own staff (7 December 2026,
+  waiting for the owner's check). *Configuration → WhatsApp & Messenger*: add a number or page
+  with its access key (checked with Meta, stored encrypted, never shown), choose staff, pause,
+  replace key; Meta app secret and verify token can be entered there. Counsellors see and answer
+  only their numbers' conversations. Migration `0004_channel_accounts.sql`; the per-number server
+  settings `WHATSAPP_*` and `MESSENGER_*` are gone. 5 new server tests (53 in all).
+- [x] Client portal (7 December 2026, waiting for the owner's check). Clients sign in with email
+  and password at `/portal` and see each application's milestones, dates and a plain sentence
+  about the current step; nothing else. Staff: **Client portal** tab on the client's page (give
+  access, new password link, turn off, preview as phone or computer). Separate tables
+  `portal_accounts` and `portal_sessions` (migration `0003_client_portal.sql`); client
+  sessions are refused by every staff route. 5 new server tests.
 
 ## In Progress
 

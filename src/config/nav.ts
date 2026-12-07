@@ -95,7 +95,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
     items: [
       item("Clients", "/clients", UserCheck, "clients", "clientAlerts"),
       item("Visa cases", "/applications", FileText, "applications"),
-      item("Documents", "/documents", FolderOpen, "applications"),
+      item("All client files", "/documents", FolderOpen, "applications"),
       item("Visa requirements", "/clients/requirements", ListChecks, "clients"),
     ],
   },

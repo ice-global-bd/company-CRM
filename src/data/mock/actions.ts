@@ -8,10 +8,18 @@ import {
   setRoleAccessChanges,
 } from "@/config/roles";
 import { versionUrl } from "@/features/clients/files";
+import { buildPortalView } from "@/features/portal/build";
 import type { Resource } from "../adapter";
 import type { CrmActions, RoleAccessView } from "../adapter/actions";
 import { getPreferences, setPreferences } from "../preferences";
-import type { CrmDocument, CrmRecords, ResourceName } from "../types";
+import type {
+  CrmDocument,
+  CrmRecords,
+  ChannelAccount,
+  ChannelsView,
+  PortalAccount,
+  ResourceName,
+} from "../types";
 
 type Resources = { [K in ResourceName]: Resource<CrmRecords[K]> };
 
@@ -39,6 +47,88 @@ function demoRoleAccess(): RoleAccessView {
     ),
     changes: getPreferences().roleAccess ?? {},
   };
+}
+
+/**
+ * Demonstration numbers and pages. No key is kept: only its last characters,
+ * as the real server shows them.
+ */
+let demoChannels: ChannelAccount[] | undefined;
+const demoMeta: ChannelsView["meta"] = {
+  appSecret: "missing",
+  verifyToken: "missing",
+  webhookPath: "/api/v1/webhooks/meta",
+};
+
+async function channelList(data: Resources) {
+  if (!demoChannels) {
+    const staff = (await data.users.list()).items.filter(
+      (u) => u.role === "counsellor" && u.status === "Active",
+    );
+    const at = new Date(Date.now() - 20 * 86_400_000).toISOString();
+    const sample = (
+      id: string,
+      channel: ChannelAccount["channel"],
+      name: string,
+      display: string,
+      memberIds: string[],
+    ): ChannelAccount => ({
+      id,
+      channel,
+      name,
+      externalId:
+        id === "ch-1"
+          ? "100000000000001"
+          : id === "ch-2"
+            ? "100000000000002"
+            : "200000000000001",
+      display,
+      tokenHint: "••••DEMO",
+      status: "Active",
+      memberIds,
+      checkedAt: at,
+      createdAt: at,
+      createdBy: "Farhana Rahman",
+    });
+    demoChannels = [
+      sample(
+        "ch-1",
+        "whatsapp",
+        "Main office WhatsApp",
+        "+880 1X00-000001",
+        staff.slice(0, 2).map((u) => u.id),
+      ),
+      sample(
+        "ch-2",
+        "whatsapp",
+        "Student desk WhatsApp",
+        "+880 1X00-000002",
+        staff.slice(1, 3).map((u) => u.id),
+      ),
+      sample(
+        "ch-3",
+        "messenger",
+        "ICE Global Facebook page",
+        "ICE Global",
+        staff.slice(0, 1).map((u) => u.id),
+      ),
+    ];
+  }
+  return demoChannels;
+}
+
+/** Demonstration portal accounts, kept until the page is reloaded. */
+const portalAccounts = new Map<string, PortalAccount>();
+
+/** What a client would see, built from the sample records. */
+export async function demoPortalView(data: Resources, clientId: string) {
+  const client = await data.clients.get(clientId);
+  const [cases, types, users] = await Promise.all([
+    data.cases.list(),
+    data.visaTypes.list(),
+    data.users.list(),
+  ]);
+  return buildPortalView(client, cases.items, types.items, users.items);
 }
 
 export function mockActions(data: Resources): CrmActions {
@@ -218,6 +308,9 @@ export function mockActions(data: Resources): CrmActions {
         comments: [{ at: now(), by: "You", text }, ...doc.comments],
       }),
     recordDocumentAccess: (doc, action) => logged(doc, action),
+    documentCategories: async () => [
+      ...new Set((await data.documents.list()).items.map((d) => d.category)),
+    ],
     documentUrl: async (doc, version) => versionUrl(doc, version),
 
     async refundPayment(payment, amount, reason) {
@@ -295,6 +388,109 @@ export function mockActions(data: Resources): CrmActions {
     },
     async systemStatus() {
       return null;
+    },
+    async portalStatus(clientId) {
+      return {
+        account: portalAccounts.get(clientId) ?? null,
+        view: await demoPortalView(data, clientId),
+      };
+    },
+    async portalLink(clientId, email) {
+      const address = email.trim().toLowerCase();
+      for (const [id, account] of portalAccounts)
+        if (id !== clientId && account.email === address)
+          throw new Error("Another client already signs in with this email.");
+      const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+      const existing = portalAccounts.get(clientId);
+      portalAccounts.set(clientId, {
+        email: address,
+        status: existing?.status === "Active" ? "Active" : "Invited",
+        createdAt: existing?.createdAt ?? now(),
+        createdBy: existing?.createdBy ?? "You",
+        lastLogin: existing?.lastLogin,
+        linkExpiresAt: expiresAt,
+      });
+      return {
+        link: `${window.location.origin}/portal/set-password#demo-${clientId}`,
+        expiresAt,
+      };
+    },
+    async portalDisable(clientId) {
+      const account = portalAccounts.get(clientId);
+      if (account)
+        portalAccounts.set(clientId, {
+          ...account,
+          status: "Disabled",
+          linkExpiresAt: undefined,
+        });
+    },
+    async channels() {
+      return {
+        meta: { ...demoMeta },
+        accounts: structuredClone(await channelList(data)),
+      };
+    },
+    async addChannel(input) {
+      const list = await channelList(data);
+      if (
+        list.some(
+          (a) =>
+            a.channel === input.channel && a.externalId === input.externalId,
+        )
+      )
+        throw new Error(
+          input.channel === "whatsapp"
+            ? "This WhatsApp number is already added."
+            : "This Facebook page is already added.",
+        );
+      const made: ChannelAccount = {
+        id: `ch-${stamp()}`,
+        channel: input.channel,
+        name: input.name.trim(),
+        externalId: input.externalId,
+        display: "Checked with Meta in the real system",
+        tokenHint: `••••${input.token.trim().slice(-4)}`,
+        status: "Active",
+        memberIds: [...new Set(input.memberIds)],
+        checkedAt: now(),
+        createdAt: now(),
+        createdBy: "You",
+      };
+      list.push(made);
+      return structuredClone(made);
+    },
+    async updateChannel(id, patch) {
+      const list = await channelList(data);
+      const account = list.find((a) => a.id === id);
+      if (!account) throw new Error("No such number or page.");
+      if (patch.name) account.name = patch.name.trim();
+      if (patch.token)
+        account.tokenHint = `••••${patch.token.trim().slice(-4)}`;
+      if (patch.status) account.status = patch.status;
+      if (patch.memberIds) account.memberIds = [...new Set(patch.memberIds)];
+      return structuredClone(account);
+    },
+    async checkChannel(id) {
+      const account = (await channelList(data)).find((a) => a.id === id);
+      if (!account) throw new Error("No such number or page.");
+      account.checkedAt = now();
+      return structuredClone(account);
+    },
+    async saveMetaApp(input) {
+      if (input.appSecret) demoMeta.appSecret = "saved";
+      if (input.verifyToken) demoMeta.verifyToken = "saved";
+      return { ...demoMeta };
+    },
+    async myChannels() {
+      return (await channelList(data)).map(
+        ({ id, channel, name, display, status }) => ({
+          id,
+          channel,
+          name,
+          display,
+          status,
+        }),
+      );
     },
     async rotateApiClient(client) {
       await data.apiClients.update(client.id, { masked: "demo_••••••••9C1D" });

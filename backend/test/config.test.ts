@@ -96,7 +96,7 @@ describe("settings status", () => {
   it("says which settings are present without revealing them", async () => {
     const status = expect(await get("/config/status", owner.token), 200);
     assert.equal(status.secrets.META_APP_SECRET, true);
-    assert.equal(status.secrets.WHATSAPP_ACCESS_TOKEN, false);
+    assert.equal(status.secrets.META_VERIFY_TOKEN, false);
     assert.equal(typeof status.database, "string");
     assert.ok(!JSON.stringify(status).includes("secret-for-tests-only"));
   });

@@ -7,7 +7,7 @@
  * paid template. Message templates are not supported yet.
  */
 import { randomUUID } from "node:crypto";
-import { Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { sha256 } from "../auth/crypto.js";
 import { ENV, Env } from "../config/env.js";
@@ -28,6 +28,7 @@ import {
 } from "../database/schema.js";
 import { inspect } from "../documents/file-types.js";
 import { STORAGE, Storage } from "../documents/storage.js";
+import { Account, ChannelsService } from "./channels.service.js";
 
 export type MessagingChannel = "whatsapp" | "messenger";
 
@@ -81,6 +82,8 @@ interface Attachment {
 
 interface Inbound {
   channel: MessagingChannel;
+  /** Our number or page the person wrote to. */
+  account: Account;
   /** Phone number (digits only) or page-scoped id. */
   ref: string;
   name?: string;
@@ -108,26 +111,22 @@ export class MessagingService {
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
     @Inject(STORAGE) private readonly storage: Storage,
+    private readonly channels: ChannelsService,
   ) {}
 
   // --- What is switched on ----------------------------------------------------
 
   /** Receiving needs the app secret, so nobody can post a made-up message. */
   get receiving() {
-    return Boolean(this.env.meta.appSecret);
-  }
-
-  canSend(channel: string) {
-    const { meta } = this.env;
-    if (channel === "whatsapp")
-      return Boolean(meta.whatsappToken && meta.whatsappPhoneId);
-    if (channel === "messenger") return Boolean(meta.pageToken);
-    return false;
+    return Boolean(this.channels.appSecret);
   }
 
   /** For the Connections page. */
   async status(channel: MessagingChannel) {
-    const configured = this.receiving && this.canSend(channel);
+    const active = (await this.channels.list()).filter(
+      (a) => a.channel === channel && a.status === "Active",
+    );
+    const configured = this.receiving && active.length > 0;
     const [last] = await this.db
       .select()
       .from(events)
@@ -143,6 +142,34 @@ export class MessagingService {
       lastEventAt: last?.at,
       errors: failed?.n ?? 0,
     };
+  }
+
+  /**
+   * Asks Meta whether the id and key work together, before they are saved.
+   * Returns what Meta calls the number or page.
+   */
+  async check(channel: MessagingChannel, externalId: string, token: string) {
+    try {
+      const found = await this.graph(
+        channel === "whatsapp"
+          ? `${encodeURIComponent(externalId)}?fields=display_phone_number,verified_name`
+          : `${encodeURIComponent(externalId)}?fields=name`,
+        token,
+      );
+      const display =
+        channel === "whatsapp"
+          ? [found.display_phone_number, found.verified_name]
+              .filter(Boolean)
+              .join(", ")
+          : String(found.name ?? "");
+      return display || externalId;
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof GraphError
+          ? `Meta did not accept this id and key: ${error.message}`
+          : "Meta could not be checked. Try again.",
+      );
+    }
   }
 
   // --- Graph API --------------------------------------------------------------
@@ -211,12 +238,12 @@ export class MessagingService {
         for (const change of asList(entry.changes)) {
           if (change.field !== "messages") continue;
           const value = asObject(change.value);
-          const { whatsappPhoneId } = this.env.meta;
-          if (
-            whatsappPhoneId &&
-            asObject(value.metadata).phone_number_id !== whatsappPhoneId
-          )
-            continue;
+          const account = await this.channels.byExternal(
+            "whatsapp",
+            String(asObject(value.metadata).phone_number_id ?? ""),
+          );
+          // A number that is not ours, or is paused, is ignored.
+          if (!account) continue;
           const names = new Map(
             asList(value.contacts).map((c) => [
               String(c.wa_id),
@@ -224,7 +251,7 @@ export class MessagingService {
             ]),
           );
           for (const message of asList(value.messages)) {
-            const item = this.fromWhatsApp(message, names);
+            const item = this.fromWhatsApp(message, names, account);
             if (item) count(await this.receive(item));
           }
           for (const status of asList(value.statuses)) {
@@ -234,13 +261,16 @@ export class MessagingService {
         }
     } else if (body.object === "page") {
       for (const entry of asList(body.entry)) {
-        const { pageId } = this.env.meta;
-        if (pageId && entry.id !== pageId) continue;
+        const account = await this.channels.byExternal(
+          "messenger",
+          String(entry.id ?? ""),
+        );
+        if (!account) continue;
         for (const event of asList(entry.messaging)) {
-          const item = this.fromMessenger(event);
+          const item = this.fromMessenger(event, account);
           if (item) count(await this.receive(item));
           else if (event.delivery || event.read) {
-            await this.messengerStatus(event);
+            await this.messengerStatus(event, account);
             tally.updates++;
           }
         }
@@ -252,6 +282,7 @@ export class MessagingService {
   private fromWhatsApp(
     message: Obj,
     names: Map<string, string | undefined>,
+    account: Account,
   ): Inbound | undefined {
     const ref = String(message.from ?? "").replace(/\D/g, "");
     if (!ref || !message.id || message.type === "reaction") return undefined;
@@ -306,6 +337,7 @@ export class MessagingService {
     const seconds = Number(message.timestamp);
     return {
       channel: "whatsapp",
+      account,
       ref,
       name: names.get(ref),
       externalId: String(message.id),
@@ -315,7 +347,7 @@ export class MessagingService {
     };
   }
 
-  private fromMessenger(event: Obj): Inbound | undefined {
+  private fromMessenger(event: Obj, account: Account): Inbound | undefined {
     const message = asObject(event.message);
     const postback = asObject(event.postback);
     const echo = message.is_echo === true;
@@ -341,6 +373,7 @@ export class MessagingService {
     const at = Number(event.timestamp);
     return {
       channel: "messenger",
+      account,
       ref,
       externalId: String(id),
       at: new Date(at > 0 ? at : Date.now()).toISOString(),
@@ -351,25 +384,23 @@ export class MessagingService {
   }
 
   /** The person's profile name, if Meta will tell us. Never stops a message being saved. */
-  private async messengerName(ref: string) {
-    if (!this.env.meta.pageToken) return undefined;
+  private async messengerName(ref: string, account: Account) {
     const profile: Obj = await this.graph(
       `${ref}?fields=name`,
-      this.env.meta.pageToken,
+      this.channels.token(account),
     ).catch(() => ({}));
     return typeof profile.name === "string" ? profile.name : undefined;
   }
 
   private async fetchAttachment(item: Inbound, attachment: Attachment) {
-    const { meta } = this.env;
     let url = attachment.source;
     let mime = attachment.mime;
     let token: string | undefined;
     if (item.channel === "whatsapp") {
-      const info = await this.graph(attachment.source, meta.whatsappToken);
+      token = this.channels.token(item.account);
+      const info = await this.graph(attachment.source, token);
       url = String(info.url ?? "");
       mime = String(info.mime_type ?? mime ?? "");
-      token = meta.whatsappToken;
     }
     const data = await this.download(url, token);
     const fromName = attachment.fileName?.split(".").pop()?.toLowerCase();
@@ -424,7 +455,7 @@ export class MessagingService {
     const name =
       item.name ??
       (item.channel === "messenger"
-        ? await this.messengerName(item.ref)
+        ? await this.messengerName(item.ref, item.account)
         : undefined);
 
     const result = await this.db.transaction(async (db) => {
@@ -511,8 +542,8 @@ export class MessagingService {
         if (!wasWaiting)
           await this.alert(
             db,
-            `New ${channelName[item.channel]} message`,
-            place.lead.ownerId,
+            `New ${channelName[item.channel]} message: ${item.account.name}`,
+            item.account.memberIds,
           );
       }
       await db.insert(events).values({
@@ -545,6 +576,7 @@ export class MessagingService {
       .where(
         and(
           eq(conversations.channel, item.channel),
+          eq(conversations.accountId, item.account.id),
           eq(conversations.externalRef, item.ref),
         ),
       );
@@ -573,6 +605,7 @@ export class MessagingService {
       .where(
         and(
           eq(conversations.channel, item.channel),
+          eq(conversations.accountId, item.account.id),
           eq(conversations.externalRef, item.ref),
         ),
       );
@@ -622,6 +655,7 @@ export class MessagingService {
           leadId: lead!.id,
           name: lead!.fullName,
           channel: item.channel,
+          accountId: item.account.id,
           externalRef: item.ref,
           lastAt: item.at,
         })
@@ -680,15 +714,20 @@ export class MessagingService {
     await db.update(leads).set({ lastActivityAt: at }).where(eq(leads.id, leadId));
   }
 
-  /** Alerts carry no names or message text. */
-  private async alert(db: Executor, title: string, owner?: string | null) {
+  /**
+   * Goes to the staff on that number or page, or to the owner and operations
+   * if nobody is. Alerts carry no names or message text.
+   */
+  private async alert(db: Executor, title: string, memberIds: string[]) {
     const recipients = await db
       .select({ id: users.id })
       .from(users)
       .where(
         and(
           eq(users.status, "Active"),
-          owner ? eq(users.id, owner) : inArray(users.role, ["owner", "ops"]),
+          memberIds.length
+            ? inArray(users.id, memberIds)
+            : inArray(users.role, ["owner", "ops"]),
         ),
       );
     if (recipients.length)
@@ -738,7 +777,7 @@ export class MessagingService {
     );
   }
 
-  private async messengerStatus(event: Obj) {
+  private async messengerStatus(event: Obj, account: Account) {
     const delivery = asObject(event.delivery);
     for (const id of Array.isArray(delivery.mids) ? delivery.mids : [])
       await this.setDelivery(String(id), "delivered");
@@ -751,6 +790,7 @@ export class MessagingService {
       .where(
         and(
           eq(conversations.channel, "messenger"),
+          eq(conversations.accountId, account.id),
           eq(conversations.externalRef, ref),
         ),
       );
@@ -805,6 +845,13 @@ export class MessagingService {
       });
     };
 
+    const account = conversation.accountId
+      ? await this.channels.get(conversation.accountId).catch(() => undefined)
+      : undefined;
+    if (account?.status !== "Active")
+      return fail(
+        "this number or page is paused. Ask the owner to turn it back on.",
+      );
     const last = conversation.customerLastAt;
     if (!last || Date.now() - Date.parse(last) > windowMs)
       return fail(
@@ -816,10 +863,10 @@ export class MessagingService {
         `${channelName[channel]} accepts up to ${maxLength[channel]} characters in one message. Split the reply.`,
       );
     try {
-      const { meta } = this.env;
+      const token = this.channels.token(account);
       const sent =
         channel === "whatsapp"
-          ? await this.graph(`${meta.whatsappPhoneId}/messages`, meta.whatsappToken, {
+          ? await this.graph(`${account.externalId}/messages`, token, {
               method: "POST",
               body: JSON.stringify({
                 messaging_product: "whatsapp",
@@ -828,7 +875,7 @@ export class MessagingService {
                 text: { body: message.text },
               }),
             })
-          : await this.graph("me/messages", meta.pageToken, {
+          : await this.graph("me/messages", token, {
               method: "POST",
               body: JSON.stringify({
                 recipient: { id: conversation.externalRef },
@@ -863,7 +910,7 @@ export class MessagingService {
         );
       if (error.code === 190 || error.status === 401)
         return fail(
-          "Meta rejected the access token. The owner needs to renew it.",
+          `Meta rejected the access key for ${account.name}. The owner needs to replace it under Configuration.`,
         );
       return fail(`Meta said: ${error.message}`);
     }

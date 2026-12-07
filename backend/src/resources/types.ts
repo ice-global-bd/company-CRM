@@ -13,7 +13,7 @@ export interface Context {
   user: Principal;
   now: string;
   /** Sends replies on WhatsApp and Messenger. Absent outside the resource engine. */
-  messaging?: Pick<MessagingService, "canSend" | "deliver">;
+  messaging?: Pick<MessagingService, "deliver">;
   /** Work to do once the record is safely saved, such as calling an outside service. */
   later?: (() => Promise<void>)[];
 }

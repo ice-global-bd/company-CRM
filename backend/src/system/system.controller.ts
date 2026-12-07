@@ -18,6 +18,7 @@ import { Text } from "../common/validation.js";
 import { ENV, Env } from "../config/env.js";
 import { DB, Db } from "../database/db.js";
 import { apiClients, events, failures, settings } from "../database/schema.js";
+import { META_APP_KEY } from "../messaging/channels.service.js";
 import { MessagingService } from "../messaging/messaging.service.js";
 
 class SettingDto {
@@ -111,7 +112,10 @@ export class SystemController {
 
   private async read() {
     const rows = await this.db.select().from(settings);
-    return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    // Meta's secrets are encrypted, and still never listed.
+    return Object.fromEntries(
+      rows.filter((r) => r.key !== META_APP_KEY).map((r) => [r.key, r.value]),
+    );
   }
 
   private async write(key: string, body: SettingDto, user: Principal) {
@@ -163,6 +167,8 @@ export class SystemController {
       throw new BadRequestException("Use the chatbot settings route.");
     if (key === "role-access")
       throw new BadRequestException("Use the role access route.");
+    if (key === META_APP_KEY)
+      throw new BadRequestException("Use the WhatsApp and Messenger route.");
     return this.write(key, body, user);
   }
 

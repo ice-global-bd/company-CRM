@@ -32,6 +32,7 @@ import { ENV, Env } from "../config/env.js";
 import { roleIds } from "../config/lists.js";
 import { DB, Db } from "../database/db.js";
 import { settings } from "../database/schema.js";
+import { ChannelsService } from "../messaging/channels.service.js";
 
 export const ROLE_ACCESS_KEY = "role-access";
 
@@ -52,6 +53,7 @@ export class ConfigController implements OnModuleInit {
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
     private readonly audit: AuditService,
+    private readonly channels: ChannelsService,
   ) {}
 
   /** Applies saved role access as soon as the server starts. */
@@ -152,12 +154,9 @@ export class ConfigController implements OnModuleInit {
         DATABASE_URL: set(env.databaseUrl),
         SUPABASE_URL: set(env.supabaseUrl),
         SUPABASE_SERVICE_ROLE_KEY: set(env.supabaseKey),
-        META_APP_SECRET: set(env.meta.appSecret),
-        META_VERIFY_TOKEN: set(env.meta.verifyToken),
-        WHATSAPP_ACCESS_TOKEN: set(env.meta.whatsappToken),
-        WHATSAPP_PHONE_NUMBER_ID: set(env.meta.whatsappPhoneId),
-        MESSENGER_PAGE_TOKEN: set(env.meta.pageToken),
-        MESSENGER_PAGE_ID: set(env.meta.pageId),
+        // Present in the server settings or saved on the WhatsApp & Messenger tab.
+        META_APP_SECRET: set(this.channels.appSecret),
+        META_VERIFY_TOKEN: set(this.channels.verifyToken),
       },
       webhookPath: "/api/v1/webhooks/meta",
       graphVersion: env.meta.graphVersion,

@@ -4,14 +4,13 @@ import { resolve } from "node:path";
 
 /** WhatsApp and Messenger, both reached through Meta's Graph API. */
 export interface MetaEnv {
-  /** Checks that a message really came from Meta. */
+  /**
+   * Checks that a message really came from Meta. Optional here: it can also be
+   * entered on the Configuration page. A value set here wins.
+   */
   appSecret: string;
   /** Echoed back once, when the webhook address is registered with Meta. */
   verifyToken: string;
-  whatsappToken: string;
-  whatsappPhoneId: string;
-  pageToken: string;
-  pageId: string;
   graphUrl: string;
   graphVersion: string;
 }
@@ -59,10 +58,6 @@ export function loadEnv(): Env {
     meta: {
       appSecret: source.META_APP_SECRET ?? "",
       verifyToken: source.META_VERIFY_TOKEN ?? "",
-      whatsappToken: source.WHATSAPP_ACCESS_TOKEN ?? "",
-      whatsappPhoneId: source.WHATSAPP_PHONE_NUMBER_ID ?? "",
-      pageToken: source.MESSENGER_PAGE_TOKEN ?? "",
-      pageId: source.MESSENGER_PAGE_ID ?? "",
       graphUrl: (source.META_GRAPH_URL || "https://graph.facebook.com").replace(
         /\/$/,
         "",

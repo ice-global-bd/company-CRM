@@ -81,6 +81,35 @@
 - `CrmDocument` belongs to a person and, once a client, to a case and optionally a requirement. Replacing adds a version; nothing is overwritten.
 - Reminders are derived on screen (`features/clients/model.ts`). A server must own them later, with the document access log.
 
+## WhatsApp numbers and Facebook pages
+
+- Each number or page is a row in `channel_accounts` with its own access key (encrypted with
+  `ENCRYPTION_KEY`, never returned) and `member_ids`. Conversations carry `account_id`.
+- Inbox visibility: counsellors see conversations on their numbers and pages (plus website chat by
+  the person-record rule); owner and operations see all. Replies are refused from a number the
+  person is not given, and go out with that number's own key.
+- Only owner and system administrator change numbers, keys and staff; every change is audited. The
+  Meta app secret and verify token can come from server settings (wins) or the same screen
+  (encrypted in `settings`, hidden from the general settings route).
+
+## Client portal
+
+- Clients have their own accounts (`portal_accounts`) and sessions (`portal_sessions`), never
+  rows in `users`. A portal token is an opaque `session.secret` checked against the database;
+  it is not a staff token, so every staff route refuses it, and staff tokens mean nothing on
+  `/portal/*`.
+- A client only ever reaches `GET /portal/me`, built from their own client id by
+  `backend/src/portal/portal.view.ts`. That function lists what may be shown (name, counsellor,
+  each application's title, status, stage and milestones with dates). Anything not in it is
+  never sent.
+- Staff routes `/clients/:id/portal` (status and preview, link, disable) follow the clients
+  module's permission and record scope. The preview is the same function's output, drawn by the
+  same component (`src/features/portal/progress.tsx`) as the client's page.
+- No email service: staff get a one-time link (7 days) to pass on; it also serves as password
+  reset. Passwords at least 10 characters; 5 failures lock the account for 15 minutes.
+- Frontend pages `/portal`, `/portal/sign-in`, `/portal/set-password` sit outside the staff
+  shell and keep their session under a different storage key.
+
 ## Invariants
 
 1. Screens import `@/data` hooks only — never fixtures.

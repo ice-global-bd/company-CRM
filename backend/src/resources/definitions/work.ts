@@ -11,9 +11,12 @@ import {
   ownRecordsOnly,
   visibleLeadIds,
 } from "../../access/scope.js";
+import { seesAllChannels } from "../../messaging/channels.service.js";
+import type { Principal } from "../../auth/principal.js";
 import {
   answers,
   appointments,
+  channelAccounts,
   assessments,
   audit,
   conversations,
@@ -234,6 +237,21 @@ const assessmentResource: ResourceDefinition = {
   beforeUpdate: (patch) => ({ ...patch, counsellorOutcome: null }),
 };
 
+/**
+ * Conversations on a WhatsApp number or Facebook page belong to the staff on
+ * that number or page. Owner and operations see all of them. Other
+ * conversations (the website chat) follow the person record, as before.
+ */
+const onMyChannels = (user: Principal) => sql`(
+  ${conversations.accountId} is null
+    and (${conversations.leadId} is null or ${conversations.leadId} in ${visibleLeadIds(user)})
+  or ${conversations.accountId} in (
+    select ${channelAccounts.id} from ${channelAccounts}
+    where ${channelAccounts.memberIds} @> ${JSON.stringify([user.id])}::jsonb))`;
+
+const conversationScope = (user: Principal) =>
+  seesAllChannels(user.role) ? undefined : onMyChannels(user);
+
 const conversationResource: ResourceDefinition = {
   path: "conversations",
   table: conversations,
@@ -243,10 +261,7 @@ const conversationResource: ResourceDefinition = {
   search: ["name"],
   sort: ["lastAt", "desc"],
   auditValues: false,
-  scope: (user) =>
-    ownRecordsOnly(user)
-      ? sql`(${conversations.leadId} is null or ${conversations.leadId} in ${visibleLeadIds(user)})`
-      : undefined,
+  scope: conversationScope,
   async beforeCreate(input, context) {
     await checkOptionalLead(context, input.leadId);
     return { ...input, lastAt: context.now };
@@ -269,11 +284,10 @@ const conversationResource: ResourceDefinition = {
   },
 };
 
-const visibleConversations = (userId: Parameters<typeof visibleLeadIds>[0]) =>
+const visibleConversations = (user: Principal) =>
   sql`${messages.conversationId} in (
     select ${conversations.id} from ${conversations}
-    where ${conversations.leadId} is null
-      or ${conversations.leadId} in ${visibleLeadIds(userId)})`;
+    where ${onMyChannels(user)})`;
 
 const messageResource: ResourceDefinition = {
   path: "messages",
@@ -284,7 +298,7 @@ const messageResource: ResourceDefinition = {
   sort: ["at", "asc"],
   auditValues: false,
   scope: (user) =>
-    ownRecordsOnly(user) ? visibleConversations(user) : undefined,
+    seesAllChannels(user.role) ? undefined : visibleConversations(user),
   async beforeCreate(input, context) {
     const [conversation] = await context.db
       .select()
@@ -292,7 +306,20 @@ const messageResource: ResourceDefinition = {
       .where(eq(conversations.id, input.conversationId));
     if (!conversation)
       throw new BadRequestException("The conversation does not exist.");
-    if (conversation.leadId)
+    if (conversation.accountId) {
+      // Replies go out only from a number or page the person is given.
+      const [account] = await context.db
+        .select()
+        .from(channelAccounts)
+        .where(eq(channelAccounts.id, conversation.accountId));
+      if (
+        !seesAllChannels(context.user.role) &&
+        !account?.memberIds.includes(context.user.id)
+      )
+        throw new ForbiddenException(
+          "You are not given this number or page. Ask the owner.",
+        );
+    } else if (conversation.leadId)
       await assertLead(context.db, context.user, conversation.leadId);
     return {
       ...input,
@@ -308,10 +335,18 @@ const messageResource: ResourceDefinition = {
       .from(conversations)
       .where(eq(conversations.id, row.conversationId));
     // WhatsApp and Messenger replies go out through Meta, once this is saved.
+    // Read inside this transaction: the embedded database has one connection.
+    const [account] = conversation?.accountId
+      ? await context.db
+          .select({ status: channelAccounts.status })
+          .from(channelAccounts)
+          .where(eq(channelAccounts.id, conversation.accountId))
+      : [];
     const sends =
       row.author === "staff" &&
       conversation?.externalRef &&
-      context.messaging?.canSend(conversation.channel);
+      account?.status === "Active" &&
+      context.messaging;
     if (sends) {
       await context.db
         .update(messages)

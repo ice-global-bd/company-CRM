@@ -25,10 +25,6 @@ export async function startApp(meta: Partial<Env["meta"]> = {}) {
     meta: {
       appSecret: "",
       verifyToken: "",
-      whatsappToken: "",
-      whatsappPhoneId: "",
-      pageToken: "",
-      pageId: "",
       graphUrl: "http://127.0.0.1:9",
       graphVersion: "v1",
       ...meta,

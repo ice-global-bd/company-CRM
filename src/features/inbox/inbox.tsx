@@ -1,6 +1,7 @@
 "use client";
 import { ArrowLeft, PanelRight, Paperclip, RotateCw, Send } from "lucide-react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Badge,
@@ -22,7 +23,7 @@ import { DataState, EmptyState } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
 import { channelLabels } from "@/config/lists";
-import { useList, useSave } from "@/data";
+import { crm, useList, useSave } from "@/data";
 import type { Conversation, Lead, Message, Source, Task } from "@/data/types";
 import { LeadDialog } from "@/features/leads/lead-dialog";
 import { useScopedLeads } from "@/features/shared/lookups";
@@ -40,6 +41,21 @@ const templates = [
   "Thank you for contacting us. When is a good time to talk?",
   "আপনার সুবিধাজনক সময় জানাবেন। (ডেমো)",
 ];
+
+/** Which company number or page a conversation came in on. */
+function AccountName({ id }: { id?: string }) {
+  const mine = useQuery({
+    queryKey: ["channels", "mine"],
+    queryFn: () => crm.actions.myChannels(),
+    staleTime: 60_000,
+  });
+  const account = id ? mine.data?.find((a) => a.id === id) : undefined;
+  return account ? (
+    <span className="text-ink-2">
+      via <b className="font-semibold">{account.name}</b>
+    </span>
+  ) : null;
+}
 
 function Bubble({
   m,
@@ -311,6 +327,7 @@ function Thread({
           <p className="truncate font-bold">{c.name}</p>
           <p className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
             <ChannelLabel channel={c.channel} />
+            <AccountName id={c.accountId} />
             <Badge tone={c.aiState === "active" ? "ai" : "neutral"}>
               AI {c.aiState === "active" ? "active" : "paused"}
             </Badge>
@@ -460,12 +477,17 @@ export function Inbox() {
     <>
       <PageHeader
         title="Inbox"
-        subtitle={`Conversations by channel. Replies go through the originating channel.${isLive ? " No channel is connected yet." : " Mock only."}`}
+        subtitle={`Conversations on your WhatsApp numbers, Facebook pages and the website chat. A reply goes out from the number or page the conversation came in on.${isLive ? "" : " Mock only."}`}
       />
       <DataState queries={[conversations, messages, sources, tasks, leads]}>
         {(all, msgs, srcs, taskRows, people) => {
+          // The server already limits number and page conversations to the
+          // staff on them, whoever owns the person record.
           const visible = all.filter(
-            (c) => !c.leadId || people.some((l) => l.id === c.leadId),
+            (c) =>
+              !!c.accountId ||
+              !c.leadId ||
+              people.some((l) => l.id === c.leadId),
           );
           const rows = visible
             .filter(
@@ -551,6 +573,7 @@ export function Inbox() {
                         </span>
                         <span className="flex flex-wrap items-center gap-2 text-xs">
                           <ChannelLabel channel={c.channel} />
+                          <AccountName id={c.accountId} />
                           {c.needsReply ? (
                             <Badge tone="warning">Needs reply</Badge>
                           ) : null}

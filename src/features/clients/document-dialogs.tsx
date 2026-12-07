@@ -6,10 +6,11 @@ import { Notice } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/overlay";
 import { toast, withToast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
-import { acceptedFiles, documentGroups, maxFileMb } from "@/config/visa";
+import { acceptedFiles, maxFileMb } from "@/config/visa";
 import { useAction } from "@/data";
 import type { CrmDocument, ServiceCase, VisaRequirement } from "@/data/types";
 import { fromDhakaInput } from "@/lib/format";
+import { CategoryField } from "./categories";
 import { currentVersion, fileError, fileType } from "./files";
 
 export function FilePicker({
@@ -146,18 +147,10 @@ export function UploadDialog({
               ))}
             </select>
           </label>
-          <label className="text-[0.8125rem] font-semibold">
-            Category
-            <select
-              className="control mt-1 font-normal"
-              value={category || wanted?.category || "Other"}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {documentGroups.map((g) => (
-                <option key={g}>{g}</option>
-              ))}
-            </select>
-          </label>
+          <CategoryField
+            value={category || wanted?.category || "Other"}
+            onChange={setCategory}
+          />
           <label className="text-[0.8125rem] font-semibold">
             Document name
             <input

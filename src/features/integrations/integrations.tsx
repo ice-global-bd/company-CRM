@@ -2,7 +2,7 @@
 import { KeyRound, Plug } from "lucide-react";
 import { useState } from "react";
 import { Badge, ChannelLabel, StatusBadge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, LinkButton } from "@/components/ui/button";
 import {
   Card,
   DetailList,
@@ -344,8 +344,21 @@ export function Integrations() {
     <>
       <PageHeader
         title="Integrations & logs"
-        subtitle="Display only. Nothing is connected."
+        subtitle="How each connection is running, its activity and failures, and the website's API keys."
       />
+      <div className="mb-4">
+        <Notice
+          icon={Plug}
+          action={
+            <LinkButton href="/admin/configuration#channels" size="sm">
+              Open
+            </LinkButton>
+          }
+        >
+          WhatsApp numbers and Facebook pages, their keys and who uses each, are
+          set up under <b>Configuration → WhatsApp &amp; Messenger</b>.
+        </Notice>
+      </div>
       {full ? (
         <Tabs
           items={[

@@ -235,13 +235,53 @@ export const guideTopics: GuideTopic[] = [
     who: leadWorkers,
     summary: "PDF, JPG, PNG and Word (DOCX) files up to 10 MB.",
     steps: [
-      "Open the client and click Upload (or upload against a checklist item on the Documents tab).",
+      "Open the client and click Upload (or upload against a checklist item on the Checklist & files tab).",
+      "Choose a Category such as Personal, University or Payment, so everyone can see what the file is for.",
+      "If none fits, choose + New category… at the bottom of the list, type a name and click Add. Everyone can pick it after that.",
+      "To change a category later, open the document, click Edit details and pick or type another.",
       "To replace a file, use Replace: the earlier version is kept.",
       "A reviewer marks each document Approved, Needs correction or Rejected, with a comment.",
       "Every time someone opens or downloads a file, it is recorded.",
     ],
     notes: [
       "Photos and files sent on WhatsApp or Messenger are added automatically.",
+    ],
+  },
+  {
+    id: "download-all",
+    group: "Clients and visa cases",
+    title: "Downloading all of a client's files at once",
+    who: leadWorkers,
+    summary: "One zip file, with a folder for each category.",
+    steps: [
+      "Open the client and go to the Checklist & files tab.",
+      "Click Download all as zip. The zip is named after the client and has a folder per category, such as University or Payment.",
+      "To pick files from several clients, go to Clients → All client files, tick the files you want and click Download as zip.",
+    ],
+    notes: [
+      "Only the latest version of each document is included.",
+      "Each file in the zip is recorded as downloaded, as with single downloads.",
+    ],
+    link: { href: "/documents", label: "Open All client files" },
+  },
+  {
+    id: "client-portal",
+    group: "Clients and visa cases",
+    title: "Letting a client follow their progress online",
+    who: leadWorkers,
+    summary:
+      "Clients sign in to see each step of their application, so they worry less.",
+    steps: [
+      "Open the client and go to the Client portal tab.",
+      "Click Give portal access, check the client's email and click Create link.",
+      "Copy the link and send it to the client privately, for example on WhatsApp. It works once, for 7 days.",
+      "The client opens it, chooses a password and sees their progress. Later they sign in at the address shown under the link.",
+      "Under What the client sees you get exactly their page; switch between Phone and Computer.",
+      "Forgotten password: click New password link and send the new link. To stop access, click Turn off access.",
+    ],
+    notes: [
+      "The client sees only the steps of each application, the dates, their counsellor's name and a short explanation of the current step. No notes, documents, payments or staff comments.",
+      "The page changes as soon as you move an application to another stage, so keep stages up to date.",
     ],
   },
   {
@@ -267,13 +307,14 @@ export const guideTopics: GuideTopic[] = [
     summary: "Website chat, WhatsApp and Messenger conversations, in one list.",
     steps: [
       "Open Inbox. Conversations waiting for a reply are marked.",
-      "Click one, type your reply and click Send via WhatsApp (or the channel shown).",
+      "Click one, type your reply and click Send via WhatsApp (or the channel shown). It goes out from the number or page shown after via.",
       "Tick Internal note under the reply box to write something only staff can see.",
       "Under the message you can see sent, delivered, read or failed.",
     ],
     notes: [
       "WhatsApp and Messenger only allow free replies within 24 hours of the person's last message. After that the reply is saved but not sent, and the screen explains why.",
       "Take over stops the chatbot answering in that conversation.",
+      "You see the conversations on the WhatsApp numbers and Facebook pages you are given. Ask the owner if one is missing.",
     ],
     link: { href: "/inbox", label: "Open Inbox" },
   },
@@ -523,14 +564,40 @@ export const guideTopics: GuideTopic[] = [
       "Receiving messages and replying within 24 hours is free; Meta charges for templates, which are not built.",
     steps: [
       "Create a Meta Business account and a developer app; add WhatsApp and Messenger.",
-      "Make a permanent System User token with the WhatsApp and pages_messaging permissions.",
-      "Set META_APP_SECRET, META_VERIFY_TOKEN (any long text you invent), WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, MESSENGER_PAGE_TOKEN and MESSENGER_PAGE_ID on the server.",
-      "In Meta's webhook settings paste the webhook address shown on Configuration, Connections & keys, and the same verify token.",
+      "Make a permanent System User token with the whatsapp_business_messaging and pages_messaging permissions.",
+      "Open Configuration, WhatsApp & Messenger. Click Enter app values and type the app secret and a verify token (any long text you invent).",
+      "In Meta's webhook settings paste the webhook address shown there and the same verify token.",
+      "Click Add WhatsApp number (or Add Facebook page): a name, the Phone number ID (or Page ID) and the access key. It is checked with Meta before it is saved.",
+      "Tick the staff who use it. Add as many numbers and pages as you have.",
       "Send a test message to the number or page and check it appears in the Inbox.",
     ],
     notes: [
       "The server must be online with https first; Meta cannot reach a computer at the office.",
+      "Keys are stored encrypted and never shown again; only their last four characters are. To change one, use Replace key.",
     ],
+  },
+  {
+    id: "channel-staff",
+    group: "Connecting outside services",
+    title: "Choosing who uses each WhatsApp number or Facebook page",
+    who: admins,
+    summary:
+      "Each counsellor sees and answers only the conversations on their own numbers and pages.",
+    steps: [
+      "Open Configuration, WhatsApp & Messenger.",
+      "Next to the number or page, click Choose staff, tick the people and click Save.",
+      "One person can have several numbers, and several people can share one number.",
+      "Someone you untick stops seeing that number's conversations at once.",
+      "To stop a number for a while, click Pause; new messages to it are not saved and replies are not sent. Turn on starts it again.",
+    ],
+    notes: [
+      "The owner and operations always see every conversation. A number with nobody ticked is seen only by them.",
+      "A new message alerts the staff on that number, or the owner and operations if nobody is on it.",
+    ],
+    link: {
+      href: "/admin/configuration#channels",
+      label: "Open WhatsApp & Messenger",
+    },
   },
   {
     id: "database",

@@ -89,7 +89,9 @@ Migrations run automatically when the server starts (`DB_AUTO_MIGRATE=true`).
 
 1. Add the settings to `backend/src/config/env.ts` and explain each in `backend/.env.example`.
 2. Write the connector under `backend/src/<service>/`. Keys stay on the server; never send them to
-   the browser or store them in the database.
+   the browser. Keep them in server settings, not the database. The one exception is WhatsApp and
+   Messenger keys (one per number or page, entered by the owner): they are stored encrypted with
+   `ENCRYPTION_KEY` in `channel_accounts` and only their last four characters are returned.
 3. Report it in `backend/src/system/config.controller.ts` (`secrets` shows only *set / not set*)
    and add it to the `services` list in `src/features/admin/configuration.tsx`.
 4. Test it against a pretend server, as `backend/test/messaging.test.ts` does for Meta.
@@ -105,8 +107,43 @@ The guide shows real screenshots with numbered boxes. They are taken from the de
 3. It writes `public/guide/*.jpg` and `src/features/guide/shots.json`. If a button was renamed,
    it stops and names the marker it could not find: change the `text` or `css` in the script.
 
+To retake only some pictures, name them: `npm run guide:pictures -- client inbox`; the others
+are kept as they are.
+
 To add a picture: add an entry to `shots` in the script (page, optional clicks, markers with a
 short instruction each), run it, then set `shot: "<id>"` on the topic in `content.ts`.
+
+### Document categories
+
+- Ready-made categories are `documentGroups` in `src/config/visa.ts`; add or rename them there.
+- Staff can create their own while uploading. There is no separate table: a new category is
+  simply saved on the document, and `GET /documents/categories` lists every name in use so
+  everyone is offered it.
+- To merge two names (for example "Payments" into "Payment"), change the category on the
+  documents through *Edit details*.
+- *Download as zip* is built in the browser (`src/lib/zip.ts`, no extra package). Each file
+  is fetched through the normal file route, so every file is still logged.
+
+### Client portal
+
+- What clients see is built in `backend/src/portal/portal.view.ts`, with a copy for the
+  demonstration in `src/features/portal/build.ts`; keep the two in step. To show something new,
+  add it there and to `PortalView` in `src/data/types/index.ts`, then draw it in
+  `src/features/portal/progress.tsx`. Never add notes, documents or money without the owner's
+  agreement: clients see this page.
+- The sentence explaining each step is in `explained` in `progress.tsx`. A new stage name with
+  no sentence gets a general one; add a sentence when you add a stage.
+- Staff preview the page from the client's **Client portal** tab; it uses the same component.
+- Client pages are under `src/app/portal/`; they do not use the staff menu or sign-in.
+
+### WhatsApp numbers and Facebook pages
+
+- Added, keyed, paused and given to staff on *Configuration → WhatsApp & Messenger* (owner and
+  system administrator). Code: `backend/src/messaging/channels.*.ts`, screen
+  `src/features/admin/channels.tsx`.
+- Who sees a conversation: `onMyChannels` in `backend/src/resources/definitions/work.ts`. Owner and
+  operations see all (`seesAllChannels` in `channels.service.ts`).
+- If a key expires, Meta refuses replies and the conversation says so: use *Replace key*.
 
 ### Change wording
 
@@ -132,10 +169,10 @@ keys* shows which are present.
 |---|---|
 | `DATABASE_URL` | Production refuses to start |
 | `JWT_SECRET` | Production refuses to start; changing it signs everyone out |
-| `ENCRYPTION_KEY` | Production refuses to start; changing it breaks existing second factors |
+| `ENCRYPTION_KEY` | Production refuses to start; changing it breaks existing second factors and saved WhatsApp/Messenger keys (enter them again) |
 | `SUPABASE_*` | Files go to the server disk, which Render erases on restart |
 | `CORS_ORIGINS` | The screens cannot reach the server from their web address |
-| `META_*`, `WHATSAPP_*`, `MESSENGER_*` | WhatsApp and Messenger stay off |
+| `META_APP_SECRET`, `META_VERIFY_TOKEN` | Optional: can be entered on *Configuration → WhatsApp & Messenger* instead. Without either, no message arrives |
 | `NEXT_PUBLIC_API_BASE_URL` (screens) | Empty runs the demonstration instead of the real CRM |
 
 If a secret may have leaked: create a new one at the service, cancel the old one, update the host

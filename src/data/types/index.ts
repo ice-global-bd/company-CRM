@@ -333,6 +333,8 @@ export interface Conversation {
   leadId?: string;
   name: string;
   channel: Channel;
+  /** The company WhatsApp number or Facebook page it runs through. */
+  accountId?: string;
   aiState: "active" | "paused";
   unread: number;
   needsReply: boolean;
@@ -560,3 +562,70 @@ export interface CrmRecords {
 }
 
 export type ResourceName = keyof CrmRecords;
+
+// --- Client portal ----------------------------------------------------------
+
+export interface PortalMilestone {
+  name: string;
+  state: "done" | "current" | "upcoming";
+  /** Done: when it finished. Current: since when. Unknown dates are left out. */
+  at?: string;
+}
+
+/** Exactly what a client sees about their own applications. */
+export interface PortalView {
+  client: { fullName: string };
+  counsellor: string;
+  updatedAt: string;
+  applications: {
+    id: string;
+    title: string;
+    detail?: string;
+    status: string;
+    stage: string;
+    startedAt: string;
+    updatedAt: string;
+    milestones: PortalMilestone[];
+  }[];
+}
+
+export interface PortalAccount {
+  email: string;
+  /** Invited (no password yet), Active or Disabled. */
+  status: "Invited" | "Active" | "Disabled";
+  lastLogin?: string;
+  createdAt: string;
+  createdBy: string;
+  linkExpiresAt?: string;
+}
+
+// --- WhatsApp numbers and Facebook pages ------------------------------------
+
+export interface ChannelAccount {
+  id: string;
+  channel: "whatsapp" | "messenger";
+  name: string;
+  /** WhatsApp phone number id, or Facebook page id. */
+  externalId: string;
+  /** What Meta calls it: the phone number, or the page name. */
+  display?: string;
+  /** The end of the access key, for recognising it. The key itself never leaves the server. */
+  tokenHint: string;
+  status: "Active" | "Paused";
+  memberIds: string[];
+  checkedAt?: string;
+  createdAt: string;
+  createdBy: string;
+}
+
+/** Where each Meta app value comes from: the server's settings, this page, or nowhere yet. */
+export type MetaValueSource = "server" | "saved" | "missing";
+
+export interface ChannelsView {
+  meta: {
+    appSecret: MetaValueSource;
+    verifyToken: MetaValueSource;
+    webhookPath: string;
+  };
+  accounts: ChannelAccount[];
+}

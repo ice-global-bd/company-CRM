@@ -168,7 +168,15 @@ function Sidebar({ rail }: { rail: boolean }) {
           unoptimized
           priority
         />
-        <span className={cn("text-lg font-bold text-brand", narrow)}>ICE</span>
+        <Image
+          src="/brand/ice-global-mark.svg"
+          alt="ICE Global"
+          width={40}
+          height={40}
+          className={cn("size-10 object-contain", narrow)}
+          unoptimized
+          priority
+        />
       </Link>
       <nav
         aria-label="Main"

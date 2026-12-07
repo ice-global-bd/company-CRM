@@ -453,6 +453,35 @@ describe("documents", () => {
       ],
     );
   });
+
+  it("shares the category names staff have used, and nothing else", async () => {
+    const lead = await newLead(amina, { ownerId: amina.id });
+    const fields = { leadId: lead.id, name: "Offer letter" };
+    expect(
+      await send(
+        "/documents",
+        form({ ...fields, category: "x".repeat(61) }, pdf, "a.pdf"),
+        amina,
+      ),
+      400,
+    );
+    expect(
+      await send(
+        "/documents",
+        form({ ...fields, category: "University" }, pdf, "a.pdf"),
+        amina,
+      ),
+      201,
+    );
+    // Another counsellor cannot see Amina's lead, but can reuse the name.
+    const { categories } = expect(
+      await get("/documents/categories", babul),
+      200,
+    );
+    assert.ok(categories.includes("University"));
+    assert.ok(categories.every((c: unknown) => typeof c === "string"));
+    expect(await get("/documents/categories", finance), 403);
+  });
 });
 
 describe("finance", () => {

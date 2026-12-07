@@ -11,6 +11,8 @@ const SECRET = "app-secret-for-tests-only";
 const VERIFY = "verify-token-for-tests";
 const PHONE_ID = "1111";
 const PAGE_ID = "9999";
+const WA_TOKEN = "wa-token-for-tests-only-000";
+const PAGE_TOKEN = "page-token-for-tests-only-00";
 
 // A real (tiny) PNG header, enough to pass the content check.
 const png = Buffer.concat([
@@ -61,6 +63,8 @@ before(async () => {
     const url = req.url ?? "";
     if (url === `/v1/${PHONE_ID}/messages`)
       return reply({ messages: [{ id: `wamid.OUT${++counter}` }] });
+    if (url === "/v1/2222/messages")
+      return reply({ messages: [{ id: `wamid.OUT${++counter}` }] });
     if (url === "/v1/me/messages")
       return reply({ message_id: `m_out${++counter}` });
     if (url === "/v1/MEDIA1")
@@ -70,6 +74,12 @@ before(async () => {
       });
     if (url === "/files/photo.png") return reply(png, "image/png");
     if (url.startsWith("/v1/PSID1")) return reply({ name: "Karim Uddin" });
+    // The check made when a number or page is added.
+    if (url.startsWith(`/v1/${PHONE_ID}?`) || url.startsWith("/v1/2222?"))
+      return req.headers.authorization === "Bearer bad-token-xxxxxxxxxxxxxxx"
+        ? (res.writeHead(401), res.end('{"error":{"message":"Invalid OAuth access token.","code":190}}'))
+        : reply({ display_phone_number: "+880 1700-000000", verified_name: "ICE Global" });
+    if (url.startsWith(`/v1/${PAGE_ID}?`)) return reply({ name: "ICE Global page" });
     res.writeHead(404);
     res.end("{}");
   });
@@ -78,14 +88,21 @@ before(async () => {
   app = await startApp({
     appSecret: SECRET,
     verifyToken: VERIFY,
-    whatsappToken: "wa-token",
-    whatsappPhoneId: PHONE_ID,
-    pageToken: "page-token",
-    pageId: PAGE_ID,
     graphUrl: metaUrl,
     graphVersion: "v1",
   });
   owner = await app.staff("owner", "owner");
+  for (const [channel, externalId, token] of [
+    ["whatsapp", PHONE_ID, WA_TOKEN],
+    ["messenger", PAGE_ID, PAGE_TOKEN],
+  ])
+    expect(
+      await app.call("POST", "/channels", {
+        token: owner.token,
+        body: { channel, name: `Main ${channel}`, externalId, token },
+      }),
+      201,
+    );
 });
 
 after(async () => {
@@ -158,6 +175,8 @@ const inboundMessenger = (mid: string, body: string, sender = "PSID1") =>
 const get = (path: string) => app.call("GET", path, { token: owner.token });
 const post = (path: string, body: unknown) =>
   app.call("POST", path, { token: owner.token, body });
+const patch = (path: string, body: unknown) =>
+  app.call("PATCH", path, { token: owner.token, body });
 
 async function conversationFor(channel: string, ref: string) {
   const [row] = await app.db
@@ -291,7 +310,7 @@ describe("WhatsApp", () => {
     assert.match(photo.text, /Saved to Documents/);
     // The media link is fetched with the token, as Meta requires.
     assert.ok(
-      sent.some((s) => s.url === "/v1/MEDIA1" && s.auth === "Bearer wa-token"),
+      sent.some((s) => s.url === "/v1/MEDIA1" && s.auth === `Bearer ${WA_TOKEN}`),
     );
   });
 
@@ -308,7 +327,7 @@ describe("WhatsApp", () => {
     );
     assert.equal(reply.delivery, "sent");
     const out = sent.find((s) => s.url === `/v1/${PHONE_ID}/messages`)!;
-    assert.equal(out.auth, "Bearer wa-token");
+    assert.equal(out.auth, `Bearer ${WA_TOKEN}`);
     assert.deepEqual(out.body, {
       messaging_product: "whatsapp",
       to: "8801712345678",
@@ -414,7 +433,7 @@ describe("Messenger", () => {
     );
     assert.equal(reply.delivery, "sent");
     const out = sent.find((s) => s.url === "/v1/me/messages")!;
-    assert.equal(out.auth, "Bearer page-token");
+    assert.equal(out.auth, `Bearer ${PAGE_TOKEN}`);
     assert.deepEqual(out.body, {
       recipient: { id: "PSID1" },
       messaging_type: "RESPONSE",
@@ -472,6 +491,199 @@ describe("connections", () => {
       const item = list.items.find((c: { id: string }) => c.id === id);
       assert.equal(item.status, "Connected");
       assert.ok(item.lastEventAt);
+    }
+  });
+});
+
+describe("numbers, pages and the staff on them", () => {
+  const SECOND = "2222";
+  const onSecond = (id: string, body: string, from = "8801799999999") => {
+    const payload = whatsapp(text(id, body, from));
+    payload.entry[0]!.changes[0]!.value.metadata.phone_number_id = SECOND;
+    return payload;
+  };
+  const as = (who: { token: string }) => ({
+    get: (path: string) => app.call("GET", path, { token: who.token }),
+    post: (path: string, body?: unknown) =>
+      app.call("POST", path, { token: who.token, body }),
+    patch: (path: string, body: unknown) =>
+      app.call("PATCH", path, { token: who.token, body }),
+  });
+
+  it("never shows a saved key, and only saves a key Meta accepts", async () => {
+    const list = expect(await get("/channels"), 200);
+    assert.equal(list.accounts.length, 2);
+    for (const account of list.accounts) {
+      assert.equal(account.tokenEncrypted, undefined);
+      assert.match(account.tokenHint, /^••••/);
+    }
+    assert.ok(!JSON.stringify(list).includes(WA_TOKEN));
+    assert.ok(
+      list.accounts.some(
+        (a: { display: string }) => a.display === "ICE Global page",
+      ),
+    );
+    const refused = expect(
+      await post("/channels", {
+        channel: "whatsapp",
+        name: "Bad key",
+        externalId: SECOND,
+        token: "bad-token-xxxxxxxxxxxxxxx",
+      }),
+      400,
+    );
+    assert.match(refused.message, /Meta did not accept/);
+    const ops = await app.staff("ops-channels", "ops");
+    expect(
+      await as(ops).post("/channels", {
+        channel: "whatsapp",
+        name: "Ops number",
+        externalId: SECOND,
+        token: "good-token-xxxxxxxxxxxxxxx",
+      }),
+      403,
+    );
+    expect(
+      await app.call("PUT", "/settings/meta-app", {
+        token: owner.token,
+        body: { value: {} },
+      }),
+      400,
+    );
+  });
+
+  it("shows each number's conversations only to the staff on it", async () => {
+    const amina = await app.staff("amina-channels", "counsellor");
+    const babul = await app.staff("babul-channels", "counsellor");
+    const account = expect(
+      await post("/channels", {
+        channel: "whatsapp",
+        name: "Amina's number",
+        externalId: SECOND,
+        token: "second-token-xxxxxxxxxxxxx",
+        memberIds: [amina.id],
+      }),
+      201,
+    );
+    assert.deepEqual(account.memberIds, [amina.id]);
+    assert.equal(account.display, "+880 1700-000000, ICE Global");
+
+    assert.equal(await webhook(onSecond("wamid.S1", "Hello Amina")), 200);
+    // The same person on the main number is a separate conversation.
+    assert.equal(
+      await webhook(whatsapp(text("wamid.S1-main", "Hello", "8801799999999"))),
+      200,
+    );
+    const mine = expect(await as(amina).get("/conversations"), 200);
+    const onAccount = mine.items.filter(
+      (c: { accountId: string }) => c.accountId === account.id,
+    );
+    assert.equal(onAccount.length, 1);
+    assert.ok(
+      !mine.items.some(
+        (c: { externalRef: string; accountId: string }) =>
+          c.externalRef === "8801799999999" && c.accountId !== account.id,
+      ),
+      "Amina does not see the main number",
+    );
+    const theirs = expect(await as(babul).get("/conversations"), 200);
+    assert.ok(
+      !theirs.items.some(
+        (c: { accountId: string }) => c.accountId === account.id,
+      ),
+    );
+    const conversationId = onAccount[0].id;
+    expect(
+      await as(babul).post("/messages", {
+        conversationId,
+        author: "staff",
+        text: "Not mine",
+      }),
+      403,
+    );
+    const unseen = expect(
+      await as(babul).get(`/messages?conversationId=${conversationId}`),
+      200,
+    );
+    assert.equal(unseen.items.length, 0, "Babul must not read the messages");
+
+    sent = [];
+    expect(
+      await as(amina).post("/messages", {
+        conversationId,
+        author: "staff",
+        text: "Hi, Amina here.",
+      }),
+      201,
+    );
+    await new Promise((r) => setTimeout(r, 200));
+    const out = sent.find((s) => s.url === "/v1/2222/messages");
+    assert.equal(out?.auth, "Bearer second-token-xxxxxxxxxxxxx");
+
+    // Give the number to Babul instead.
+    expect(
+      await patch(`/channels/${account.id}`, { memberIds: [babul.id] }),
+      200,
+    );
+    assert.ok(
+      expect(await as(babul).get("/conversations"), 200).items.some(
+        (c: { accountId: string }) => c.accountId === account.id,
+      ),
+    );
+    assert.ok(
+      !expect(await as(amina).get("/conversations"), 200).items.some(
+        (c: { accountId: string }) => c.accountId === account.id,
+      ),
+    );
+    assert.equal(
+      expect(await as(babul).get("/channels/mine"), 200).length,
+      1,
+    );
+    expect(
+      await patch(`/channels/${account.id}`, { memberIds: ["nobody"] }),
+      400,
+    );
+  });
+
+  it("ignores messages to a paused number and does not send from it", async () => {
+    const list = expect(await get("/channels"), 200);
+    const second = list.accounts.find(
+      (a: { externalId: string }) => a.externalId === SECOND,
+    );
+    expect(await patch(`/channels/${second.id}`, { status: "Paused" }), 200);
+    const before = expect(await get("/messages"), 200).total;
+    assert.equal(await webhook(onSecond("wamid.S2", "Anyone there?")), 200);
+    assert.equal(expect(await get("/messages"), 200).total, before);
+    expect(await patch(`/channels/${second.id}`, { status: "Active" }), 200);
+  });
+});
+
+describe("the Meta app, entered on the Configuration page", () => {
+  it("accepts the app secret and verify token without server settings", async () => {
+    const bare = await startApp({ graphUrl: "http://127.0.0.1:9" });
+    try {
+      const boss = await bare.staff("boss", "owner");
+      const call = (method: string, path: string, body?: unknown) =>
+        bare.call(method, path, { token: boss.token, body });
+      const before = expect(await call("GET", "/channels"), 200);
+      assert.equal(before.meta.appSecret, "missing");
+      expect(
+        await call("PUT", "/channels/meta-app", {
+          appSecret: "saved-secret-0000000000",
+          verifyToken: "saved-verify-0000000000",
+        }),
+        200,
+      );
+      const after = expect(await call("GET", "/channels"), 200);
+      assert.equal(after.meta.appSecret, "saved");
+      const check = await fetch(
+        `${bare.base}/api/v1/webhooks/meta?hub.mode=subscribe&hub.verify_token=saved-verify-0000000000&hub.challenge=77`,
+      );
+      assert.equal(await check.text(), "77");
+      const listed = expect(await call("GET", "/settings"), 200);
+      assert.equal(listed["meta-app"], undefined);
+    } finally {
+      await bare.stop();
     }
   });
 });

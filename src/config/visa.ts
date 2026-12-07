@@ -169,8 +169,14 @@ export const defaultVisaTypes: VisaType[] = [
   ),
 ];
 
+/**
+ * Ready-made document categories. Staff can add their own when uploading;
+ * those are shared through the documents that use them.
+ */
 export const documentGroups = [
+  "Personal",
   "Identity",
+  "University",
   "Application forms",
   "Academic",
   "Language",
@@ -178,6 +184,7 @@ export const documentGroups = [
   "Business",
   "Family",
   "Financial",
+  "Payment",
   "Insurance",
   "Medical",
   "Travel",

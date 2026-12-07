@@ -56,6 +56,7 @@ import {
   EditClientDialog,
   NewCaseDialog,
 } from "./client-dialogs";
+import { ClientPortalPanel } from "@/features/portal/staff-panel";
 import { VisaTag } from "./client-list";
 import { UploadDialog } from "./document-dialogs";
 import {
@@ -525,7 +526,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
                 className="cursor-pointer font-semibold text-navy underline"
                 onClick={() => setTab("documents")}
               >
-                Open documents
+                Open checklist & files
               </button>
             </p>
           ) : null}
@@ -607,7 +608,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
     { id: "overview", label: "Overview", content: overview },
     {
       id: "documents",
-      label: `Documents${summary.missing + summary.correction ? ` (${summary.missing + summary.correction} outstanding)` : ""}`,
+      label: `Checklist & files${summary.missing + summary.correction ? ` (${summary.missing + summary.correction} outstanding)` : ""}`,
       content: !canOpenDocuments ? (
         <Notice>Your role cannot open personal documents.</Notice>
       ) : item ? (
@@ -617,6 +618,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
           types={types}
           documents={docs}
           readOnly={readOnly}
+          clientName={client.fullName}
         />
       ) : (
         <EmptyState title="Open an application first" />
@@ -730,6 +732,18 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
           </Card>
           {lead && lead.type !== "general" ? <ProfileTab lead={lead} /> : null}
         </>
+      ),
+    },
+    {
+      id: "portal",
+      label: "Client portal",
+      content: (
+        <ClientPortalPanel
+          clientId={client.id}
+          clientName={client.fullName}
+          email={client.email}
+          readOnly={readOnly}
+        />
       ),
     },
     {

@@ -25,8 +25,15 @@ import {
 } from "./integration/api-clients.js";
 import { ApiKeyGuard } from "./integration/api-key.guard.js";
 import { InboundController } from "./integration/inbound.controller.js";
+import { ChannelsController } from "./messaging/channels.controller.js";
+import { ChannelsService } from "./messaging/channels.service.js";
 import { MessagingService } from "./messaging/messaging.service.js";
 import { WebhookController } from "./messaging/webhook.controller.js";
+import {
+  PortalAdminController,
+  PortalController,
+} from "./portal/portal.controller.js";
+import { PortalService } from "./portal/portal.service.js";
 import { ReportsController } from "./reports/reports.controller.js";
 import { peopleResources } from "./resources/definitions/people.js";
 import { workResources } from "./resources/definitions/work.js";
@@ -64,6 +71,9 @@ class AppModule {
         ApiClientsController,
         InboundController,
         WebhookController,
+        ChannelsController,
+        PortalController,
+        PortalAdminController,
         ...resources.map(resourceController),
       ],
       providers: [
@@ -78,7 +88,9 @@ class AppModule {
         AuthService,
         ResourceService,
         FinanceService,
+        PortalService,
         MessagingService,
+        ChannelsService,
         ApiKeyGuard,
       ],
     };

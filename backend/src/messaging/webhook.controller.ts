@@ -9,7 +9,6 @@ import {
   Get,
   Header,
   HttpCode,
-  Inject,
   Post,
   Query,
   RawBodyRequest,
@@ -21,7 +20,7 @@ import { ApiTags } from "@nestjs/swagger";
 import { SkipThrottle } from "@nestjs/throttler";
 import type { Request } from "express";
 import { Public } from "../auth/decorators.js";
-import { ENV, Env } from "../config/env.js";
+import { ChannelsService } from "./channels.service.js";
 import { MessagingService } from "./messaging.service.js";
 
 const same = (a: string, b: string) =>
@@ -33,7 +32,7 @@ const same = (a: string, b: string) =>
 @Controller("webhooks/meta")
 export class WebhookController {
   constructor(
-    @Inject(ENV) private readonly env: Env,
+    private readonly channels: ChannelsService,
     private readonly messaging: MessagingService,
   ) {}
 
@@ -45,7 +44,7 @@ export class WebhookController {
     @Query("hub.verify_token") token?: string,
     @Query("hub.challenge") challenge?: string,
   ) {
-    const expected = this.env.meta.verifyToken;
+    const expected = this.channels.verifyToken;
     if (mode !== "subscribe" || !expected || !token || !same(token, expected))
       throw new ForbiddenException("The verify token does not match.");
     return String(challenge ?? "").slice(0, 200);
@@ -54,7 +53,7 @@ export class WebhookController {
   @Post()
   @HttpCode(200)
   async receive(@Req() request: RawBodyRequest<Request>) {
-    const secret = this.env.meta.appSecret;
+    const secret = this.channels.appSecret;
     if (!secret)
       throw new ServiceUnavailableException(
         "WhatsApp and Messenger are not set up on this server.",
