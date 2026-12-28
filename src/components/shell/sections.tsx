@@ -2,6 +2,7 @@
 /** Menu sections and the page tabs inside them. Shared by the sidebar and the phone menu. */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import {
   type BadgeKey,
   helpSection,
@@ -76,7 +77,21 @@ export const sectionActive = (path: string, section: ShownSection) =>
 /** Tabs across the top of a page, for sections with more than one page. */
 export function SectionTabs({ badges }: { badges: Badges }) {
   const path = usePathname();
+  const list = useRef<HTMLUListElement>(null);
   const { main, setup } = useSections(badges);
+  // Counts arrive late and widen the tabs, so place the tab again when they do.
+  const waiting = main.reduce((n, s) => n + s.count, setup?.count ?? 0);
+  // On a narrow screen the open page's tab may start off to the side.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run again on each page
+  useEffect(() => {
+    const ul = list.current;
+    const tab = ul?.querySelector<HTMLElement>("[aria-current]");
+    if (ul && tab)
+      ul.scrollLeft +=
+        tab.getBoundingClientRect().left -
+        ul.getBoundingClientRect().left -
+        (ul.clientWidth - tab.offsetWidth) / 2;
+  }, [path, waiting]);
   const current = [...main, setup].find(
     (s): s is ShownSection => !!s && sectionActive(path, s),
   );
@@ -90,7 +105,7 @@ export function SectionTabs({ badges }: { badges: Badges }) {
       data-no-slide
       className="mb-4"
     >
-      <ul className="pill-tabs no-scrollbar">
+      <ul ref={list} className="pill-tabs no-scrollbar">
         {current.items.map((item) => {
           const active = item.href === selected?.href;
           const count = item.badge ? badges[item.badge] : 0;

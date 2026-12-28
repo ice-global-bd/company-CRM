@@ -469,7 +469,7 @@ export function Area({ data, unit }: { data: Datum[]; unit: string }) {
                 y={y(d.value) - 11}
                 textAnchor="middle"
                 fill="var(--text-primary)"
-                fontSize="14"
+                className="text-[2rem] sm:text-[0.875rem]"
                 fontWeight="700"
               >
                 {d.value}

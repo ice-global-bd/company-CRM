@@ -218,8 +218,8 @@ body {
 }
 .pill-tab[aria-current="page"],
 .pill-tab[data-state="active"] {
-  background: var(--navy-deep);
-  color: #fff;
+  background: var(--brand-navy);
+  color: var(--on-brand);
 }
 
 /* Tables: a quiet header without rules between columns. */

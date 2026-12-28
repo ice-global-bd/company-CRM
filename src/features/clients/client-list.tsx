@@ -252,7 +252,7 @@ export function ClientList() {
                         >
                           {v.client.fullName}
                         </Link>
-                        <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-2 text-[0.8125rem]">
+                        <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-2 text-[0.8125rem] max-sm:basis-full max-sm:justify-start max-sm:pl-12">
                           {v.alerts.slice(0, 3).map((a) => (
                             <span
                               key={a.text}
