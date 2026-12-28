@@ -23,7 +23,7 @@ export function Contacts() {
         title="Contacts"
         subtitle="People, their channels, enquiries and cases."
         actions={
-          <LinkButton href="/contacts/duplicates" variant="secondary">
+          <LinkButton href="/contacts/duplicates">
             Review duplicates
           </LinkButton>
         }
@@ -163,7 +163,7 @@ export function Duplicates() {
               }
             >
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-[0.875rem]">
+                <table className="w-full min-w-[520px] text-xs">
                   <thead>
                     <tr className="bg-page text-left">
                       <th className="p-2">Signal</th>
@@ -224,7 +224,7 @@ export function Duplicates() {
                   Needs verification
                 </Button>
               </div>
-              <p className="mt-2 text-[0.8125rem] text-ink-2">
+              <p className="mt-2 text-xs text-ink-2">
                 Merging real records is future backend work; this only records
                 your choice on screen.
               </p>

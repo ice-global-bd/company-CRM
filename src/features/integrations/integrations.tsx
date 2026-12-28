@@ -434,7 +434,7 @@ export function Integrations() {
                             <h3 className="mt-3 font-bold">
                               Redacted payload preview
                             </h3>
-                            <pre className="overflow-x-auto rounded-card bg-neutral-bg p-3 text-[0.8125rem]">
+                            <pre className="overflow-x-auto rounded-card bg-neutral-bg p-3 text-xs">
                               {JSON.stringify(
                                 {
                                   operation: e.operation,
@@ -544,7 +544,7 @@ export function Integrations() {
                                 ).catch(() => {});
                               }}
                             >
-                              <label className="text-[0.875rem] font-semibold">
+                              <label className="text-xs font-semibold">
                                 Rating
                                 <select
                                   name="rating"
@@ -563,7 +563,7 @@ export function Integrations() {
                                   ))}
                                 </select>
                               </label>
-                              <label className="min-w-48 flex-1 text-[0.875rem] font-semibold">
+                              <label className="min-w-48 flex-1 text-xs font-semibold">
                                 Reviewer comment
                                 <input
                                   name="comment"

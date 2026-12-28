@@ -45,12 +45,12 @@ function LinkDialog({
       <code className="block break-all rounded-card bg-neutral-bg p-3">
         {link}
       </code>
-      <p className="mt-3 text-[0.875rem] text-ink-2">
+      <p className="mt-3 text-xs text-ink-2">
         The client opens it, chooses a password and then sees their progress.
         Afterwards they sign in at <b>{`${window.location.origin}/portal`}</b>.
       </p>
       {isLive ? null : (
-        <p className="mt-2 text-[0.8125rem] text-ink-2">
+        <p className="mt-2 text-xs text-ink-2">
           Demonstration: opening the link shows this client&apos;s page.
         </p>
       )}
@@ -150,7 +150,7 @@ export function ClientPortalPanel({
         }
       >
         {account ? (
-          <dl className="grid gap-x-6 gap-y-2 text-[0.875rem] sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
             <div>
               <dt className="text-ink-2">Status</dt>
               <dd>
@@ -206,7 +206,7 @@ export function ClientPortalPanel({
           />
         }
       >
-        <p className="mb-3 flex items-center gap-2 text-[0.875rem] text-ink-2">
+        <p className="mb-3 flex items-center gap-2 text-xs text-ink-2">
           {width === "phone" ? (
             <Smartphone className="size-4" aria-hidden />
           ) : (

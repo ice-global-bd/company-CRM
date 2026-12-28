@@ -3,6 +3,7 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { isLive } from "@/config/env";
 import { cn } from "@/lib/format";
+import { solidClass } from "./badge";
 
 interface ToastItem {
   id: number;
@@ -63,10 +64,10 @@ export function Toaster() {
         <div
           key={t.id}
           className={cn(
-            "toast-in flex max-w-sm items-center gap-2 rounded-card px-4 py-3 text-[0.875rem] shadow-overlay",
+            "toast-in flex max-w-sm items-center gap-2 rounded-card px-4 py-3 text-xs shadow-overlay",
             t.failed
-              ? "bg-danger-bg text-danger"
-              : "bg-success-bg text-success",
+              ? solidClass.danger
+              : solidClass.success,
           )}
         >
           {t.failed ? (

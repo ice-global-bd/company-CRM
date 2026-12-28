@@ -166,7 +166,7 @@ export function CompleteTaskDialog({
           fields={[
             {
               name: "contacted",
-              label: "Successfully contacted the client (No / Yes)",
+              label: "Successfully contacted the client",
               type: "switch",
               full: true,
             },
@@ -188,7 +188,7 @@ export function CompleteTaskDialog({
               label: "Next follow-up date",
               type: "datetime",
               optional: true,
-              helper: "Fill in to create the next follow-up",
+              helper: "Creates the next follow-up.",
             },
           ]}
           validate={(v): Record<string, string> =>

@@ -20,6 +20,14 @@
     view-transition-name: side-bar;
   }
 
+  /* Page tabs, only when moving between them: the row stays, the selected pill glides. */
+  html[data-slide-between-tabs] [data-slide-tabs] .pill-tabs {
+    view-transition-name: page-tabs;
+  }
+  html[data-slide-between-tabs] [data-slide-tabs] [aria-current="page"] {
+    view-transition-name: page-tab-selected;
+  }
+
   html[data-slide]::view-transition {
     pointer-events: none;
     background: #0a2c4d;
@@ -52,17 +60,33 @@
     box-shadow: none;
   }
 
-  /* Show only the new copy of each bar, so the frosted glass does not flicker. */
-  html[data-slide]::view-transition-old(top-bar):not(:only-child),
-  html[data-slide]::view-transition-old(bottom-bar):not(:only-child),
-  html[data-slide]::view-transition-old(side-bar):not(:only-child) {
+  /* Show only the new copy of each bar, so nothing ghosts or flickers. A bar that is
+     leaving has only its old copy. (:not(:only-child) is not allowed on these.) */
+  html[data-slide]::view-transition-old(top-bar),
+  html[data-slide]::view-transition-old(bottom-bar),
+  html[data-slide]::view-transition-old(side-bar),
+  html[data-slide]::view-transition-old(page-tabs),
+  html[data-slide]::view-transition-old(page-tab-selected) {
     display: none;
   }
   html[data-slide]::view-transition-old(top-bar):only-child,
+  html[data-slide]::view-transition-old(bottom-bar):only-child,
+  html[data-slide]::view-transition-old(side-bar):only-child,
+  html[data-slide]::view-transition-old(page-tabs):only-child,
+  html[data-slide]::view-transition-old(page-tab-selected):only-child {
+    display: block;
+    animation: none;
+  }
   html[data-slide]::view-transition-new(top-bar),
   html[data-slide]::view-transition-new(bottom-bar),
-  html[data-slide]::view-transition-new(side-bar) {
+  html[data-slide]::view-transition-new(side-bar),
+  html[data-slide]::view-transition-new(page-tabs),
+  html[data-slide]::view-transition-new(page-tab-selected) {
     animation: none;
+  }
+  /* The tabs differ in width; keep the pill's full height while it moves. */
+  html[data-slide]::view-transition-new(page-tab-selected) {
+    height: 100%;
   }
 }
 @keyframes slide-over {

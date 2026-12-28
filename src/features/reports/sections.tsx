@@ -375,7 +375,7 @@ function ResponseTime({ d }: { d: ReportData }) {
           className={wide}
         >
           {waiting.length ? (
-            <ul className="divide-y divide-line text-[0.875rem]">
+            <ul className="divide-y divide-line text-xs">
               {waiting.slice(0, 6).map((l) => (
                 <li
                   key={l.id}
@@ -732,7 +732,7 @@ function Revenue({ d }: { d: ReportData }) {
             ]),
           }}
         >
-          <div className="mb-3 flex gap-4 text-[0.875rem] text-ink-2">
+          <div className="mb-3 flex gap-4 text-xs text-ink-2">
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-[2px] bg-chart-1" />
               Paid
@@ -742,7 +742,7 @@ function Revenue({ d }: { d: ReportData }) {
               Not yet paid
             </span>
           </div>
-          <ul className="space-y-1.5 text-[0.875rem]">
+          <ul className="space-y-1.5 text-xs">
             {d.invoices.slice(-8).map((i) => (
               <li
                 key={i.id}
@@ -832,7 +832,7 @@ function CashMovement({ d }: { d: ReportData }) {
             ]),
           }}
         >
-          <ul className="space-y-1.5 text-[0.875rem]">
+          <ul className="space-y-1.5 text-xs">
             {matched.slice(-8).map((p) => (
               <li
                 key={p.id}
@@ -875,7 +875,7 @@ function CashMovement({ d }: { d: ReportData }) {
         >
           {movement.length ? (
             <div>
-              <div className="mb-3 flex gap-4 text-[0.875rem] text-ink-2">
+              <div className="mb-3 flex gap-4 text-xs text-ink-2">
                 <span className="flex items-center gap-1.5">
                   <span className="size-2.5 rounded-[2px] bg-chart-1" />
                   Received
@@ -911,7 +911,7 @@ function CashMovement({ d }: { d: ReportData }) {
                   </div>
                 ))}
               </div>
-              <div className="mt-1 flex gap-4 text-[0.8125rem] text-ink-2">
+              <div className="mt-1 flex gap-4 text-xs text-ink-2">
                 {movement.map((m) => (
                   <span key={m.label} className="flex-1 text-center">
                     {m.label}

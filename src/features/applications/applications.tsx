@@ -177,7 +177,7 @@ export function Applications() {
                     }}
                     className="border-t-[3px] border-navy bg-neutral-bg/50 sm:w-60 sm:shrink-0 sm:snap-start"
                   >
-                    <h2 className="flex justify-between gap-2 px-2.5 py-2 text-[0.875rem] font-semibold">
+                    <h2 className="flex justify-between gap-2 px-2.5 py-2 text-xs font-semibold">
                       {stage}
                       <span className="font-normal text-ink-2">
                         {here.length}
@@ -191,7 +191,7 @@ export function Applications() {
                           onDragStart={(e) =>
                             e.dataTransfer.setData("text/plain", c.id)
                           }
-                          className="space-y-1 rounded-card bg-surface p-2.5 text-[0.875rem] shadow-card"
+                          className="space-y-1 rounded-card bg-surface p-2.5 text-xs shadow-card"
                         >
                           <div className="flex justify-between gap-1">
                             <Link
@@ -210,7 +210,7 @@ export function Applications() {
                                 }))}
                             />
                           </div>
-                          <p className="text-[0.8125rem] text-ink-2">
+                          <p className="text-xs text-ink-2">
                             {c.country}, {nameOf(c.ownerId)}
                           </p>
                           <DocumentProgress

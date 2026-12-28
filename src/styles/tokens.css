@@ -33,6 +33,10 @@
   --danger-fg: #991b1b;
   --danger-bg: #fef2f2;
   --danger-solid: #dc2626;
+  --warning-solid: #f7b500;
+  --on-warning: #231a00;
+  --success-solid: #15803d;
+  --info-solid: #1d64b4;
   --info-fg: #0f3f6b;
   --info-bg: #f1f5ff;
   --neutral-fg: #46474b;

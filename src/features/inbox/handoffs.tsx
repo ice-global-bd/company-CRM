@@ -15,7 +15,7 @@ import type { Handoff } from "@/data/types";
 import { AppointmentDialog } from "@/features/appointments/appointment-dialog";
 import { useStaff } from "@/features/shared/lookups";
 import { TaskDialog } from "@/features/tasks/task-dialogs";
-import { cn, relativeTime } from "@/lib/format";
+import { relativeTime } from "@/lib/format";
 
 const waiting = (h: Handoff) =>
   h.status === "Resolved" ? "—" : relativeTime(h.createdAt);
@@ -39,22 +39,14 @@ export function Handoffs() {
       id: "person",
       header: "Person",
       value: (h) => h.person,
-      cell: (h) => (
-        <span
-          className={cn(
-            "inline-block",
-            h.priority === "Sensitive" && "border-l-4 border-red pl-2",
-          )}
-        >
-          {h.person}
-        </span>
-      ),
     },
     {
       id: "received",
       header: "Received",
       value: (h) => h.createdAt,
       cell: (h) => relativeTime(h.createdAt),
+      // "Waiting" says the same thing and is the one to act on.
+      hidden: true,
     },
     {
       id: "channel",
@@ -174,7 +166,7 @@ export function Handoffs() {
                         Resolve
                       </Button>
                     </div>
-                    <label className="block text-[0.875rem] font-semibold">
+                    <label className="block text-xs font-semibold">
                       Assign
                       <select
                         className="control mt-1"
@@ -197,10 +189,10 @@ export function Handoffs() {
                     </label>
                     <Card title="Summary">
                       <p>{h.summary}</p>
-                      <p className="mt-2 text-[0.875rem]">
+                      <p className="mt-2 text-xs">
                         <b>Recommended next step:</b> {h.nextStep}
                       </p>
-                      <p className="text-[0.875rem]">
+                      <p className="text-xs">
                         <b>Follow-up request:</b> Contact in the same channel.
                       </p>
                     </Card>
@@ -229,7 +221,7 @@ export function Handoffs() {
                       />
                     </Card>
                     <Card title="Transcript">
-                      <ul className="space-y-1 text-[0.875rem]">
+                      <ul className="space-y-1 text-xs">
                         {msgs
                           .filter(
                             (m) =>

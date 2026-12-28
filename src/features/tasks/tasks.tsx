@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge, StatusBadge, solidClass } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import {
   Card,
@@ -69,7 +69,7 @@ function TaskTable({
       cell: (t) => (
         <span className="whitespace-nowrap">
           {formatDateTime(t.dueAt)}
-          <span className="block text-[0.8125rem] text-ink-2">
+          <span className="block text-xs text-ink-2">
             {relativeTime(t.dueAt)}
           </span>
         </span>
@@ -81,6 +81,12 @@ function TaskTable({
       value: taskStatus,
       cell: (t) => <StatusBadge status={taskStatus(t)} />,
       filter: true,
+    },
+    {
+      id: "priority",
+      header: "Priority",
+      value: (t) => t.priority,
+      cell: (t) => <StatusBadge status={t.priority} />,
     },
     {
       id: "contacted",
@@ -99,12 +105,6 @@ function TaskTable({
       header: "Assigned to",
       value: (t) => nameOf(t.ownerId),
       filter: true,
-    },
-    {
-      id: "priority",
-      header: "Priority",
-      value: (t) => t.priority,
-      cell: (t) => <StatusBadge status={t.priority} />,
     },
     { id: "outcome", header: "Result", value: (t) => t.outcome ?? "" },
     {
@@ -225,12 +225,12 @@ export function Tasks() {
                           type="button"
                           onClick={() => setCompleting(t)}
                           className={cn(
-                            "block w-full cursor-pointer truncate rounded-control px-1.5 py-1 text-left text-[0.8125rem]",
+                            "block w-full cursor-pointer truncate rounded-control px-1.5 py-1 text-left text-xs",
                             taskStatus(t) === "Overdue"
-                              ? "bg-danger-bg text-danger"
+                              ? solidClass.danger
                               : t.state === "Done"
-                                ? "bg-success-bg text-success"
-                                : "bg-info-bg text-info",
+                                ? solidClass.success
+                                : solidClass.info,
                           )}
                         >
                           {formatTime(t.dueAt)} {t.title}

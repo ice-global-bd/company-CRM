@@ -35,7 +35,7 @@ export function Documents() {
         title="All client files"
         subtitle="Every document across all clients you can see. Tick several to download them as one zip. To add one, open the client's Checklist & files tab."
         actions={
-          <LinkButton href="/clients" variant="secondary">
+          <LinkButton href="/clients">
             Choose a client
           </LinkButton>
         }
@@ -72,14 +72,17 @@ export function Documents() {
               id: "status",
               header: "Status",
               value: (d) => documentState(d).state,
-              cell: (d) => (
-                <span className="flex gap-1">
-                  <StatusBadge status={documentState(d).state} />
-                  {documentState(d).expiringSoon ? (
+              cell: (d) => {
+                const { state, expiringSoon } = documentState(d);
+                return expiringSoon ? (
+                  <span className="flex gap-1">
+                    <StatusBadge status={state} />
                     <StatusBadge status="Expiring soon" />
-                  ) : null}
-                </span>
-              ),
+                  </span>
+                ) : (
+                  <StatusBadge status={state} />
+                );
+              },
               filter: true,
             },
             {

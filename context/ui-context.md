@@ -24,8 +24,13 @@ sizes so the Text size control still works.
 **Page slide (28 December 2026):** moving to another page slides it in from the right (back: to the
 right), like a phone app. `components/shell/page-slide.tsx` and `styles/page-slide.css`, browser View
 Transitions, no package. 0.6 s (the supplied spec said 0.8 to 0.95 s; clicks are ignored while a slide
-plays). The sidebar, top bar and bottom bar stay still; sibling page tabs (`data-no-slide`) and
-reduced-motion users get no slide. Put `data-no-slide` on any link that must first ask "Leave
+plays). The sidebar, top bar and bottom bar stay still. Between sibling page tabs (`data-slide-tabs`)
+the tab row stays still too and the selected pill glides across. Reduced-motion users get no slide.
+Opening and closing the sidebar glides in 0.35 s; its words and counts fade.
+The gold highlight of the side menu and phone bar glides too (`.menu-glide`, `.menu-chosen`).
+Switches inside a page (`.pill-tabs.quiet`) glide their pill by CSS anchor positioning, and `SwitchMotion`
+(`components/shell/switch-motion.tsx`) slides the new content in, 0.42 s, without blocking clicks. A new switch needs
+no code; put `data-no-slide` around one that does not change what is below it. Put `data-no-slide` on any link that must first ask "Leave
 without saving?".
 
 ## Colors
@@ -56,7 +61,10 @@ Never use `text-surface` for white text. The chatbot preview and document mock s
 
 The first look read as generic. These rules replace parts of spec 3.2–3.8 and the concept screens:
 - Cards: hairline edge and a soft shadow, 20px corners (replaced the flat 6px style on 28 December 2026).
-- Figures share one ruled panel (`StatGrid`); no icon circles or tinted tiles. Red only when a figure needs action.
+- Figures share one ruled panel (`StatGrid`); no icon circles. A figure that needs action is a solid tile: red for a problem, amber for waiting. All others stay white.
+- The chosen option in a dropdown list is solid navy with white text, like the switches.
+- Tick boxes, option buttons, on/off switches and file pickers are drawn by `globals.css` (`@layer base`), never the browser's own. A Yes/No field in a form is one bordered row with a switch.
+- Status colour is always solid (`solidClass` in `badge.tsx`), never a pale fill with an outline (owner request, 28 December 2026). Pale fills are only for notices and notes that are read as text. The overdue lead card below is the one exception.
 - No eyebrow labels, no all-caps labels, no decorative dots or sparkles in tags.
 - Colour marks what needs attention (overdue, due, consent, handoff).
 - Board cards: no avatar circles; flags are short coloured text.
@@ -69,10 +77,12 @@ The first look read as generic. These rules replace parts of spec 3.2–3.8 and 
 ## Typography
 
 Albert Sans (`public/fonts`, copied from the website) with Noto Sans Bengali fallback (`next/font`), because Albert Sans has no Bangla. Body 16px. Sentence case.
+Codes, keys and shortcuts use the same typeface; only raw technical records (`pre`) stay monospaced.
 
 Text sizes are in rem, never px (owner request, 6 December 2026): the **Text size** control in the top
 bar and the phone menu sets the root font size from 80% to 160% (`components/shell/text-size.tsx`,
-saved on the device, applied before first paint). Write `text-[0.8125rem]`, not `text-[13px]`.
+saved on the device, applied before first paint). Use only the named steps
+`text-2xs` (12px: counters, small avatars, phone bar labels), `xs` (14px), `sm` (15px), `base`, `lg`, `xl`, `2xl`, `3xl`; no one-off sizes.
 
 ## Border Radius
 
@@ -118,10 +128,20 @@ Lucide React. 16px inline, 18–20px in buttons and nav.
 
 **Pickers (28 December 2026):** dates and times use `DateField` (`components/ui/date-field.tsx`), never `type="date"` or
 `datetime-local`. Dropdown lists are styled by `select:not([multiple])` with `appearance: base-select`. Notices and
-cards carry no coloured side stripes; text is never below 13 px.
+cards carry no coloured side stripes; text is never below 14 px, apart from `text-2xs`.
 
-**Status pills (28 December 2026):** solid red = a problem, solid amber = waiting for someone, green outline = finished,
-blue outline = in progress, grey = idle. New status wording must be added to `config/status.ts`, or it shows grey.
+**Status pills (28 December 2026):** solid red = a problem, solid amber = waiting for someone, solid green = finished,
+solid blue = in progress, grey = idle (owner asked for bold green and blue too). Labels that are not a status, such
+as visa type or permission, stay grey. New status wording must be added to `config/status.ts`, or it shows grey.
+A tag alone in a table cell fills the column (up to 10rem) with centred text, so both edges line up.
 
-**Modern pass (28 December 2026):** figure tiles are separate cards with the first one navy (`StatGrid`); tabs are
+**Modern pass (28 December 2026):** figure tiles are separate cards (`StatGrid`); tabs are
 pill switches (`.pill-tabs`); lists of people show an `Avatar`.
+
+**Ease of work (owner request, 28 December 2026).** Rules for every screen:
+- Colour means "act here". A figure tile is tinted only for a danger or warning value above zero (`StatCard` tone); all others stay white.
+- One gold button per page or dialog, including the button that saves a form.
+- The chosen tab or switch is always a solid navy pill with white text (owner's choice; the pale, outlined version was
+  rejected). Switches inside a page use `.pill-tabs.quiet`, which adds the glide.
+- A table row opens its record wherever it is clicked, and row buttons stay in view when the table scrolls sideways (`.row-actions`).
+- The dashboard shows one "Next up" task with its button. A repeated warning is one line, with the detail folded away.

@@ -82,7 +82,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
               className="flex min-h-11 items-center justify-between gap-3 px-2 hover:bg-pale"
             >
               <span className="truncate font-medium">{r.title}</span>
-              <span className="shrink-0 text-[0.8125rem] text-ink-2">{r.meta}</span>
+              <span className="shrink-0 text-xs text-ink-2">{r.meta}</span>
             </Link>
           </li>
         ))}

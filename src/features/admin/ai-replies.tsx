@@ -90,7 +90,7 @@ export function AiReplies() {
           <Badge tone={!s.enabled ? "neutral" : stopped ? "danger" : "success"}>
             {!s.enabled ? "Off" : stopped ? "Stopped" : "Working"}
           </Badge>
-          <span className="text-[0.9375rem]">
+          <span className="text-sm">
             {s.stats.today} AI answers today, {s.stats.week} in the last 7 days
           </span>
         </div>
@@ -104,12 +104,12 @@ export function AiReplies() {
           </div>
         ) : null}
         {s.state.lastError && !stopped ? (
-          <p className="mt-3 text-[0.875rem] text-ink-2">
+          <p className="mt-3 text-xs text-ink-2">
             Last problem: {s.state.lastError.message} ({formatDateTime(s.state.lastError.at)})
           </p>
         ) : null}
         {!s.hasKey && s.enabled === false ? (
-          <p className="mt-3 text-[0.875rem] text-ink-2">Add a key below to turn it on.</p>
+          <p className="mt-3 text-xs text-ink-2">Add a key below to turn it on.</p>
         ) : null}
       </Card>
 

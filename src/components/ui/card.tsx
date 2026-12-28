@@ -17,13 +17,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="title-panel on-navy mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] px-5 py-4 md:px-6 md:py-5">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-bold leading-8 md:text-[1.875rem] md:leading-9">
+    <header className="title-panel on-navy mb-4 flex flex-wrap items-center justify-between gap-3 rounded-card px-5 py-4 md:px-6 md:py-5">
+      <div className="min-w-0 flex-1 basis-60">
+        <h1 className="text-2xl font-bold leading-8 md:text-3xl md:leading-9">
           {title}
         </h1>
         {subtitle ? (
-          <p className="text-[0.9375rem] opacity-90 max-sm:hidden">{subtitle}</p>
+          <p className="text-sm opacity-90 max-sm:hidden">{subtitle}</p>
         ) : null}
       </div>
       {actions ? (
@@ -49,13 +49,13 @@ export function Card({
   return (
     <section
       className={cn(
-        "surface-card min-w-0 rounded-[1.25rem] bg-surface p-5",
+        "surface-card min-w-0 rounded-card bg-surface p-5",
         className,
       )}
     >
       {title || action ? (
         <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[1.125rem] font-bold leading-6 text-navy">
+          <h2 className="text-lg font-bold leading-6 text-navy">
             {title}
           </h2>
           {action}
@@ -63,7 +63,7 @@ export function Card({
       ) : null}
       {children}
       {footer ? (
-        <div className="mt-3 border-t border-line pt-3 text-[0.875rem] text-ink-2">
+        <div className="mt-3 border-t border-line pt-3 text-xs text-ink-2">
           {footer}
         </div>
       ) : null}
@@ -71,7 +71,7 @@ export function Card({
   );
 }
 
-/** One figure in a `StatGrid`. Colour appears only when the figure needs action. */
+/** One figure in a `StatGrid`. Filled red or amber only when it is not zero and needs action. */
 export function StatCard({
   label,
   value,
@@ -87,10 +87,11 @@ export function StatCard({
   href?: string;
   definition?: string;
 }) {
-  const alert = tone === "danger" && !!value;
+  const alert =
+    (tone === "danger" || tone === "warning") && value ? tone : undefined;
   const body = (
     <>
-      <span className="flex items-center gap-1 text-[0.875rem] text-ink-2">
+      <span className="flex items-center gap-1 text-xs text-ink-2">
         {label}
         {definition ? (
           <span title={definition}>
@@ -100,35 +101,37 @@ export function StatCard({
         ) : null}
       </span>
       <span
-        className={cn(
-          "block break-words text-[1.5rem] font-semibold leading-8 tracking-[-0.02em] tabular-nums md:text-[1.75rem] md:leading-9",
-          alert && "text-danger",
-        )}
+        className="block break-words text-xl font-bold leading-tight tracking-[-0.02em] text-navy tabular-nums sm:text-2xl"
       >
         {value ?? EMPTY}
       </span>
-      {hint ? <span className="block text-[0.8125rem] text-ink-2">{hint}</span> : null}
+      {hint ? <span className="block text-xs text-ink-2">{hint}</span> : null}
     </>
   );
-  const box = "stat-tile rise block min-w-0 rounded-[1.25rem] p-4";
+  const box = "stat-tile rise block min-w-0 rounded-card p-4";
   return href ? (
     <Link
       href={href}
+      data-alert={alert}
       className={cn(box, "pressable transition-transform hover:-translate-y-0.5")}
     >
       {body}
     </Link>
   ) : (
-    <div className={box}>{body}</div>
+    <div data-alert={alert} className={box}>
+      {body}
+    </div>
   );
 }
 
-/** A row of figure tiles; the first is filled navy. */
-export const StatGrid = ({ children }: { children: ReactNode }) => (
-  <div className="stat-grid grid grid-cols-2 gap-3 md:grid-cols-4">
-    {children}
-  </div>
-);
+/** A row of figure tiles, as many across as fit. */
+export const StatGrid = ({
+  children,
+  className = "md:grid-cols-[repeat(auto-fit,minmax(11.5rem,1fr))]",
+}: {
+  children: ReactNode;
+  className?: string;
+}) => <div className={cn("grid grid-cols-2 gap-3", className)}>{children}</div>;
 
 export function Notice({
   tone = "info",
@@ -144,7 +147,7 @@ export function Notice({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-control px-4 py-3 text-[0.875rem]",
+        "flex flex-wrap items-center gap-3 rounded-control px-4 py-3 text-xs",
         toneClass[tone],
       )}
     >
@@ -168,7 +171,7 @@ export function DetailList({
     >
       {items.map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-[0.8125rem] font-semibold text-ink-2">{label}</dt>
+          <dt className="text-xs font-semibold text-ink-2">{label}</dt>
           <dd className="break-words">{value || "Not provided"}</dd>
         </div>
       ))}
@@ -191,7 +194,7 @@ export function Timeline({
             aria-hidden
           />
           <div className="font-medium">{i.title}</div>
-          <div className="text-[0.875rem] text-ink-2">
+          <div className="text-xs text-ink-2">
             {formatDateTime(i.at)}
             {i.meta ? <> · {i.meta}</> : null}
           </div>
@@ -225,7 +228,7 @@ export function Tabs({
       defaultValue={value ? undefined : (initial ?? items[0]?.id)}
       className="min-w-0"
     >
-      <RadixTabs.List className="pill-tabs no-scrollbar">
+      <RadixTabs.List className="pill-tabs quiet no-scrollbar">
         {items.map((t) => (
           <RadixTabs.Trigger
             key={t.id}
@@ -257,7 +260,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <fieldset className="inline-flex flex-wrap gap-1 rounded-control border border-line-2 bg-surface p-1">
+    <fieldset className="pill-tabs quiet no-scrollbar">
       <legend className="sr-only">{label}</legend>
       {options.map(([id, text]) => (
         <button
@@ -265,12 +268,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={cn(
-            "min-h-9 cursor-pointer rounded-[0.5rem] px-3 text-[0.875rem] font-semibold pointer-coarse:min-h-11",
-            value === id
-              ? "bg-brand text-on-brand"
-              : "text-navy hover:bg-pale",
-          )}
+          className="pill-tab"
         >
           {text}
         </button>
@@ -294,12 +292,12 @@ export function FilterSelect({
     typeof o === "string" ? ([o, o] as [string, string]) : o,
   );
   return (
-    <label className="inline-flex items-center gap-1.5 text-[0.875rem]">
+    <label className="inline-flex items-center gap-1.5 text-xs">
       <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 max-w-48 rounded-control border border-line-2 bg-surface px-3"
+        className="min-h-11 max-w-60 whitespace-nowrap rounded-control border border-line-2 bg-surface px-3"
       >
         <option value="">{label}: All</option>
         {list.map(([id, text]) => (

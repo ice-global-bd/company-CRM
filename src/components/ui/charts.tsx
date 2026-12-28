@@ -27,14 +27,17 @@ export function BarList({
       {data.map((d) => (
         <li
           key={d.label}
-          className="grid grid-cols-[minmax(90px,38%)_1fr_32px] items-center gap-2 text-[0.875rem]"
+          className="grid grid-cols-[minmax(90px,38%)_1fr_32px] items-center gap-2 text-xs"
         >
           <span className="truncate" title={d.label}>
             {d.label}
           </span>
-          <span className="h-3 bg-neutral-bg" aria-hidden>
+          <span
+            className="h-3 overflow-hidden rounded-full bg-neutral-bg"
+            aria-hidden
+          >
             <span
-              className="block h-full bg-navy"
+              className="grow-x block h-full rounded-full bg-navy"
               style={{ width: `${(d.value / max) * 100}%` }}
             />
           </span>
@@ -54,7 +57,7 @@ export interface Series {
 }
 
 const colors = { navy: "var(--navy-ink)", gold: "var(--brand-gold)" };
-const tick = { fontSize: "0.75rem", fill: "var(--text-secondary)" };
+const tick = { fontSize: "0.875rem", fill: "var(--text-secondary)" };
 
 /** Grouped columns with a table alternative. */
 export function ColumnChart({
@@ -85,7 +88,12 @@ export function ColumnChart({
           <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
             <CartesianGrid vertical={false} stroke="var(--border-strong)" />
             <XAxis dataKey="label" tick={tick} />
-            <YAxis tick={tick} width={56} allowDecimals={false} />
+            <YAxis
+              tick={tick}
+              width={68}
+              allowDecimals={false}
+              tickFormatter={(v: number) => v.toLocaleString("en-US")}
+            />
             <Tooltip
               cursor={{ fill: "var(--brand-pale)" }}
               contentStyle={{
@@ -95,7 +103,11 @@ export function ColumnChart({
               }}
             />
             {series.length > 1 ? (
-              <Legend wrapperStyle={{ fontSize: "0.75rem" }} />
+              <Legend
+                wrapperStyle={{ fontSize: "0.875rem" }}
+                // Gold words on white are too faint to read; the square keeps the colour.
+                formatter={(name) => <span className="text-ink">{name}</span>}
+              />
             ) : null}
             {series.map((s) => (
               <Bar
@@ -111,7 +123,7 @@ export function ColumnChart({
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <details className="mt-2 text-[0.875rem]">
+      <details className="mt-2 text-xs">
         <summary className="cursor-pointer font-semibold text-navy">
           Show data as a table
         </summary>

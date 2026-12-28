@@ -14,9 +14,9 @@ let current: ViewTransition | null = null;
 
 const clean = (path: string) => path.replace(/\/+$/, "") || "/";
 
-/** By the order of the main menu, back towards a parent page, otherwise forward. */
-function direction(path: string) {
-  const menu = [...document.querySelectorAll<HTMLElement>("[data-main-nav]")].find(
+/** By the order of the page tabs or the main menu, back towards a parent page, otherwise forward. */
+function direction(path: string, tabs: Element | null) {
+  const menu = tabs ?? [...document.querySelectorAll<HTMLElement>("[data-main-nav]")].find(
     (n) => n.offsetHeight,
   );
   const links = [...(menu?.querySelectorAll("a") ?? [])];
@@ -77,7 +77,10 @@ export function PageSlide() {
       arrived?.(); // never leave an earlier change waiting
       const href = a.pathname + a.search + a.hash;
       const path = clean(a.pathname);
-      root.dataset.slide = direction(path);
+      const tabs = a.closest("[data-slide-tabs]");
+      root.dataset.slide = direction(path, tabs);
+      // Between sibling pages the tabs stay still and only the selected pill moves.
+      root.toggleAttribute("data-slide-between-tabs", !!tabs);
       const swap = document.startViewTransition(
         () =>
           new Promise<void>((resolve) => {
@@ -106,7 +109,9 @@ export function PageSlide() {
       swap.finished
         .catch(() => {})
         .then(() => {
-          if (current === swap) delete root.dataset.slide;
+          if (current !== swap) return;
+          delete root.dataset.slide;
+          root.removeAttribute("data-slide-between-tabs");
         });
     };
 

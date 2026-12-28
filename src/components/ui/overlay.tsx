@@ -31,7 +31,7 @@ function Overlay({
           className={cn(
             "sheet fixed z-50 flex flex-col bg-surface shadow-overlay",
             // Below tablet width every overlay is a bottom sheet.
-            "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:rounded-t-[20px]",
+            "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:rounded-t-card",
             className,
           )}
           style={swipe.style}
@@ -46,20 +46,20 @@ function Overlay({
           <div {...swipe.handlers} className="touch-none md:hidden" aria-hidden>
             <span className="mx-auto mt-2 block h-1.5 w-11 rounded-full bg-line-2" />
           </div>
-          <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
             <div className="min-w-0">
-              <RadixDialog.Title className="text-lg font-bold">
+              <RadixDialog.Title className="text-lg font-bold text-navy">
                 {title}
               </RadixDialog.Title>
               {description ? (
-                <RadixDialog.Description className="text-[0.875rem] text-ink-2">
+                <RadixDialog.Description className="text-xs text-ink-2">
                   {description}
                 </RadixDialog.Description>
               ) : null}
             </div>
             <IconButton label="Close" icon={X} onClick={onClose} />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 max-md:pb-[calc(env(safe-area-inset-bottom)+20px)]">
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-5 max-md:pb-[calc(env(safe-area-inset-bottom)+20px)]">
             {children}
           </div>
         </RadixDialog.Content>
@@ -129,7 +129,7 @@ export function ConfirmDialog({
       <div className="space-y-4">
         {children}
         {reason ? (
-          <label className="block text-[0.875rem] font-semibold">
+          <label className="block text-xs font-semibold">
             Reason
             <textarea
               value={why}
@@ -140,7 +140,7 @@ export function ConfirmDialog({
           </label>
         ) : null}
         {confirmWord ? (
-          <label className="block text-[0.875rem] font-semibold">
+          <label className="block text-xs font-semibold">
             Type {confirmWord} to confirm
             <input
               value={typed}
@@ -152,7 +152,7 @@ export function ConfirmDialog({
         <div className="flex justify-end gap-2">
           <Button onClick={close}>Cancel</Button>
           <Button
-            variant={danger ? "danger" : "secondary"}
+            variant={danger ? "danger" : "primary"}
             disabled={blocked}
             loading={busy}
             onClick={async () => {
@@ -208,7 +208,7 @@ export function Menu({
               disabled={item.disabled}
               onSelect={item.onSelect}
               className={cn(
-                "flex min-h-9 cursor-pointer items-center rounded-control px-3 text-[0.875rem] outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-pale pointer-coarse:min-h-11",
+                "flex min-h-9 cursor-pointer items-center rounded-control px-3 text-xs outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-pale pointer-coarse:min-h-11",
                 item.danger && "text-danger",
               )}
             >

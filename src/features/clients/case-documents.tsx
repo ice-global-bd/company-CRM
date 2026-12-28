@@ -8,7 +8,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useState } from "react";
-import { StatusBadge } from "@/components/ui/badge";
+import { StatusBadge, solidClass } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import { Card, Notice, Segmented } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
@@ -28,7 +28,7 @@ export function DocumentProgress({
   required: number;
 }) {
   return (
-    <span className="flex min-w-28 items-center gap-2 text-[0.8125rem] tabular-nums">
+    <span className="flex min-w-28 items-center gap-2 text-xs tabular-nums">
       <span
         role="progressbar"
         aria-label="Required documents approved"
@@ -116,9 +116,9 @@ export function CaseDocuments({
         className={cn(
           "flex size-6 shrink-0 items-center justify-center rounded-full",
           state === "Approved"
-            ? "bg-success-bg text-success"
+            ? solidClass.success
             : state === "Missing" || state === "Expired"
-              ? "bg-danger-bg text-danger"
+              ? solidClass.danger
               : "bg-neutral-bg text-ink-2",
         )}
       >
@@ -140,7 +140,7 @@ export function CaseDocuments({
         ) : (
           <span className="font-semibold">{title}</span>
         )}
-        <span className="block text-[0.875rem] text-ink-2">
+        <span className="block text-xs text-ink-2">
           {doc
             ? `${doc.category}: ${currentVersion(doc).fileName}, version ${currentVersion(doc).n}, ${formatDate(doc.uploadedAt)} by ${doc.uploadedBy}`
             : extra.required
@@ -224,12 +224,12 @@ export function CaseDocuments({
         </span>
       </div>
       {outstanding.length ? (
-        <p className="text-[0.875rem]">
+        <p className="text-xs">
           <b>Still needed from the client:</b>{" "}
           {outstanding.map((r) => r.requirement.label).join(", ")}.
         </p>
       ) : (
-        <p className="text-[0.875rem] text-success">
+        <p className="text-xs text-success">
           Nothing outstanding on the required list.
         </p>
       )}

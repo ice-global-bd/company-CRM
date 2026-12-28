@@ -338,7 +338,7 @@ export function Knowledge() {
                         </StatGrid>
                         <Card title="Destinations list">
                           <p>{destinations.join(" · ")}</p>
-                          <p className="text-[0.875rem] text-ink-2">
+                          <p className="text-xs text-ink-2">
                             Editable data in Settings. Whether to add the United
                             Kingdom is an open question.
                           </p>

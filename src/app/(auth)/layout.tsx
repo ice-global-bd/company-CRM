@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-sidebar p-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-[calc(env(safe-area-inset-top)+16px)]">
+    <main className="flex min-h-dvh flex-col items-center justify-center navy-wash gap-5 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-[calc(env(safe-area-inset-top)+16px)]">
       <div className="rounded-card bg-plate px-6 py-3">
         <Image
           src="/brand/ice-global-logo.svg"
@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           priority
         />
       </div>
-      <div className="w-full max-w-md rounded-card bg-surface p-6 shadow-overlay">
+      <div className="w-full max-w-md rounded-card bg-surface p-6 text-ink shadow-overlay">
         {children}
       </div>
     </main>

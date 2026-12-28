@@ -1,4 +1,5 @@
 import { Check, Clock, HeartHandshake } from "lucide-react";
+import { solidClass } from "@/components/ui/badge";
 import type { PortalView } from "@/data/types";
 import { cn, formatDate } from "@/lib/format";
 
@@ -40,10 +41,10 @@ const explained: Record<string, string> = {
 const general = "Your counsellor is working on this step.";
 
 const statusText: Record<string, { label: string; tone: string }> = {
-  Active: { label: "In progress", tone: "bg-info-bg text-info" },
-  "On hold": { label: "Paused", tone: "bg-warning-bg text-warning" },
-  Completed: { label: "Completed", tone: "bg-success-bg text-success" },
-  Withdrawn: { label: "Stopped", tone: "bg-neutral-bg text-ink-2" },
+  Active: { label: "In progress", tone: solidClass.info },
+  "On hold": { label: "Paused", tone: solidClass.warning },
+  Completed: { label: "Completed", tone: solidClass.success },
+  Withdrawn: { label: "Stopped", tone: solidClass.neutral },
 };
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
@@ -54,7 +55,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
   const at = item.milestones.findIndex((m) => m.state === "current");
   const status = statusText[item.status] ?? {
     label: "In progress",
-    tone: "bg-info-bg text-info",
+    tone: solidClass.info,
   };
   const note =
     item.status === "On hold"
@@ -66,14 +67,14 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
     <section className="rounded-card bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-[1.125rem] font-bold">{item.title}</h2>
+          <h2 className="text-lg font-bold text-navy">{item.title}</h2>
           {item.detail ? (
-            <p className="text-[0.875rem] text-ink-2">{item.detail}</p>
+            <p className="text-xs text-ink-2">{item.detail}</p>
           ) : null}
         </div>
         <span
           className={cn(
-            "rounded-full px-3 py-1 text-[0.875rem] font-semibold",
+            "rounded-full px-3 py-1 text-xs font-semibold",
             status.tone,
           )}
         >
@@ -82,7 +83,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
       </div>
 
       <div className="mt-4">
-        <div className="flex items-center justify-between text-[0.875rem] text-ink-2">
+        <div className="flex items-center justify-between text-xs text-ink-2">
           <span>
             {item.status === "Completed"
               ? "All steps done"
@@ -105,7 +106,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
         </div>
       </div>
 
-      <p className="mt-4 rounded-card bg-pale p-3 text-[0.9375rem]">
+      <p className="mt-4 rounded-card bg-pale p-3 text-sm">
         <b>Now: {item.stage}.</b> {note}
       </p>
 
@@ -154,7 +155,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
                       : ", still to come"}
                 </span>
               </span>
-              <span className="block text-[0.875rem] text-ink-2">
+              <span className="block text-xs text-ink-2">
                 {m.state === "done"
                   ? m.at
                     ? `Done, ${formatDate(m.at)}`
@@ -180,18 +181,18 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
 export function ClientProgress({ view }: { view: PortalView }) {
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-[1.5rem] font-bold">
+      <div className="title-panel rounded-card px-5 py-5">
+        <h1 className="text-2xl font-bold">
           Hello, {firstName(view.client.fullName)}
         </h1>
-        <p className="text-ink-2">
+        <p className="text-sm opacity-90">
           Here is where your applications stand. Last updated{" "}
           {formatDate(view.updatedAt)}.
         </p>
       </div>
-      <div className="flex gap-3 rounded-card border border-line-2 bg-surface p-4">
+      <div className="flex gap-3 surface-card rounded-card p-5">
         <HeartHandshake className="size-6 shrink-0 text-navy" aria-hidden />
-        <p className="text-[0.9375rem]">
+        <p className="text-sm">
           <b>{view.counsellor}</b> is looking after your file. Some steps take
           time, and waiting is normal. This page changes as soon as your file
           moves forward.
@@ -205,7 +206,7 @@ export function ClientProgress({ view }: { view: PortalView }) {
           here soon.
         </p>
       )}
-      <p className="text-center text-[0.875rem] text-ink-2">
+      <p className="text-center text-xs text-ink-2">
         Questions? Contact {view.counsellor} at ICE Global.
       </p>
     </div>

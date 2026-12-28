@@ -77,7 +77,7 @@ function Bubble({
   if (m.author === "system")
     return (
       <li className="text-center">
-        <span className="inline-block rounded-full bg-neutral-bg px-3 py-0.5 text-[0.8125rem]">
+        <span className="inline-block rounded-full bg-neutral-bg px-3 py-0.5 text-xs">
           {m.text}
         </span>
       </li>
@@ -87,18 +87,18 @@ function Bubble({
     visitor: "bg-surface border border-line-2",
     ai: "bg-ai-bg",
     staff: "bg-brand text-on-brand",
-    note: "bg-warning-bg border border-gold",
+    note: "bg-warning-bg",
   }[m.author];
   const used = sources.filter((s) => m.sourceIds?.includes(s.id));
   return (
     <li className={cn("flex", right ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-card px-3 py-2 text-[0.875rem]",
+          "max-w-[85%] rounded-card px-3 py-2 text-xs",
           style,
         )}
       >
-        <p className="text-[0.8125rem] font-bold opacity-80">
+        <p className="text-xs font-bold opacity-80">
           {m.author === "ai"
             ? "AI"
             : m.author === "visitor"
@@ -109,7 +109,7 @@ function Bubble({
         </p>
         <p className="whitespace-pre-wrap break-words">{m.text}</p>
         {used.length ? (
-          <details className="mt-1 text-[0.8125rem]">
+          <details className="mt-1 text-xs">
             <summary className="cursor-pointer font-semibold">
               Sources ({used.length})
             </summary>
@@ -132,7 +132,7 @@ function Bubble({
             </ul>
           </details>
         ) : null}
-        <p className="text-right text-[0.6875rem] opacity-70">
+        <p className="text-right text-2xs opacity-70">
           {formatTime(m.at)}
           {m.delivery ? ` · ${m.delivery}` : ""}
         </p>
@@ -140,7 +140,7 @@ function Bubble({
           <button
             type="button"
             onClick={onRetry}
-            className="flex cursor-pointer items-center gap-1 text-[0.8125rem] font-bold underline"
+            className="flex cursor-pointer items-center gap-1 text-xs font-bold underline"
           >
             <RotateCw className="size-3" aria-hidden />
             Retry
@@ -224,7 +224,7 @@ function Context({
               }
             />
           </div>
-          <p className="mt-2 text-[0.8125rem] text-ink-2">
+          <p className="mt-2 text-xs text-ink-2">
             Verify identity before linking identities from different platforms.
           </p>
         </Card>
@@ -333,7 +333,7 @@ function Thread({
         />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{c.name}</p>
-          <p className="flex flex-wrap items-center gap-2 text-[0.875rem]">
+          <p className="flex flex-wrap items-center gap-2 text-xs">
             <ChannelLabel channel={c.channel} />
             <AccountName id={c.accountId} />
             <Badge tone={c.aiState === "active" ? "ai" : "neutral"}>
@@ -341,7 +341,7 @@ function Thread({
             </Badge>
           </p>
           {c.accountId ? (
-            <p className="text-[0.8125rem] text-ink-2">
+            <p className="text-xs text-ink-2">
               {c.aiState === "active"
                 ? "The AI may answer new messages here. Send a reply to take over: the AI then stops."
                 : "A person is handling this. Click Return to AI to let the AI answer again."}
@@ -443,7 +443,7 @@ function Thread({
             ))}
           </select>
           {isLive ? null : (
-            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-[0.875rem] font-semibold text-navy">
+            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-xs font-semibold text-navy">
               <Paperclip className="size-4" aria-hidden />
               {attachment || "Attach (mock)"}
               <input
@@ -453,7 +453,7 @@ function Thread({
               />
             </label>
           )}
-          <label className="flex min-h-9 items-center gap-1 text-[0.875rem]">
+          <label className="flex min-h-9 items-center gap-1 text-xs">
             <input
               type="checkbox"
               checked={note}
@@ -603,18 +603,18 @@ export function Inbox() {
                           <span className="min-w-0 flex-1 truncate font-semibold">
                             {c.name}
                           </span>
-                          <span className="text-[0.8125rem] text-ink-2">
+                          <span className="text-xs text-ink-2">
                             {relativeTime(c.lastAt)}
                           </span>
                         </span>
-                        <span className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
+                        <span className="flex flex-wrap items-center gap-2 text-xs">
                           <ChannelLabel channel={c.channel} />
                           <AccountName id={c.accountId} />
                           {c.needsReply ? (
                             <Badge tone="warning">Needs reply</Badge>
                           ) : null}
                         </span>
-                        <span className="block truncate text-[0.875rem] text-ink-2">
+                        <span className="block truncate text-xs text-ink-2">
                           {
                             msgs
                               .filter(

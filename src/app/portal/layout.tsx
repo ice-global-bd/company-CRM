@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 /** The client's own pages: no staff menu, nothing from the CRM shell. */
 export default function PortalLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-page pb-[calc(env(safe-area-inset-bottom)+24px)]">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+24px)]">
+      <header className="px-4 pt-4">
+        <div className="glass-bar mx-auto flex max-w-[40rem] items-center gap-3 rounded-full px-4 py-2">
           <span className="rounded-control bg-plate px-2 py-1">
             <Image
               src="/brand/ice-global-logo.svg"
@@ -26,7 +26,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
               priority
             />
           </span>
-          <span className="text-[0.875rem] font-semibold text-ink-2">
+          <span className="text-xs font-semibold text-ink-2">
             Application progress
           </span>
         </div>

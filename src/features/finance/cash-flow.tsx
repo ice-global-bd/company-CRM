@@ -29,7 +29,7 @@ function Waterfall({ steps }: { steps: [string, Money | null, number][] }) {
     return { label, money, color, start: taken ? Math.max(level, 0) : 0, value };
   });
   return (
-    <ul className="space-y-3 text-[0.875rem]">
+    <ul className="space-y-3 text-xs">
       {bars.map((b, i) => (
         <li key={b.label}>
           <p className="flex justify-between gap-2">
@@ -185,7 +185,6 @@ export function CashFlow() {
           return (
             <>
               <Kpis
-                className="2xl:grid-cols-5 md:grid-cols-3 [&>*:first-child]:col-span-2 2xl:[&>*:first-child]:col-span-1"
                 items={[
                   ["Money received", money(s.received), "Clients paid us", undefined, "/finance/payments"],
                   ["Still to be paid", money(s.outstanding), "Billed but not paid yet", undefined, "/finance/invoices"],
@@ -239,16 +238,16 @@ export function CashFlow() {
                   />
                 </Panel>
                 <Panel title="Expected, not yet received">
-                  <p className="text-[2rem] font-bold text-navy">
+                  <p className="text-3xl font-bold text-navy">
                     {money(s.forecast) ?? "—"}
                   </p>
-                  <p className="text-[0.875rem] text-ink-2">
+                  <p className="text-xs text-ink-2">
                     A guess based on enquiries still in progress. We do not have
                     this money, so it is not counted in the totals.
                   </p>
                 </Panel>
               </div>
-              <h2 className="text-[1.375rem] font-bold">All money activity</h2>
+              <h2 className="text-xl font-bold">All money activity</h2>
               <DataTable label="entries" rows={rows} columns={columns} />
             </>
           );

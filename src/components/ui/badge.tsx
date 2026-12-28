@@ -12,6 +12,7 @@ import { statusTones } from "@/config/status";
 import type { Channel, Consent, Origin, Tone } from "@/data/types";
 import { cn, initials } from "@/lib/format";
 
+/** Pale fill, only for longer notices that are read as text. Never with an outline. */
 export const toneClass: Record<Tone, string> = {
   success: "bg-success-bg text-success",
   warning: "bg-warning-bg text-warning",
@@ -24,12 +25,13 @@ export const toneClass: Record<Tone, string> = {
 /**
  * Colour says how much attention a status needs: solid red is a problem, solid
  * amber is waiting for someone, green is finished, blue is moving, grey is idle.
+ * Labels that are not a status (visa type, permission) stay grey.
  */
-const badgeClass: Record<Tone, string> = {
+export const solidClass: Record<Tone, string> = {
   danger: "bg-[var(--danger-solid)] text-white",
-  warning: "bg-[#f7b500] text-[#231a00]",
-  success: "bg-success-bg text-success ring-1 ring-current/45 ring-inset",
-  info: "bg-info-bg text-info ring-1 ring-current/35 ring-inset",
+  warning: "bg-[var(--warning-solid)] text-[var(--on-warning)]",
+  success: "bg-[var(--success-solid)] text-white",
+  info: "bg-[var(--info-solid)] text-white",
   neutral: "bg-neutral-bg text-neutral",
   ai: "bg-ai-bg text-ai ring-1 ring-current/35 ring-inset",
 };
@@ -46,8 +48,8 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center rounded-full px-2.5 text-[0.8125rem] font-bold leading-6",
-        badgeClass[tone],
+        "badge inline-flex max-w-full items-center rounded-full px-2.5 text-xs font-bold leading-6",
+        solidClass[tone],
         className,
       )}
     >
@@ -121,8 +123,8 @@ export function Avatar({
   size?: "sm" | "md" | "lg";
 }) {
   const box = {
-    sm: "size-6 text-[0.625rem]",
-    md: "size-9 text-[0.8125rem]",
+    sm: "size-7 text-2xs",
+    md: "size-9 text-xs",
     lg: "size-14 text-lg",
   }[size];
   return (

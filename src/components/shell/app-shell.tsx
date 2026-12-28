@@ -3,7 +3,6 @@ import {
   Bell,
   ChevronDown,
   ChevronsLeft,
-  ChevronsRight,
   Plus,
   Search,
   WifiOff,
@@ -103,8 +102,10 @@ function Sidebar({ rail }: { rail: boolean }) {
   const path = usePathname();
   const badges = useNavBadges();
   const { main, setup, help } = useSections(badges);
-  const wide = rail ? "hidden" : "lg:max-xl:hidden";
-  const narrow = rail ? "" : "hidden lg:max-xl:block";
+  // Both versions stay in place and fade, so opening and closing has no jump.
+  const fade = "transition-opacity duration-200";
+  const wide = cn(fade, rail ? "opacity-0" : "max-xl:opacity-0");
+  const narrow = cn(fade, !rail && "xl:opacity-0");
   const link = (section: ShownSection) => {
     const active = sectionActive(path, section);
     return (
@@ -114,18 +115,17 @@ function Sidebar({ rail }: { rail: boolean }) {
           title={section.label}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[0.9375rem]",
+            "relative flex min-h-11 items-center gap-3 overflow-hidden rounded-control px-3 text-sm transition-colors duration-300",
             active
-              ? "bg-gold font-semibold text-on-gold"
+              ? "menu-chosen bg-gold font-semibold text-on-gold delay-150"
               : "text-on-brand hover:bg-on-brand/10",
           )}
         >
           <section.icon className="size-5 shrink-0" aria-hidden />
           <span
             className={cn(
-              "min-w-0 flex-1 truncate",
-              rail && "sr-only",
-              !rail && "lg:max-xl:sr-only",
+              "min-w-0 flex-1 overflow-hidden whitespace-nowrap",
+              wide,
             )}
           >
             {section.label}
@@ -134,7 +134,7 @@ function Sidebar({ rail }: { rail: boolean }) {
             <>
               <span
                 className={cn(
-                  "text-[0.8125rem] tabular-nums",
+                  "shrink-0 text-xs tabular-nums",
                   active ? "font-semibold" : "text-on-brand/75",
                   wide,
                 )}
@@ -158,23 +158,23 @@ function Sidebar({ rail }: { rail: boolean }) {
     <div className="on-navy flex h-full flex-col bg-sidebar text-on-brand">
       <Link
         href="/"
-        className="m-3 flex h-14 shrink-0 items-center justify-center rounded-control bg-plate px-2"
+        className="relative m-3 flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-control bg-plate"
       >
         <Image
           src="/brand/ice-global-logo.svg"
           alt="ICE Global"
           width={180}
           height={48}
-          className={cn("h-11 w-auto max-w-full object-contain", wide)}
+          className={cn("h-11 w-auto max-w-none shrink-0 object-contain", wide)}
           unoptimized
           priority
         />
         <Image
           src="/brand/ice-global-mark.svg"
-          alt="ICE Global"
+          alt=""
           width={40}
           height={40}
-          className={cn("size-10 object-contain", narrow)}
+          className={cn("absolute inset-0 m-auto size-10 object-contain", narrow)}
           unoptimized
           priority
         />
@@ -182,7 +182,7 @@ function Sidebar({ rail }: { rail: boolean }) {
       <nav
         aria-label="Main"
         data-main-nav
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4"
+        className="menu-glide flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4 [--menu-radius:var(--radius-control)]"
       >
         <ul className="space-y-1">{main.map(link)}</ul>
         <ul className="mt-auto space-y-1 border-t border-on-brand/20 pt-3">
@@ -202,7 +202,7 @@ function DevTools() {
         type="checkbox"
         checked={prefs[key]}
         onChange={(e) => setPreferences({ [key]: e.target.checked })}
-        className="size-4 accent-navy"
+        className="size-5"
       />
       {label}
     </label>
@@ -212,7 +212,7 @@ function DevTools() {
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-warning-bg px-3 text-[0.8125rem] font-bold text-warning pointer-coarse:min-h-11"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-warning-bg px-3 text-xs font-bold text-warning pointer-coarse:min-h-11"
         >
           <Wrench className="size-3.5" aria-hidden />
           <span className="max-xs:sr-only">{t.demoData}</span>
@@ -222,7 +222,7 @@ function DevTools() {
         <Popover.Content
           align="end"
           sideOffset={6}
-          className="z-60 w-72 rounded-card border border-line bg-surface p-4 text-[0.875rem] shadow-overlay"
+          className="z-60 w-72 rounded-card border border-line bg-surface p-4 text-xs shadow-overlay"
         >
           <p className="mb-3 text-ink-2">{t.demoNote}</p>
           <label className="block font-semibold">
@@ -273,7 +273,7 @@ function OfflineBanner() {
   return online ? null : (
     <div
       role="status"
-      className="flex items-center gap-2 bg-warning-bg px-4 py-2 text-[0.875rem] text-warning"
+      className="flex items-center gap-2 bg-warning-bg px-4 py-2 text-xs text-warning"
     >
       <WifiOff className="size-4" aria-hidden />
       {t.offline}
@@ -339,11 +339,11 @@ function TopBar() {
         type="button"
         onClick={() => setSearching(true)}
         aria-label={t.search}
-        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[0.875rem] text-ink-2 lg:max-w-md lg:flex-1 lg:justify-start lg:rounded-control lg:bg-page lg:px-3"
+        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-xs text-ink-2 lg:max-w-md lg:flex-1 lg:justify-start lg:rounded-control lg:border lg:border-line-2 lg:bg-surface lg:px-3 lg:hover:border-navy"
       >
-        <Search className="size-4 shrink-0" aria-hidden />
+        <Search className="size-4 shrink-0 text-navy" aria-hidden />
         <span className="truncate max-lg:sr-only">{t.search}</span>
-        <kbd className="ml-auto whitespace-nowrap text-[0.8125rem] max-lg:hidden">
+        <kbd className="ml-auto whitespace-nowrap rounded-full bg-neutral-bg px-2.5 text-xs font-bold leading-6 text-neutral max-lg:hidden">
           Ctrl K
         </kbd>
       </button>
@@ -390,7 +390,7 @@ function TopBar() {
                 <Popover.Close asChild>
                   <Link
                     href="/notifications"
-                    className="text-[0.875rem] font-semibold text-navy underline"
+                    className="text-xs font-semibold text-navy underline"
                   >
                     View all
                   </Link>
@@ -422,7 +422,7 @@ function TopBar() {
             >
               <Avatar name={name || roleLabels[role]} />
               <span className="text-left leading-4 max-xl:hidden">
-                <span className="block text-[0.875rem] font-semibold">
+                <span className="block text-xs font-semibold">
                   {name}
                 </span>
                 <Badge>{roleLabels[role]}</Badge>
@@ -448,6 +448,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { role, collapsed } = usePreferences();
   const badges = useNavBadges();
+  // Only after a click, so a saved "closed" sidebar does not play it on every load.
+  const [moves, setMoves] = useState(false);
   const allowed = accessFor(role, moduleForPath(path)) !== "none";
 
   return (
@@ -462,20 +464,26 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={cn(
           "slide-side-bar fixed inset-y-0 left-0 z-30 hidden lg:block",
           collapsed ? "w-18" : "w-18 xl:w-66",
+          moves && "transition-[width] duration-350 ease-out",
         )}
       >
         <Sidebar rail={collapsed} />
         <button
           type="button"
-          onClick={() => setPreferences({ collapsed: !collapsed })}
+          onClick={() => {
+            setMoves(true);
+            setPreferences({ collapsed: !collapsed });
+          }}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="absolute -right-3 top-[84px] hidden size-7 cursor-pointer items-center justify-center rounded-full border border-line-2 bg-surface text-navy shadow-card xl:flex"
+          className="absolute -right-4 top-[80px] hidden size-9 cursor-pointer items-center justify-center rounded-full border border-line-2 bg-surface text-navy shadow-card xl:flex"
         >
-          {collapsed ? (
-            <ChevronsRight className="size-4" aria-hidden />
-          ) : (
-            <ChevronsLeft className="size-4" aria-hidden />
-          )}
+          <ChevronsLeft
+            className={cn(
+              "size-4 transition-transform duration-350",
+              collapsed && "rotate-180",
+            )}
+            aria-hidden
+          />
         </button>
       </aside>
 
@@ -483,13 +491,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={cn(
           "flex min-w-0 flex-col",
           collapsed ? "lg:pl-18" : "lg:pl-18 xl:pl-66",
+          moves && "transition-[padding] duration-350 ease-out",
         )}
       >
         <TopBar />
         <OfflineBanner />
         <main
           id="main"
-          className="min-w-0 p-3.5 pb-[calc(env(safe-area-inset-bottom)+160px)] md:p-5 md:pb-[calc(env(safe-area-inset-bottom)+160px)] lg:pb-8 xl:p-8"
+          className="min-w-0 overflow-x-clip p-3.5 pb-[calc(env(safe-area-inset-bottom)+160px)] md:p-5 md:pb-[calc(env(safe-area-inset-bottom)+160px)] lg:pb-8 xl:p-8"
         >
           {allowed ? (
             <>

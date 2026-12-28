@@ -43,7 +43,7 @@ const tabOrder = [
 
 function Count({ value }: { value?: number }) {
   return value ? (
-    <span className="absolute -right-2.5 -top-1 min-w-4 rounded-full bg-red px-1 text-center text-[0.625rem] font-bold leading-4 text-on-brand">
+    <span className="absolute -right-2.5 -top-1 min-w-4 rounded-full bg-red px-1 text-center text-2xs font-bold leading-4 text-on-brand">
       {value}
     </span>
   ) : null;
@@ -60,7 +60,7 @@ function InstallSection() {
       </p>
       {state === "ready" ? (
         <>
-          <p className="mb-3 text-[0.875rem] text-ink-2">
+          <p className="mb-3 text-xs text-ink-2">
             Opens from your home screen without browser bars.
           </p>
           <Button variant="primary" size="lg" onClick={() => void prompt()}>
@@ -68,7 +68,7 @@ function InstallSection() {
           </Button>
         </>
       ) : (
-        <ul className="mt-1 text-[0.875rem] text-ink-2">
+        <ul className="mt-1 text-xs text-ink-2">
           <li>
             <b>iPhone or iPad:</b> Share button, then “Add to Home Screen”.
           </li>
@@ -92,7 +92,7 @@ function MoreSheet({
   const path = usePathname();
   const { main, setup, help } = useSections(badges);
   const tile =
-    "pressable flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl p-2 text-center text-[0.8125rem] font-semibold leading-4";
+    "pressable flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl p-2 text-center text-xs font-semibold leading-4";
   const tiles = (
     entries: {
       key: string;
@@ -129,7 +129,7 @@ function MoreSheet({
     <Dialog open onClose={onClose} title="Menu">
       <div className="app-chrome space-y-5">
         <section>
-          <h3 className="mb-2 text-[0.875rem] font-semibold text-ink">
+          <h3 className="mb-2 text-xs font-semibold text-ink">
             Daily work
           </h3>
           {tiles(
@@ -145,7 +145,7 @@ function MoreSheet({
         </section>
         {setup ? (
           <section>
-            <h3 className="mb-2 text-[0.875rem] font-semibold text-ink">
+            <h3 className="mb-2 text-xs font-semibold text-ink">
               {setup.label}
             </h3>
             {tiles(
@@ -161,7 +161,7 @@ function MoreSheet({
           </section>
         ) : null}
         <section className="space-y-3">
-          <h3 className="text-[0.875rem] font-semibold text-ink">
+          <h3 className="text-xs font-semibold text-ink">
             Appearance
           </h3>
           <TextSizeSlider />
@@ -201,11 +201,11 @@ export function BottomTabs({ badges }: { badges: Badges }) {
     .slice(0, 6);
   const covered = tabs.some((s) => sectionActive(path, s));
   const tab =
-    "pressable flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold";
+    "pressable flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-2xs font-semibold";
   const pill = (active: boolean) =>
     cn(
       "relative flex h-7 w-14 items-center justify-center rounded-full",
-      active && "bg-gold text-on-gold",
+      active && "menu-chosen bg-gold text-on-gold",
     );
   return (
     <>
@@ -217,7 +217,7 @@ export function BottomTabs({ badges }: { badges: Badges }) {
           hidden && "translate-y-[calc(100%+1.5rem)]",
         )}
       >
-        <div className="flex px-2 py-1">
+        <div className="menu-glide flex px-2 py-1">
           {tabs.map((item, index) => {
             const active = sectionActive(path, item);
             return (

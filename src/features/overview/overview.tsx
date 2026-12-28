@@ -2,7 +2,12 @@
 import { TriangleAlert, Wallet } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import { Avatar, ChannelLabel, StatusBadge } from "@/components/ui/badge";
+import {
+  Avatar,
+  ChannelLabel,
+  StatusBadge,
+  solidClass,
+} from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import {
   Card,
@@ -36,7 +41,7 @@ function MoreFigures({ children }: { children: ReactNode }) {
     <details className="group rounded-card bg-surface shadow-card">
       <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-4 font-semibold text-navy">
         More figures
-        <span className="text-[0.875rem] font-normal text-ink-2 group-open:hidden">
+        <span className="text-xs font-normal text-ink-2 group-open:hidden">
           Upcoming appointments, cases, handoffs, recent activity, sources
         </span>
       </summary>
@@ -45,7 +50,7 @@ function MoreFigures({ children }: { children: ReactNode }) {
   );
 }
 
-const ranges = ["This month", "Last 30 days", "Last 7 days", "All time"];
+const ranges = ["This month", "Last 30 days", "Last 7 days"];
 
 function since(range: string) {
   const now = new Date();
@@ -92,7 +97,7 @@ export function Overview() {
         actions={
           <FilterSelect
             label="Date range"
-            value={range}
+            value={range === "All time" ? "" : range}
             options={ranges}
             onChange={(v) => setRange(v || "All time")}
           />
@@ -324,10 +329,10 @@ export function Overview() {
             <Card
               title="Money summary"
               action={
-                <span className="text-[0.875rem] text-ink-2">{range}</span>
+                <span className="text-xs text-ink-2">{range}</span>
               }
             >
-              <StatGrid>
+              <StatGrid className="md:grid-cols-3">
                 <StatCard
                   tone="success"
                   label="Money received"
@@ -336,7 +341,6 @@ export function Overview() {
                   href="/finance/payments"
                 />
                 <StatCard
-                  tone="warning"
                   label="Still to be paid"
                   hint="Billed but not paid yet"
                   value={
@@ -345,7 +349,6 @@ export function Overview() {
                   href="/finance/invoices"
                 />
                 <StatCard
-                  tone="danger"
                   label="Office spending"
                   hint="Approved costs we paid"
                   value={finance.expenses && formatMoney(finance.expenses)}
@@ -358,35 +361,26 @@ export function Overview() {
                   value={finance.net && formatMoney(finance.net)}
                   href="/finance"
                 />
-              </StatGrid>
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4">
                 <StatCard
-                  tone="neutral"
                   label="Money returned"
                   hint="Given back to clients"
                   value={finance.refunds && formatMoney(finance.refunds)}
                   href="/finance/payments"
                 />
-                <div className="border-l-[3px] border-dashed border-line-3 px-3 py-1">
-                  <p className="text-[0.875rem] font-semibold text-ink">
-                    Expected, not yet received
-                  </p>
-                  <p className="text-[1.625rem] font-bold">
-                    {formatMoney(finance.forecast)}
-                  </p>
-                  <p className="text-[0.8125rem] text-ink-2">
-                    A guess about future money. Not counted above.
-                  </p>
-                </div>
-              </div>
+                <StatCard
+                  label="Expected, not yet received"
+                  hint="A guess about future money. Not counted in the others."
+                  value={formatMoney(finance.forecast)}
+                />
+              </StatGrid>
               {finance.received ? (
-                <p className="mt-3 text-[0.8125rem] text-ink-2">
+                <p className="mt-3 text-xs text-ink-2">
                   {isLive
                     ? "Totals of records held in the CRM."
                     : "Totals of the sample records."}
                 </p>
               ) : (
-                <p className="mt-3 text-[0.8125rem] text-ink-2">
+                <p className="mt-3 text-xs text-ink-2">
                   “—” means there are no figures to show.
                 </p>
               )}
@@ -414,16 +408,14 @@ export function Overview() {
           );
           const attention = (
             <Card title="Needs your attention">
-              <ul className="divide-y divide-line text-[0.875rem]">
+              <ul className="divide-y divide-line">
                 {unassigned.slice(0, 3).map((l) => (
                   <li
                     key={l.id}
                     className="flex items-center justify-between gap-2 py-2"
                   >
                     <Avatar name={l.fullName} />
-                    <span className="min-w-0 flex-1 truncate">
-                      Unassigned lead: {l.fullName}
-                    </span>
+                    <AttentionText title={l.fullName} why="Unassigned lead" />
                     <LinkButton href={`/leads/${l.id}`} size="sm">
                       Assign
                     </LinkButton>
@@ -438,9 +430,10 @@ export function Overview() {
                           className="flex items-center justify-between gap-2 py-2"
                         >
                           <AttentionIcon icon={TriangleAlert} tone="danger" />
-                          <span className="min-w-0 flex-1">
-                            Failed integration: {f.reason}
-                          </span>
+                          <AttentionText
+                            title={f.reason}
+                            why="Failed integration"
+                          />
                           <LinkButton href="/integrations" size="sm">
                             Review
                           </LinkButton>
@@ -456,9 +449,10 @@ export function Overview() {
                           className="flex items-center justify-between gap-2 py-2"
                         >
                           <AttentionIcon icon={Wallet} tone="warning" />
-                          <span className="min-w-0 flex-1">
-                            Spending to approve: {e.vendor}
-                          </span>
+                          <AttentionText
+                            title={e.vendor}
+                            why={`Spending to approve, ${formatMoney(e.amount)}`}
+                          />
                           <LinkButton href="/finance/expenses" size="sm">
                             Open
                           </LinkButton>
@@ -500,7 +494,7 @@ export function Overview() {
                           {formatTime(a.start)}
                         </span>{" "}
                         · {leadName(allLeads, a.leadId)}
-                        <span className="block text-[0.875rem] text-ink-2">
+                        <span className="block text-xs text-ink-2">
                           {a.purpose} · {nameOf(a.counsellorId)}
                         </span>
                       </span>
@@ -516,7 +510,7 @@ export function Overview() {
           const workload = (
             <Card title="Counsellor workload">
               <div className="overflow-x-auto">
-                <table className="w-full text-[0.875rem]">
+                <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-page text-left">
                       <th className="px-2 py-2">Counsellor</th>
@@ -633,7 +627,7 @@ export function Overview() {
                   .map((h) => (
                     <li key={h.id} className="py-2">
                       <span className="font-medium">{h.person}</span>
-                      <span className="flex flex-wrap gap-2 text-[0.875rem] text-ink-2">
+                      <span className="flex flex-wrap gap-2 text-xs text-ink-2">
                         <ChannelLabel channel={h.channel} />· {h.reason}
                       </span>
                     </li>
@@ -838,6 +832,14 @@ export function Overview() {
   );
 }
 
+/** The thing first, then why it is on the list, so the names line up. */
+const AttentionText = ({ title, why }: { title: string; why: string }) => (
+  <span className="min-w-0 flex-1">
+    <span className="block truncate font-semibold">{title}</span>
+    <span className="block text-xs text-ink-2">{why}</span>
+  </span>
+);
+
 /** The round icon beside a line that is not about a person. */
 function AttentionIcon({
   icon: Icon,
@@ -848,7 +850,7 @@ function AttentionIcon({
 }) {
   return (
     <span
-      className={`flex size-9 shrink-0 items-center justify-center rounded-full ${tone === "danger" ? "bg-danger-bg text-danger" : "bg-warning-bg text-warning"}`}
+      className={`flex size-9 shrink-0 items-center justify-center rounded-full ${solidClass[tone]}`}
     >
       <Icon className="size-4" aria-hidden />
     </span>

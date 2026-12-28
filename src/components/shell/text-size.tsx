@@ -77,8 +77,8 @@ export function TextSizeSlider({ className }: { className?: string }) {
           <Plus className="size-4" aria-hidden />
         </button>
       </div>
-      <div className="flex items-center justify-between gap-2 text-[0.8125rem] text-ink-2">
-        <span aria-hidden className="text-[0.8125rem]">
+      <div className="flex items-center justify-between gap-2 text-xs text-ink-2">
+        <span aria-hidden className="text-xs">
           A
         </span>
         <button
@@ -90,7 +90,7 @@ export function TextSizeSlider({ className }: { className?: string }) {
           <RotateCcw className="size-3.5" aria-hidden />
           Normal size
         </button>
-        <span aria-hidden className="text-[1.25rem] leading-none">
+        <span aria-hidden className="text-xl leading-none">
           A
         </span>
       </div>
@@ -130,7 +130,7 @@ export function TextSizeButton({ className }: { className?: string }) {
           className="z-60 w-[min(20rem,calc(100vw-24px))] rounded-card border border-line bg-surface p-4 shadow-overlay"
         >
           <TextSizeSlider />
-          <p className="mt-2 text-[0.8125rem] text-ink-2">
+          <p className="mt-2 text-xs text-ink-2">
             Makes everything bigger or smaller on this device.
           </p>
         </Popover.Content>

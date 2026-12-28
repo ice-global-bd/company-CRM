@@ -37,7 +37,7 @@ function Message({
       <Icon className="size-8 text-navy" aria-hidden />
       <p className="text-lg font-bold">{title}</p>
       {text ? (
-        <p className="max-w-md text-[0.875rem] text-ink-2">{text}</p>
+        <p className="max-w-md text-xs text-ink-2">{text}</p>
       ) : null}
       {children}
     </div>

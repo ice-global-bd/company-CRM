@@ -102,7 +102,7 @@ export function SectionTabs({ badges }: { badges: Badges }) {
   return (
     <nav
       aria-label={current.label}
-      data-no-slide
+      data-slide-tabs
       className="mb-4"
     >
       <ul ref={list} className="pill-tabs no-scrollbar">
@@ -119,7 +119,7 @@ export function SectionTabs({ badges }: { badges: Badges }) {
                 <item.icon className="size-4 shrink-0" aria-hidden />
                 {tabLabels[item.href] ?? item.label}
                 {count ? (
-                  <span className="rounded-full bg-page px-1.5 text-[0.8125rem] tabular-nums text-ink-2">
+                  <span className="rounded-full bg-page px-1.5 text-xs tabular-nums text-ink-2">
                     {count}
                   </span>
                 ) : null}

@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, solidClass } from "@/components/ui/badge";
 import { Button, LinkButton } from "@/components/ui/button";
 import {
   Card,
@@ -171,7 +171,7 @@ function RoleAccess() {
         ) : null}
       </div>
       <div className="overflow-x-auto rounded-card bg-surface shadow-card">
-        <table className="w-full min-w-[56rem] text-[0.875rem]">
+        <table className="w-full min-w-[56rem] text-xs">
           <caption className="sr-only">
             Access for each role, by area of the CRM
           </caption>
@@ -224,8 +224,8 @@ function RoleAccess() {
                               set(module, r, e.target.value as Access)
                             }
                             className={cn(
-                              "control !min-h-9 !px-2 !py-1",
-                              changed && "!border-gold !bg-warning-bg",
+                              "control min-w-28 !min-h-9 !px-2 !py-1",
+                              changed && "!border-transparent !bg-[var(--warning-solid)] !text-[var(--on-warning)]",
                             )}
                           >
                             {(["full", "limited", "none"] as Access[]).map(
@@ -238,7 +238,7 @@ function RoleAccess() {
                           </select>
                         )}
                         {changed ? (
-                          <span className="mt-0.5 block text-[0.8125rem] text-ink-2">
+                          <span className="mt-0.5 block text-xs text-ink-2">
                             Default:{" "}
                             {levelLabels[data.defaults[module]?.[r] ?? "none"]}
                           </span>
@@ -252,7 +252,7 @@ function RoleAccess() {
           </tbody>
         </table>
       </div>
-      <p className="text-[0.8125rem] text-ink-2">
+      <p className="text-xs text-ink-2">
         {isLive
           ? "Saved on the server and recorded in the audit log. People see the change the next time a page loads."
           : "Demonstration: changes are kept in this browser only. Switch role with the Demo data button to see the effect."}
@@ -447,7 +447,7 @@ function Connections() {
             action={<StateBadge service={service} status={status.data} />}
           >
             <p>{service.purpose}</p>
-            <p className="mt-2 text-[0.875rem] font-semibold">Settings</p>
+            <p className="mt-2 text-xs font-semibold">Settings</p>
             <ul className="mt-1 flex flex-wrap gap-1.5">
               {service.settings.map((name) => {
                 const present = status.data?.secrets[name];
@@ -455,11 +455,11 @@ function Connections() {
                   <li key={name}>
                     <code
                       className={cn(
-                        "rounded-control px-1.5 py-0.5 text-[0.8125rem]",
+                        "rounded-control px-1.5 py-0.5 text-xs",
                         present === true
-                          ? "bg-success-bg text-success"
+                          ? solidClass.success
                           : present === false
-                            ? "bg-warning-bg text-warning"
+                            ? solidClass.warning
                             : "bg-page",
                       )}
                     >
@@ -474,16 +474,16 @@ function Connections() {
                 );
               })}
             </ul>
-            <p className="mt-2 text-[0.875rem] text-ink-2">
+            <p className="mt-2 text-xs text-ink-2">
               <b>Where to get them:</b> {service.where}
             </p>
             {service.note ? (
-              <p className="mt-1 text-[0.875rem] text-ink-2">{service.note}</p>
+              <p className="mt-1 text-xs text-ink-2">{service.note}</p>
             ) : null}
             {service.name === "WhatsApp" ||
             service.name === "Facebook Messenger" ||
             service.name === "Instagram" ? (
-              <p className="mt-2 text-[0.875rem]">
+              <p className="mt-2 text-xs">
                 <b>Webhook address for Meta:</b>{" "}
                 <code className="break-all">{webhookAddress(status.data)}</code>
               </p>
@@ -491,7 +491,7 @@ function Connections() {
           </Card>
         ))}
       </div>
-      <p className="text-[0.8125rem] text-ink-2">
+      <p className="text-xs text-ink-2">
         Step-by-step instructions: <code>backend/README.md</code> and the How to
         use guide, section &quot;Connecting outside services&quot;.
       </p>
@@ -556,7 +556,7 @@ function System() {
             <Button variant="outline" onClick={() => void check()}>
               Check the server now
             </Button>
-            <span role="status" className="text-[0.875rem]">
+            <span role="status" className="text-xs">
               {health}
             </span>
           </div>

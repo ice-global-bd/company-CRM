@@ -130,7 +130,7 @@ function MetaApp({
           </Notice>
         </div>
       )}
-      <dl className="grid gap-x-6 gap-y-2 text-[0.875rem] md:grid-cols-3">
+      <dl className="grid gap-x-6 gap-y-2 text-xs md:grid-cols-3">
         <div className="md:col-span-3">
           <dt className="text-ink-2">Webhook address to give Meta</dt>
           <dd className="flex flex-wrap items-center gap-2">
@@ -260,7 +260,7 @@ function AccountRow({
               {account.status === "Active" ? "On" : "Paused"}
             </Badge>
           </p>
-          <p className="text-[0.875rem] text-ink-2">
+          <p className="text-xs text-ink-2">
             {account.display ?? "Not checked with Meta yet"} · ID{" "}
             {account.externalId} · Key {account.tokenHint}
             {account.checkedAt
@@ -295,7 +295,7 @@ function AccountRow({
           </span>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 text-[0.875rem]">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="text-ink-2">Used by:</span>
         {account.memberIds.length ? (
           account.memberIds.map((id) => <Badge key={id}>{nameOf(id)}</Badge>)

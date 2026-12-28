@@ -77,20 +77,20 @@ export function ReportView({
         }
       />
       {canExport ? null : (
-        <p id="export-note" className="text-[0.875rem] text-ink-2">
+        <p id="export-note" className="text-xs text-ink-2">
           Export is disabled: your role does not have export permission.
         </p>
       )}
       {single ? null : (
         <nav
           aria-label="Report sections"
-          className="app-chrome no-scrollbar !sticky top-[calc(56px+env(safe-area-inset-top))] z-20 -mx-3.5 flex gap-1 overflow-x-auto border-b border-line-2 bg-page px-3.5 py-2 md:-mx-5 md:px-5 lg:top-[88px] xl:-mx-8 xl:px-8"
+          className="app-chrome no-scrollbar !sticky top-[calc(56px+env(safe-area-inset-top))] z-20 pill-tabs quiet lg:top-[92px]"
         >
           {list.map((r) => (
             <a
               key={r.slug}
               href={`#${r.slug}`}
-              className="flex min-h-9 shrink-0 items-center rounded-control bg-surface px-3 text-[0.875rem] font-medium shadow-card hover:bg-pale pointer-coarse:min-h-11"
+              className="pill-tab flex items-center"
             >
               {r.title}
             </a>
@@ -119,11 +119,11 @@ export function ReportView({
                       <h2 className="text-lg font-semibold tracking-[-0.01em]">
                         {r.title}
                       </h2>
-                      <p className="text-[0.875rem] text-ink-2">{r.text}</p>
+                      <p className="text-xs text-ink-2">{r.text}</p>
                     </div>
                     <Link
                       href={`/reports/${r.slug}`}
-                      className="text-[0.875rem] font-semibold text-navy underline"
+                      className="text-xs font-semibold text-navy underline"
                     >
                       Open on its own
                     </Link>
@@ -131,7 +131,7 @@ export function ReportView({
                 )}
                 <Body d={data} />
                 <details
-                  className="rounded-card bg-surface p-4 text-[0.875rem] shadow-card"
+                  className="rounded-card bg-surface p-4 text-xs shadow-card"
                   open={single}
                 >
                   <summary className="cursor-pointer font-semibold">

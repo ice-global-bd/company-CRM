@@ -37,13 +37,13 @@ export function NotificationList({
                   <Link
                     href={n.href}
                     className={cn(
-                      "block text-[0.875rem] hover:underline",
+                      "block text-xs hover:underline",
                       !n.read && "font-semibold",
                     )}
                   >
                     {n.title}
                   </Link>
-                  <span className="text-[0.8125rem] text-ink-2">
+                  <span className="text-xs text-ink-2">
                     {n.priority} · {formatDateTime(n.at)} ·{" "}
                     {n.read ? "Read" : "Unread"}
                   </span>

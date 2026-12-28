@@ -1,11 +1,15 @@
 "use client";
 import { CircleCheck } from "lucide-react";
-import Link from "next/link";
+import { useState } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { Button, LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useList } from "@/data";
 import { useCurrentUserId, usePreferences } from "@/data/preferences";
-import { useAccess } from "@/features/shared/lookups";
-import { dayKey } from "@/lib/format";
+import type { Task } from "@/data/types";
+import { leadName, useAccess, useScopedLeads } from "@/features/shared/lookups";
+import { CompleteTaskDialog } from "@/features/tasks/task-dialogs";
+import { dayKey, relativeTime } from "@/lib/format";
 
 const RING = 2 * Math.PI * 42;
 
@@ -26,6 +30,8 @@ export function DayProgress() {
   const me = useCurrentUserId();
   const access = useAccess("tasks");
   const tasks = useList("tasks");
+  const leads = useScopedLeads();
+  const [completing, setCompleting] = useState<Task | null>(null);
   if (access === "none" || !tasks.data) return null;
 
   const today = dayKey(new Date());
@@ -34,9 +40,13 @@ export function DayProgress() {
   const done = own.filter(
     (t) => t.state === "Done" && t.completedAt && dayKey(t.completedAt) === today,
   ).length;
-  const left = own.filter(
-    (t) => t.state !== "Done" && dayKey(t.dueAt) <= today,
-  ).length;
+  const waiting = own
+    .filter((t) => t.state !== "Done" && dayKey(t.dueAt) <= today)
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  const left = waiting.length;
+  // A task waiting on the client is not something staff can start.
+  const next =
+    waiting.find((t) => t.state !== "Waiting for client") ?? waiting[0];
   const total = done + left;
   const finished = total > 0 && !left;
 
@@ -45,12 +55,12 @@ export function DayProgress() {
       className="mb-5"
       title="Today's work"
       action={
-        <Link href="/tasks" className="font-semibold text-navy underline">
-          Open tasks
-        </Link>
+        <LinkButton href="/tasks" variant="ghost" size="sm">
+          All tasks
+        </LinkButton>
       }
     >
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-5">
         <div
           role="progressbar"
           aria-label="Tasks done today"
@@ -85,12 +95,41 @@ export function DayProgress() {
           </span>
         </div>
         <div>
-          <p className="text-[1.75rem] font-bold leading-9 tabular-nums">
+          <p className="text-3xl font-bold leading-9 tabular-nums">
             {done} <span className="text-ink-2">of {total} done</span>
           </p>
-          <p className="text-[0.9375rem] text-ink-2">{message(done, left)}</p>
+          <p className="text-sm text-ink-2">{message(done, left)}</p>
         </div>
+        {next ? (
+          <div className="flex min-w-0 flex-1 basis-80 flex-wrap items-center gap-3 rounded-control bg-pale p-4 lg:ml-4">
+            <div className="min-w-0 flex-1 basis-48">
+              <p className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                Next up
+                <StatusBadge
+                  status={dayKey(next.dueAt) < today ? "Overdue" : "Due today"}
+                />
+              </p>
+              <p className="mt-1 text-lg font-bold">{next.title}</p>
+              <p className="text-xs text-ink-2">
+                {next.leadId ? `${leadName(leads.data ?? [], next.leadId)} · ` : ""}
+                {relativeTime(next.dueAt)}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {next.leadId ? (
+                <LinkButton href={`/leads/${next.leadId}`}>Open lead</LinkButton>
+              ) : null}
+              <Button variant="primary" onClick={() => setCompleting(next)}>
+                Record result
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </div>
+      <CompleteTaskDialog
+        task={completing}
+        onClose={() => setCompleting(null)}
+      />
     </Card>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 /**
  * Plain-language wording for money records. The stored values keep their
  * accounting names; only what people read is changed, and it is changed here.
@@ -96,20 +97,24 @@ const glossary: [term: string, meaning: string, accounting: string][] = [
 ];
 
 /** Closed until asked for, so it never gets in the way of the figures. */
-export function WordGuide() {
+export function WordGuide({ children }: { children: ReactNode }) {
   return (
-    <details className="rounded-card bg-surface px-4 py-3 shadow-card">
-      <summary className="cursor-pointer text-[0.875rem] font-semibold text-navy">
-        What do these words mean?
+    <details className="text-xs text-ink-2 open:rounded-card open:bg-surface open:px-5 open:py-3 open:shadow-card">
+      <summary>
+        CRM records, not your official accounts.{" "}
+        <span className="font-semibold text-navy underline">
+          What do these words mean?
+        </span>
       </summary>
+      <p className="mt-1">{children}</p>
       <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
         {glossary.map(([term, meaning, accounting]) => (
           <div key={term}>
-            <dt className="text-[0.875rem] font-semibold">{term}</dt>
-            <dd className="text-[0.875rem] text-ink-2">
+            <dt className="text-xs font-semibold">{term}</dt>
+            <dd className="text-xs text-ink-2">
               {meaning}
               {accounting === term ? null : (
-                <span className="block text-[0.8125rem]">
+                <span className="block text-xs">
                   Accountants call this: {accounting}
                 </span>
               )}

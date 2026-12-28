@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { StatusBadge } from "@/components/ui/badge";
+import { StatusBadge, solidClass } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import {
   Card,
@@ -21,6 +21,7 @@ import { DataState } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
 import { isLive as connected } from "@/config/env";
 import { appointmentChannels } from "@/config/lists";
+import { statusTones } from "@/config/status";
 import { useList, useSave } from "@/data";
 import { useCurrentUserId, usePreferences } from "@/data/preferences";
 import type { Appointment, Lead } from "@/data/types";
@@ -54,15 +55,6 @@ const addDays = (d: string, n: number) =>
     .toISOString()
     .slice(0, 10);
 
-const blockTone: Record<Appointment["status"], string> = {
-  Requested: "border-warning bg-warning-bg",
-  Confirmed: "border-success bg-success-bg",
-  Rescheduled: "border-info bg-info-bg",
-  Cancelled: "border-line-3 bg-neutral-bg line-through",
-  "No-show": "border-danger bg-danger-bg",
-  Attended: "border-success bg-surface",
-};
-
 /** Bookings are stacked in time order, never drawn on top of each other. Clashes are flagged. */
 function Block({
   a,
@@ -85,20 +77,21 @@ function Block({
       type="button"
       onClick={onOpen}
       className={cn(
-        "block w-full cursor-pointer rounded-control border px-2.5 py-1.5 text-left text-[0.875rem]",
-        blockTone[a.status],
+        "block w-full cursor-pointer rounded-control px-2.5 py-1.5 text-left text-xs",
+        solidClass[statusTones[a.status] ?? "neutral"],
+        a.status === "Cancelled" && "line-through",
       )}
     >
       <span className="block font-bold">
-        {formatTime(a.start)} · {a.minutes} min
+        {formatTime(a.start)} · {a.minutes}&nbsp;min
       </span>
       <span className="block truncate">{name}</span>
-      <span className="block truncate text-ink-2">
+      <span className="block truncate">
         {a.status}
         {who ? ` · ${who}` : ""}
       </span>
       {clash ? (
-        <span className="mt-0.5 flex items-center gap-1 font-bold text-danger">
+        <span className="mt-0.5 flex items-center gap-1 font-bold">
           <TriangleAlert className="size-3" aria-hidden />
           Overlap
         </span>
@@ -191,19 +184,21 @@ function Calendar({
             ]}
             onChange={setMode}
           />
-          <IconButton
-            label="Previous"
-            icon={ChevronLeft}
-            onClick={() => step(-1)}
-          />
-          <Button size="sm" onClick={() => setAnchor(dayKey(new Date()))}>
-            Today
-          </Button>
-          <IconButton
-            label="Next"
-            icon={ChevronRight}
-            onClick={() => step(1)}
-          />
+          <div className="flex items-center gap-2">
+            <IconButton
+              label="Previous"
+              icon={ChevronLeft}
+              onClick={() => step(-1)}
+            />
+            <Button size="sm" onClick={() => setAnchor(dayKey(new Date()))}>
+              Today
+            </Button>
+            <IconButton
+              label="Next"
+              icon={ChevronRight}
+              onClick={() => step(1)}
+            />
+          </div>
         </div>
       }
       footer="Time zone: Asia/Dhaka"
@@ -223,20 +218,20 @@ function Calendar({
                 d === dayKey(new Date()) && "ring-2 ring-gold",
               )}
             >
-              <h3 className="text-[0.875rem] font-bold">{dayLabel(d)}</h3>
+              <h3 className="text-xs font-bold">{dayLabel(d)}</h3>
               {onDay(d).map((a) => block(a))}
               {!onDay(d).length ? (
-                <p className="text-[0.8125rem] text-ink-2">No bookings</p>
+                <p className="text-xs text-ink-2">No bookings</p>
               ) : null}
             </section>
           ))}
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <h3 className="mb-2 text-[0.875rem] font-semibold">
+          <h3 className="mb-2 text-xs font-semibold">
             Availability and bookings by counsellor
           </h3>
-          <table className="w-full min-w-[560px] table-fixed text-[0.875rem]">
+          <table className="w-full min-w-[560px] table-fixed text-xs">
             <thead>
               <tr className="bg-page text-left">
                 <th className="w-16 p-2">Time</th>
@@ -275,14 +270,14 @@ function Calendar({
                         {hits.map((a) => block(a, false))}
                         {!hits.length ? (
                           busy ? (
-                            <span className="block px-2 py-1 text-[0.8125rem] text-ink-2">
+                            <span className="block px-2 py-1 text-xs text-ink-2">
                               Busy
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => onSlot(`${anchor}T${slot}`)}
-                              className="block min-h-9 w-full cursor-pointer border border-dashed border-line-3 text-[0.8125rem] text-navy hover:bg-pale"
+                              className="block min-h-9 w-full cursor-pointer border border-dashed border-line-3 text-xs text-navy hover:bg-pale"
                             >
                               Available
                             </button>
@@ -426,7 +421,7 @@ function Detail({
           />
         </Card>
         <Card title="Reminder log">
-          <p className="text-[0.875rem] text-ink-2">
+          <p className="text-xs text-ink-2">
             24 hours and 1 hour before (template). No reminders are sent in this
             demo.
           </p>

@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
+import { StatCard, StatGrid } from "@/components/ui/card";
 import { cn } from "@/lib/format";
 
 /**
@@ -26,7 +26,7 @@ function Tip({ children }: { children: ReactNode }) {
   return (
     <span
       role="tooltip"
-      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-max max-w-56 -translate-x-1/2 rounded-control bg-ink px-2 py-1 text-[0.8125rem] font-medium leading-4 text-surface group-hover/mark:block group-focus/mark:block"
+      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-max max-w-56 -translate-x-1/2 rounded-control bg-ink px-2 py-1 text-xs font-medium leading-4 text-surface group-hover/mark:block group-focus/mark:block"
     >
       {children}
     </span>
@@ -35,7 +35,7 @@ function Tip({ children }: { children: ReactNode }) {
 
 export function Legend({ items }: { items: [string, SeriesColor][] }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.875rem] text-ink-2">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
       {items.map(([label, color]) => (
         <li key={label} className="flex items-center gap-1.5">
           <span className={cn("size-2.5 rounded-[2px]", seriesClass[color])} />
@@ -63,16 +63,16 @@ export function Panel({
   return (
     <figure
       className={cn(
-        "surface-card rise flex min-w-0 flex-col rounded-[1.25rem] p-5",
+        "surface-card rise flex min-w-0 flex-col rounded-card p-5",
         className,
       )}
     >
       <figcaption className="mb-3">
-        <span className="block text-[1.0625rem] font-bold text-navy">
+        <span className="block text-lg font-bold text-navy">
           {title}
         </span>
         {note ? (
-          <span className="text-[0.875rem] text-ink-2">{note}</span>
+          <span className="text-xs text-ink-2">{note}</span>
         ) : null}
       </figcaption>
       <div className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export function Panel({
         )}
       </div>
       {table && !empty ? (
-        <details className="mt-3 border-t border-line pt-2 text-[0.875rem]">
+        <details className="mt-3 border-t border-line pt-2 text-xs">
           <summary className="cursor-pointer font-semibold text-navy">
             Data table
           </summary>
@@ -155,7 +155,7 @@ export function Bars({
           key={d.label}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users reach the same tooltip
           tabIndex={0}
-          className="group/mark relative grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 rounded-control py-1 text-[0.875rem] hover:bg-pale focus-visible:bg-pale"
+          className="group/mark relative grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 rounded-control py-1 text-xs hover:bg-pale focus-visible:bg-pale"
         >
           <span className="truncate pl-1">{d.label}</span>
           <span className="relative h-3 rounded-full bg-neutral-bg">
@@ -205,7 +205,7 @@ export function Stacked({
         {rows.map((r) => (
           <li
             key={r.label}
-            className="grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 py-1 text-[0.875rem]"
+            className="grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 py-1 text-xs"
           >
             <span className="truncate pl-1">{r.label}</span>
             <span className="flex h-3 gap-0.5 border-l border-line-3">
@@ -267,7 +267,7 @@ export function Heat({
   );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[460px] border-separate border-spacing-0.5 text-[0.875rem]">
+      <table className="w-full min-w-[460px] border-separate border-spacing-0.5 text-xs">
         <thead>
           <tr className="text-ink-2">
             <th className="px-2 py-1 text-left font-medium">{corner}</th>
@@ -368,11 +368,11 @@ export function Donut({
             <span className="text-2xl font-bold tabular-nums text-navy">
               {total}
             </span>
-            <span className="text-[0.8125rem] text-ink-2">{unit}</span>
+            <span className="text-xs text-ink-2">{unit}</span>
           </span>
         )}
       </div>
-      <ul className="min-w-44 flex-1 space-y-1.5 text-[0.875rem]">
+      <ul className="min-w-44 flex-1 space-y-1.5 text-xs">
         {used.map((d, i) => (
           <li key={d.label} className="flex items-center gap-2">
             <span
@@ -469,7 +469,7 @@ export function Area({ data, unit }: { data: Datum[]; unit: string }) {
                 y={y(d.value) - 11}
                 textAnchor="middle"
                 fill="var(--text-primary)"
-                className="text-[2rem] sm:text-[0.875rem]"
+                className="text-3xl sm:text-xs"
                 fontWeight="700"
               >
                 {d.value}
@@ -478,7 +478,7 @@ export function Area({ data, unit }: { data: Datum[]; unit: string }) {
           </g>
         ))}
       </svg>
-      <div className="mt-1 flex justify-between text-[0.8125rem] text-ink-2">
+      <div className="mt-1 flex justify-between text-xs text-ink-2">
         <span>{data[0]?.label}</span>
         <span>{data[Math.floor(data.length / 2)]?.label}</span>
         <span>{data.at(-1)?.label}</span>
@@ -498,7 +498,7 @@ export function Funnel({ data, unit }: { data: Datum[]; unit: string }) {
         <li
           key={d.label}
           title={`${d.label}: ${amount(d.value, unit)} (${share(d.value, total)})`}
-          className="flex items-center gap-3 text-[0.875rem]"
+          className="flex items-center gap-3 text-xs"
         >
           <span className="w-[30%] min-w-20 truncate text-right">{d.label}</span>
           <span className="flex h-7 flex-1 justify-center">
@@ -572,7 +572,7 @@ export function Gauge({
           {share(value, base)}
         </text>
       </svg>
-      <p className="mt-1 text-[0.9375rem] text-ink-2">
+      <p className="mt-1 text-sm text-ink-2">
         {label}: <strong className="text-ink">{value}</strong> of {base}
       </p>
     </div>
@@ -596,58 +596,26 @@ function CountUp({ value }: { value: ReactNode }) {
   return <>{target === null ? (value ?? "—") : shown.toLocaleString("en-US")}</>;
 }
 
-/** A report's headline figures: the first is filled navy, the rest are white cards. */
+/** A report's headline figures, in the same tiles as the rest of the CRM. */
 export function Kpis({
   items,
-  className = "md:grid-cols-4",
+  className,
 }: {
   items: [string, ReactNode, string?, ("danger" | "info")?, string?][];
   className?: string;
 }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-3", className)}>
-      {items.map(([label, value, hint, tone, href], i) => {
-        const Box = href ? Link : "div";
-        return (
-        <Box
+    <StatGrid className={className}>
+      {items.map(([label, value, hint, tone, href]) => (
+        <StatCard
           key={label}
-          href={href as string}
-          style={{ animationDelay: `${i * 70}ms` }}
-          className={cn(
-            "rise block min-w-0 rounded-[1.25rem] p-4",
-            href && "transition-transform hover:-translate-y-0.5",
-            i ? "surface-card" : "bg-[var(--navy-deep)] text-white",
-          )}
-        >
-          <p
-            className={cn(
-              "text-[0.875rem] font-medium",
-              i ? "text-ink-2" : "text-white/85",
-            )}
-          >
-            {label}
-          </p>
-          <p
-            className={cn(
-              "mt-1 break-words text-[1.25rem] sm:text-[1.75rem] font-bold leading-tight tabular-nums",
-              i ? (tone === "danger" ? "text-danger" : "text-navy") : "",
-            )}
-          >
-            <CountUp value={value} />
-          </p>
-          {hint ? (
-            <p
-              className={cn(
-                "text-[0.8125rem]",
-                i ? "text-ink-2" : "text-white/75",
-              )}
-            >
-              {hint}
-            </p>
-          ) : null}
-        </Box>
-        );
-      })}
-    </div>
+          label={label}
+          value={<CountUp value={value} />}
+          hint={hint}
+          tone={value ? tone : undefined}
+          href={href}
+        />
+      ))}
+    </StatGrid>
   );
 }

@@ -16,6 +16,7 @@ import {
   Card,
   DetailList,
   Notice,
+  PageHeader,
   StatCard,
   StatGrid,
   Tabs,
@@ -121,7 +122,7 @@ function Stages({
       title="Application progress"
       action={
         <span className="flex flex-wrap gap-2">
-          <label className="text-[0.875rem] font-semibold">
+          <label className="text-xs font-semibold">
             <span className="sr-only">Stage</span>
             <select
               disabled={readOnly}
@@ -134,7 +135,7 @@ function Stages({
               ))}
             </select>
           </label>
-          <label className="text-[0.875rem] font-semibold">
+          <label className="text-xs font-semibold">
             <span className="sr-only">Case status</span>
             <select
               disabled={readOnly}
@@ -161,7 +162,7 @@ function Stages({
             key={s}
             aria-current={i === current ? "step" : undefined}
             className={cn(
-              "min-w-0 flex-1 border-l-4 py-1 pl-2 text-[0.875rem] transition-colors duration-500 md:border-l-0 md:border-t-4 md:pl-0 md:pt-1.5",
+              "flex min-w-0 flex-1 items-center gap-2 py-1 text-xs transition-colors duration-500 md:block md:border-t-4 md:pt-1.5",
               i < current
                 ? "border-success text-ink-2"
                 : i === current
@@ -169,6 +170,17 @@ function Stages({
                   : "border-line-2 text-ink-2",
             )}
           >
+            <span
+              aria-hidden
+              className={cn(
+                "size-2.5 shrink-0 rounded-full md:hidden",
+                i < current
+                  ? "bg-success"
+                  : i === current
+                    ? "bg-gold"
+                    : "bg-line-2",
+              )}
+            />
             {s}
             <span className="sr-only">
               {i < current
@@ -227,7 +239,7 @@ function Deadlines({
                   <input
                     type="checkbox"
                     disabled={readOnly}
-                    className="size-5 accent-navy"
+                    className="size-5"
                     checked={d.done}
                     onChange={(e) =>
                       void withToast(
@@ -263,7 +275,7 @@ function Deadlines({
                   </span>
                   <span
                     className={cn(
-                      "text-[0.875rem]",
+                      "text-xs",
                       !d.done && left < 0
                         ? "font-bold text-danger"
                         : !d.done && left <= 14
@@ -314,7 +326,7 @@ function TaskRows({
         >
           <span className="min-w-0">
             <span className="font-medium">{t.title}</span>
-            <span className="block text-[0.875rem] text-ink-2">
+            <span className="block text-xs text-ink-2">
               {formatDateTime(t.dueAt)}, assigned to {nameOf(t.ownerId)}
             </span>
           </span>
@@ -378,7 +390,7 @@ function Notes({ leadId, caseId }: { leadId: string; caseId?: string }) {
               {own.map((n) => (
                 <li key={n.id} className="rounded-card bg-warning-bg p-3">
                   <p className="whitespace-pre-wrap">{n.text}</p>
-                  <p className="text-[0.8125rem] text-ink-2">
+                  <p className="text-xs text-ink-2">
                     {n.author}, {formatDateTime(n.at)}. Only staff see this.
                   </p>
                 </li>
@@ -505,7 +517,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
         >
           <TaskRows tasks={openTasks.slice(0, 4)} onComplete={setCompleting} />
           {summary.missing + summary.correction ? (
-            <p className="mt-2 text-[0.875rem]">
+            <p className="mt-2 text-xs">
               Collect from the client:{" "}
               {rows
                 .filter(
@@ -580,7 +592,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
               ["Fee", item.fee ? formatMoney(item.fee) : "Not yet supplied"],
             ]}
           />
-          <details className="mt-3 text-[0.875rem]">
+          <details className="mt-3 text-xs">
             <summary className="cursor-pointer font-semibold text-navy">
               Proposal terms
             </summary>
@@ -798,28 +810,42 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-[0.875rem]">
+      <nav aria-label="Breadcrumb" className="text-xs">
         <Link href="/clients" className="font-semibold text-navy underline">
           Clients
         </Link>{" "}
         / {client.fullName}
       </nav>
-      <section className="space-y-3 rounded-card bg-surface p-4 shadow-card">
+      <PageHeader
+        title={client.fullName}
+        subtitle={view.cases
+          .map((c) => `${visaLabels[c.category]}, ${c.country}`)
+          .join(" · ")}
+        actions={
+          readOnly || !item ? null : (
+            <Button
+              variant="primary"
+              icon={Upload}
+              onClick={() => setDialog("upload")}
+            >
+              Upload document
+            </Button>
+          )
+        }
+      />
+      <section className="surface-card space-y-3 rounded-card p-5">
         <div className="flex flex-wrap items-start gap-3">
           <Avatar name={client.fullName} size="lg" />
           <div className="min-w-0 flex-1 basis-52">
-            <h1 className="text-2xl font-semibold tracking-[-0.015em]">
-              {client.fullName}
-            </h1>
             <p className="flex flex-wrap items-center gap-1.5">
               {view.cases.map((c) => (
                 <VisaTag key={c.id} category={c.category} />
               ))}
               <StatusBadge status={client.status} />
-              <span className="text-[0.875rem] text-ink-2">Priority</span>
+              <span className="text-xs text-ink-2">Priority</span>
               <StatusBadge status={client.priority} />
             </p>
-            <p className="text-[0.875rem] text-ink-2">
+            <p className="text-xs text-ink-2">
               {client.id}. Counsellor:{" "}
               <b className="text-ink">{nameOf(client.counsellorId)}</b>
               {client.teamIds.length
@@ -829,16 +855,6 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {readOnly || !item ? null : (
-              <Button
-                variant="primary"
-                size="sm"
-                icon={Upload}
-                onClick={() => setDialog("upload")}
-              >
-                Upload
-              </Button>
-            )}
             <Button
               size="sm"
               icon={MessageSquarePlus}
@@ -893,10 +909,10 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
                     : "border-line-2 hover:bg-pale",
                 )}
               >
-                <span className="block text-[0.875rem] font-bold">
+                <span className="block text-xs font-bold">
                   {visaLabels[c.category]}, {c.country}
                 </span>
-                <span className="block text-[0.875rem] text-ink-2">
+                <span className="block text-xs text-ink-2">
                   {c.status === "Active" ? c.stage : `${c.status}: ${c.stage}`}
                 </span>
                 <DocumentProgress approved={s.approved} required={s.required} />
@@ -907,7 +923,7 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
             <button
               type="button"
               onClick={() => setDialog("case")}
-              className="flex min-h-11 cursor-pointer items-center gap-1 rounded-card border-2 border-dashed border-line-3 px-3 text-[0.875rem] font-semibold text-navy hover:bg-pale"
+              className="flex min-h-11 cursor-pointer items-center gap-1 rounded-card border-2 border-dashed border-line-3 px-3 text-xs font-semibold text-navy hover:bg-pale"
             >
               <Plus className="size-4" aria-hidden />
               New application

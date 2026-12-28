@@ -105,7 +105,7 @@ export function DateField({
         <Popover.Content
           align="start"
           sideOffset={6}
-          className="z-60 w-[19.5rem] rounded-[1.25rem] border border-line-2 bg-surface p-4 shadow-overlay"
+          className="z-60 w-[19.5rem] rounded-card border border-line-2 bg-surface p-4 shadow-overlay"
         >
           <div className="mb-2 flex items-center justify-between">
             <button
@@ -128,9 +128,9 @@ export function DateField({
               <ChevronRight className="size-5" aria-hidden />
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-[0.875rem]">
+          <div className="grid grid-cols-7 gap-1 text-center text-xs">
             {weekdays.map((w) => (
-              <span key={w} aria-hidden className="py-1 text-[0.8125rem] font-semibold text-ink-2">
+              <span key={w} aria-hidden className="py-1 text-xs font-semibold text-ink-2">
                 {w}
               </span>
             ))}
@@ -208,7 +208,7 @@ export function DateField({
                 setView({ y: now.y, m: now.m });
                 set({ y: now.y, m: now.m, d: now.d }, !withTime);
               }}
-              className="cursor-pointer text-[0.875rem] font-semibold text-navy underline"
+              className="cursor-pointer text-xs font-semibold text-navy underline"
             >
               Today
             </button>
@@ -219,7 +219,7 @@ export function DateField({
                   onChange("");
                   setOpen(false);
                 }}
-                className="cursor-pointer text-[0.875rem] font-semibold text-ink-2 underline"
+                className="cursor-pointer text-xs font-semibold text-ink-2 underline"
               >
                 Clear
               </button>
@@ -228,7 +228,7 @@ export function DateField({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="min-h-9 cursor-pointer rounded-control bg-brand px-4 text-[0.875rem] font-semibold text-on-brand"
+                className="min-h-9 cursor-pointer rounded-control bg-brand px-4 text-xs font-semibold text-on-brand"
               >
                 Done
               </button>

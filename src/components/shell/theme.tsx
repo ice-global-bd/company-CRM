@@ -8,7 +8,6 @@ import {
   setPreferences,
   usePreferences,
 } from "@/data/preferences";
-import { cn } from "@/lib/format";
 import { chromeColor } from "./theme-script";
 
 const query = "(prefers-color-scheme: dark)";
@@ -71,7 +70,7 @@ const choices = [
 export function ThemeChoice() {
   const { theme } = usePreferences();
   return (
-    <fieldset className="grid grid-cols-3 gap-2">
+    <fieldset className="pill-tabs quiet no-scrollbar">
       <legend className="sr-only">Appearance</legend>
       {choices.map(([id, label, Icon]) => (
         <button
@@ -79,10 +78,7 @@ export function ThemeChoice() {
           type="button"
           aria-pressed={theme === id}
           onClick={() => setPreferences({ theme: id })}
-          className={cn(
-            "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl text-[0.875rem] font-semibold",
-            theme === id ? "bg-brand text-on-brand" : "bg-page text-ink",
-          )}
+          className="pill-tab flex items-center gap-2"
         >
           <Icon className="size-4" aria-hidden />
           {label}

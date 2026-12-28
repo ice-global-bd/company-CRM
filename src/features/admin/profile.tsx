@@ -47,6 +47,7 @@ export function Profile() {
                   <Avatar name={u.name} size="lg" />
                 </div>
                 <DetailList
+                  columns={1}
                   items={[
                     ["Name", u.name],
                     ["Email", u.email],
@@ -62,13 +63,7 @@ export function Profile() {
                     .filter((i) => accessFor(u.role, i.module) !== "none")
                     .map((i) => (
                       <li key={i.href}>
-                        <Badge
-                          tone={
-                            accessFor(u.role, i.module) === "full"
-                              ? "success"
-                              : "info"
-                          }
-                        >
+                        <Badge>
                           {i.label}: {accessFor(u.role, i.module)}
                         </Badge>
                       </li>
@@ -141,35 +136,37 @@ export function Profile() {
                   </section>
                 )}
                 <Card title="Preferences">
-                  <p className="mb-1 text-[0.875rem] font-semibold">
+                  <p className="mb-1 text-xs font-semibold">
                     Appearance
                   </p>
-                  <div className="mb-3">
+                  <div className="mb-3" data-no-slide>
                     <ThemeChoice />
                   </div>
-                  <p className="mb-1 text-[0.875rem] font-semibold">
+                  <p className="mb-1 text-xs font-semibold">
                     Language
                   </p>
                   <p className="mb-3">
                     English{" "}
-                    <span className="text-[0.875rem] text-ink-2">
+                    <span className="text-xs text-ink-2">
                       · Bangla translation not yet supplied
                     </span>
                   </p>
-                  <p className="mb-1 text-[0.875rem] font-semibold">
+                  <p className="mb-1 text-xs font-semibold">
                     Table density
                   </p>
-                  <Segmented
-                    label="Table density"
-                    value={compact ? "compact" : "comfortable"}
-                    options={[
-                      ["comfortable", "Comfortable"],
-                      ["compact", "Compact"],
-                    ]}
-                    onChange={(v) =>
-                      setPreferences({ compact: v === "compact" })
-                    }
-                  />
+                  <div data-no-slide>
+                    <Segmented
+                      label="Table density"
+                      value={compact ? "compact" : "comfortable"}
+                      options={[
+                        ["comfortable", "Comfortable"],
+                        ["compact", "Compact"],
+                      ]}
+                      onChange={(v) =>
+                        setPreferences({ compact: v === "compact" })
+                      }
+                    />
+                  </div>
                 </Card>
                 {isLive ? null : (
                   <Notice

@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactNode, useState } from "react";
 import { isLive } from "@/config/env";
 import { setPreferences, usePreferences } from "@/data/preferences";
 import { cn } from "@/lib/format";
@@ -133,6 +133,16 @@ export function DataTable<T extends { id: string }>({
   const active = Object.entries(filters).filter(([, v]) => v);
   const reset = () => setPagination((p) => ({ ...p, pageIndex: 0 }));
   const fixed = sizing.widths;
+  /** Anywhere on a row opens it, unless a control was used or text was being selected. */
+  const openFromRow = (e: MouseEvent<HTMLElement>, row: T) => {
+    const target = e.target as HTMLElement;
+    if (
+      !target.closest("button, a, input, select, label, summary, [role=menu]") &&
+      e.currentTarget.contains(target) &&
+      !window.getSelection()?.toString()
+    )
+      onOpen?.(row);
+  };
   const widthOf = (id: string) => fixed?.[id] ?? TABLE_COLUMN.fallback;
   const totalWidth = fixed
     ? table
@@ -220,7 +230,7 @@ export function DataTable<T extends { id: string }>({
                     checked={c.getIsVisible()}
                     onCheckedChange={(v) => c.toggleVisibility(!!v)}
                     onSelect={(e) => e.preventDefault()}
-                    className="flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 text-[0.875rem] outline-none data-highlighted:bg-pale"
+                    className="flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 text-xs outline-none data-highlighted:bg-pale"
                   >
                     <span className="w-4">{c.getIsVisible() ? "✓" : ""}</span>
                     {byId.get(c.id)?.header}
@@ -238,7 +248,7 @@ export function DataTable<T extends { id: string }>({
               key={key}
               type="button"
               onClick={() => setFilters((f) => ({ ...f, [key]: "" }))}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-pale px-3 py-1 text-[0.8125rem] font-semibold text-navy"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-pale px-3 py-1 text-xs font-semibold text-navy"
             >
               {byId.get(key)?.header}: {value}
               <X className="size-3" aria-label="Remove filter" />
@@ -250,7 +260,7 @@ export function DataTable<T extends { id: string }>({
         </div>
       ) : null}
       {bulkActions && selected.length ? (
-        <div className="flex flex-wrap items-center gap-2 bg-pale px-3 py-2 text-[0.875rem] font-semibold">
+        <div className="flex flex-wrap items-center gap-2 bg-pale px-3 py-2 text-xs font-semibold">
           {selected.length} selected{" "}
           {bulkActions(selected, () => setSelection({}))}
         </div>
@@ -270,7 +280,7 @@ export function DataTable<T extends { id: string }>({
           <div className="hidden max-h-[70vh] overflow-auto md:block">
             <table
               className={cn(
-                "w-full border-collapse text-[0.875rem]",
+                "w-full border-collapse text-xs",
                 fixed && "table-fixed",
               )}
               style={
@@ -284,7 +294,7 @@ export function DataTable<T extends { id: string }>({
                     <th className="w-10 px-3 py-2 align-middle">
                       <input
                         type="checkbox"
-                        className="mx-auto block size-4"
+                        className="mx-auto block size-5"
                         aria-label="Select all rows on this page"
                         checked={table.getIsAllPageRowsSelected()}
                         onChange={table.getToggleAllPageRowsSelectedHandler()}
@@ -316,14 +326,14 @@ export function DataTable<T extends { id: string }>({
                               : "none"
                         }
                         className={cn(
-                          "relative whitespace-nowrap px-3 py-2 text-[0.8125rem] font-semibold first:sticky first:left-0 first:bg-page",
+                          "relative whitespace-nowrap px-3 py-1 text-xs font-semibold first:sticky first:left-0 first:bg-page",
                           right ? "text-right" : "text-left",
                         )}
                       >
                         <button
                           type="button"
                           onClick={h.column.getToggleSortingHandler()}
-                          className="inline-flex min-h-7 max-w-full cursor-pointer items-center gap-1 overflow-hidden"
+                          className="inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1 overflow-hidden"
                         >
                           {flexRender(
                             h.column.columnDef.header,
@@ -348,7 +358,7 @@ export function DataTable<T extends { id: string }>({
                   })}
                   {rowActions ? (
                     <th
-                      className="w-12 px-2"
+                      className="right-0 w-12 bg-page px-2 md:sticky"
                       data-column="_actions"
                       style={fixed ? { width: widthOf("_actions") } : undefined}
                     >
@@ -361,10 +371,13 @@ export function DataTable<T extends { id: string }>({
               </thead>
               <tbody>
                 {visible.map((row) => (
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: the first cell's button is the keyboard route
                   <tr
                     key={row.id}
+                    onClick={(e) => openFromRow(e, row.original)}
                     className={cn(
                       "group border-t border-line hover:bg-pale",
+                      onOpen && "cursor-pointer",
                       compact ? "h-10" : "h-[52px]",
                       isUrgent?.(row.original) && "row-urgent",
                     )}
@@ -373,7 +386,7 @@ export function DataTable<T extends { id: string }>({
                       <td className="px-3 align-middle">
                         <input
                           type="checkbox"
-                          className="mx-auto block size-4"
+                          className="mx-auto block size-5"
                           aria-label="Select row"
                           checked={row.getIsSelected()}
                           onChange={row.getToggleSelectedHandler()}
@@ -412,7 +425,7 @@ export function DataTable<T extends { id: string }>({
                       </td>
                     ))}
                     {rowActions ? (
-                      <td className="px-2 text-right">
+                      <td className="row-actions px-2 text-right">
                         {rowActions(row.original)}
                       </td>
                     ) : null}
@@ -430,16 +443,7 @@ export function DataTable<T extends { id: string }>({
                 // biome-ignore lint/a11y/useKeyWithClickEvents: the title button is the keyboard route
                 <li
                   key={row.id}
-                  onClick={(e) => {
-                    const target = e.target as HTMLElement;
-                    if (
-                      !target.closest(
-                        "button, a, input, select, label, [role=menu]",
-                      ) &&
-                      e.currentTarget.contains(target)
-                    )
-                      onOpen?.(row.original);
-                  }}
+                  onClick={(e) => openFromRow(e, row.original)}
                   className={cn(
                     "min-w-0 rounded-card p-3.5",
                     isUrgent?.(row.original)
@@ -482,10 +486,10 @@ export function DataTable<T extends { id: string }>({
                     </div>
                     {rowActions?.(row.original)}
                   </div>
-                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.875rem]">
+                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     {rest.slice(0, 6).map((cell) => (
                       <div key={cell.id} className="min-w-0 break-words">
-                        <dt className="text-[0.8125rem] text-ink-2">
+                        <dt className="text-xs text-ink-2">
                           {byId.get(cell.column.id)?.header}
                         </dt>
                         <dd>
@@ -519,7 +523,7 @@ export function DataTable<T extends { id: string }>({
           </Button>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[0.875rem] text-ink-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs text-ink-2">
         <span>
           {total} {total === 1 ? "record" : "records"}
           {isLive ? "" : " · Demo data"}
@@ -535,7 +539,7 @@ export function DataTable<T extends { id: string }>({
                   pageSize: Number(e.target.value),
                 })
               }
-              className="rounded-control border border-line-3 bg-surface px-1 py-1"
+              className="rounded-control border border-line-3 min-h-9 bg-surface px-2"
             >
               {[...new Set([pageSize, 10, 25, 50])]
                 .sort((a, b) => a - b)

@@ -1,9 +1,8 @@
 "use client";
-import { ChevronRight, Plus } from "lucide-react";
-import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar, Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, PageHeader, StatCard, StatGrid } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
@@ -13,6 +12,7 @@ import { visaCategoryIds, visaLabels, visaTags } from "@/config/visa";
 import type { VisaCategoryId } from "@/data/types";
 import { useAccess, useStaff } from "@/features/shared/lookups";
 import { cn, formatDate, formatDateTime } from "@/lib/format";
+import { AttentionGroup, isUrgent } from "./attention";
 import { DocumentProgress } from "./case-documents";
 import { AddClientDialog } from "./client-dialogs";
 import {
@@ -23,10 +23,9 @@ import {
 } from "./model";
 
 export function VisaTag({ category }: { category: VisaCategoryId }) {
-  return <Badge tone="info">{visaTags[category]}</Badge>;
+  return <Badge>{visaTags[category]}</Badge>;
 }
 
-const isUrgent = (v: ClientView) => v.alerts.some((a) => a.urgent);
 
 export function ClientList() {
   const access = useAccess("clients");
@@ -49,7 +48,7 @@ export function ClientList() {
       cell: (v) => (
         <>
           {isUrgent(v) ? (
-            <span className="mr-1.5 rounded-[3px] bg-red px-1.5 text-[0.8125rem] font-bold text-on-brand">
+            <span className="mr-1.5 rounded-full bg-danger-solid px-2 py-0.5 text-2xs font-bold text-white">
               Urgent
             </span>
           ) : null}
@@ -212,7 +211,7 @@ export function ClientList() {
           return (
             <>
               <div
-                className="app-chrome no-scrollbar -mx-3.5 flex gap-1.5 overflow-x-auto px-3.5 md:mx-0 md:flex-wrap md:px-0"
+                className="app-chrome pill-tabs quiet no-scrollbar"
                 role="tablist"
                 aria-label="Visa category"
               >
@@ -223,12 +222,7 @@ export function ClientList() {
                     role="tab"
                     aria-selected={category === id}
                     onClick={() => setCategory(id)}
-                    className={cn(
-                      "min-h-10 shrink-0 cursor-pointer rounded-control px-3 text-[0.875rem] font-semibold pointer-coarse:min-h-11",
-                      category === id
-                        ? "bg-brand text-on-brand"
-                        : "bg-surface shadow-card hover:bg-pale",
-                    )}
+                    className="pill-tab"
                   >
                     {id ? visaLabels[id] : "All categories"}{" "}
                     <span className="tabular-nums opacity-75">
@@ -272,87 +266,13 @@ export function ClientList() {
   );
 }
 
-/**
- * One line per client: the single most pressing thing in full, the rest in quiet
- * text under it, so a counsellor can read straight down and know what to do.
- */
-function AttentionGroup({
-  title,
-  urgent,
-  total,
-  list,
-}: {
-  title: string;
-  urgent?: boolean;
-  total: number;
-  list: ClientView[];
-}) {
-  if (!list.length) return null;
-  return (
-    <div className="mb-3">
-      <h3
-        className={cn(
-          "mb-1 text-[0.8125rem] font-bold uppercase tracking-wide",
-          urgent ? "text-danger" : "text-warning",
-        )}
-      >
-        {title} ·{" "}
-        {total > list.length ? `${list.length} of ${total}` : total}
-      </h3>
-      <ul className="space-y-2">
-        {list.map((v) => {
-          const main = v.alerts.find((x) => x.urgent) ?? v.alerts[0];
-          const rest = v.alerts.filter((x) => x !== main);
-          return (
-            <li key={v.client.id}>
-              <Link
-                href={`/clients/${v.client.id}`}
-                className={cn(
-                  "grid grid-cols-[auto_1fr_auto] items-center gap-x-3 rounded-control px-3 py-2.5 md:grid-cols-[auto_14rem_1fr_auto]",
-                  urgent
-                    ? "bg-danger-bg hover:brightness-95"
-                    : "bg-warning-bg hover:brightness-95",
-                )}
-              >
-                <Avatar name={v.client.fullName} />
-                <span className="truncate font-semibold text-navy">
-                  {v.client.fullName}
-                </span>
-                <span className="min-w-0 max-md:col-span-2 max-md:col-start-2 max-md:row-start-2">
-                  <span
-                    className={cn(
-                      "block font-bold",
-                      urgent ? "text-danger" : "text-warning",
-                    )}
-                  >
-                    {main?.text}
-                  </span>
-                  {rest.length ? (
-                    <span className="block text-[0.8125rem] text-ink-2">
-                      Also: {rest.map((x) => x.text).join(" · ")}
-                    </span>
-                  ) : null}
-                </span>
-                <ChevronRight
-                  className="size-5 text-ink-2 max-md:col-start-3 max-md:row-start-1"
-                  aria-hidden
-                />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 /** The soonest appointment among the clients listed above. */
 function NextAppointment({ list }: { list: ClientView[] }) {
   const next = list
     .flatMap((v) => (v.appointment ? [{ v, a: v.appointment }] : []))
     .sort((x, y) => x.a.start.localeCompare(y.a.start))[0];
   return next ? (
-    <p className="mt-2 text-[0.875rem] text-ink-2">
+    <p className="mt-2 text-xs text-ink-2">
       Next appointment among these: {next.v.client.fullName},{" "}
       {formatDateTime(next.a.start)}.
     </p>

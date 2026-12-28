@@ -8,7 +8,7 @@ import { isLive } from "@/config/env";
 import { api, signIn, verifyCode } from "@/data/api/session";
 
 const note = isLive ? null : (
-  <p className="mt-3 text-[0.8125rem] text-ink-2">
+  <p className="mt-3 text-xs text-ink-2">
     Demonstration only. Any well-formed input is accepted; nothing is checked or
     stored. Do not enter a real password.
   </p>
@@ -36,8 +36,8 @@ function useAttempt() {
 function Heading({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-4">
-      <h1 className="text-[1.375rem] font-bold">{title}</h1>
-      <p className="text-[0.875rem] text-ink-2">{text}</p>
+      <h1 className="text-xl font-bold text-navy">{title}</h1>
+      <p className="text-xs text-ink-2">{text}</p>
     </div>
   );
 }
@@ -209,7 +209,7 @@ export function SessionExpired() {
         title="Session expired"
         text="For safety you were signed out. Sign in again to continue."
       />
-      <LinkButton href="/sign-in" variant="secondary" size="lg">
+      <LinkButton href="/sign-in" variant="primary" size="lg">
         Sign in again
       </LinkButton>
     </>
@@ -223,7 +223,7 @@ export function NoAccess() {
         title="No access"
         text="This account does not have access to the CRM. Contact an owner or administrator."
       />
-      <LinkButton href="/sign-in" variant="secondary" size="lg">
+      <LinkButton href="/sign-in" variant="primary" size="lg">
         Back to sign in
       </LinkButton>
     </>

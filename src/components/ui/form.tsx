@@ -149,7 +149,7 @@ export function Form({
       {errorList.length > 1 ? (
         <div
           role="alert"
-          className="mb-4 rounded-card bg-danger-bg p-3 text-[0.875rem] text-danger"
+          className="mb-4 rounded-card bg-danger-bg p-3 text-xs text-danger"
         >
           <p className="font-bold">Please fix {errorList.length} fields:</p>
           <ul className="list-inside list-disc">
@@ -167,7 +167,8 @@ export function Form({
         {fields.map((f) => {
           const inputId = `${id}-${f.name}`;
           const error = errors[f.name]?.message as string | undefined;
-          const describe = error || f.helper ? `${inputId}-help` : undefined;
+          const describe =
+            error || f.helper || f.type === "datetime" ? `${inputId}-help` : undefined;
           const common = {
             id: inputId,
             "aria-invalid": !!error,
@@ -179,6 +180,10 @@ export function Form({
           const wide =
             f.full || f.type === "textarea" || group || f.type === "file";
           const Label = group ? "p" : "label";
+          const helper =
+            f.type === "datetime"
+              ? ["Time zone: Asia/Dhaka.", f.helper].filter(Boolean).join(" ")
+              : f.helper;
           return (
             <div
               key={f.name}
@@ -186,11 +191,29 @@ export function Form({
             >
               <Label
                 {...(group ? { id: `${inputId}-label` } : { htmlFor: inputId })}
-                className="mb-1 block text-[0.875rem] font-semibold"
+                className={
+                  f.type === "switch"
+                    ? "flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-line-2 px-3.5 py-2 text-xs font-semibold"
+                    : "mb-1 block text-xs font-semibold"
+                }
               >
                 {f.label}
                 {f.optional ? (
                   <span className="font-normal text-ink-2"> (Optional)</span>
+                ) : null}
+                {f.type === "switch" ? (
+                  <>
+                    <span aria-hidden className="ml-auto text-ink-2">
+                      {values[f.name] ? "Yes" : "No"}
+                    </span>
+                    <input
+                      type="checkbox"
+                      // biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox supplies the checked state
+                      role="switch"
+                      {...common}
+                      className=""
+                    />
+                  </>
                 ) : null}
               </Label>
               {f.type === "textarea" ? (
@@ -213,7 +236,7 @@ export function Form({
                   {pairs(f.options).map(([v, text]) => (
                     <label
                       key={v}
-                      className="flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-line-2 px-3 text-[0.875rem] has-checked:border-navy has-checked:bg-pale pointer-coarse:min-h-11"
+                      className="flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-line-2 px-3 text-xs has-checked:border-brand has-checked:bg-brand has-checked:font-bold has-checked:text-on-brand pointer-coarse:min-h-11"
                     >
                       <input
                         type={f.type === "radio" ? "radio" : "checkbox"}
@@ -224,21 +247,13 @@ export function Form({
                     </label>
                   ))}
                 </fieldset>
-              ) : f.type === "switch" ? (
-                <input
-                  type="checkbox"
-                  // biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox supplies the checked state
-                  role="switch"
-                  {...common}
-                  className="size-5 accent-navy"
-                />
-              ) : f.type === "file" ? (
+              ) : f.type === "switch" ? null : f.type === "file" ? (
                 <div className="rounded-card border border-dashed border-line-3 p-4 text-center">
                   <Upload className="mx-auto size-6 text-navy" aria-hidden />
                   <input
                     id={inputId}
                     type="file"
-                    className="mx-auto mt-2 block max-w-full text-[0.875rem]"
+                    className="mx-auto mt-2 block max-w-full text-xs"
                     onChange={(e) =>
                       form.setValue(f.name, e.target.files?.[0]?.name ?? "", {
                         shouldDirty: true,
@@ -246,7 +261,7 @@ export function Form({
                       })
                     }
                   />
-                  <p className="mt-1 text-[0.8125rem] text-ink-2">
+                  <p className="mt-1 text-xs text-ink-2">
                     {isLive
                       ? "Only the file name is recorded."
                       : "Mock only: the file name is used, nothing is uploaded."}
@@ -288,20 +303,17 @@ export function Form({
                   ) : null}
                 </>
               )}
-              {f.type === "datetime" ? (
-                <p className="text-[0.8125rem] text-ink-2">Time zone: Asia/Dhaka</p>
-              ) : null}
               {error ? (
                 <p
                   id={describe}
-                  className="mt-1 flex items-center gap-1 text-[0.875rem] text-danger"
+                  className="mt-1 flex items-center gap-1 text-xs text-danger"
                 >
                   <CircleAlert className="size-4 shrink-0" aria-hidden />
                   {error}
                 </p>
-              ) : f.helper ? (
-                <p id={describe} className="mt-1 text-[0.8125rem] text-ink-2">
-                  {f.helper}
+              ) : helper ? (
+                <p id={describe} className="mt-1 text-xs text-ink-2">
+                  {helper}
                 </p>
               ) : null}
             </div>
@@ -309,9 +321,9 @@ export function Form({
         })}
       </div>
       {aside ? <div className="mt-4">{aside(values)}</div> : null}
-      <div className="sticky -bottom-5 -mx-1 mt-5 flex justify-end gap-2 border-t border-line bg-surface px-1 py-3">
+      <div className="sticky -bottom-5 mt-5 flex justify-end gap-2 border-t border-line bg-surface py-3">
         {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
-        <Button type="submit" variant="secondary" loading={isSubmitting}>
+        <Button type="submit" variant="primary" loading={isSubmitting}>
           {submitLabel}
         </Button>
       </div>

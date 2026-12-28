@@ -68,9 +68,9 @@ export function TransactionsTable() {
           if (!rows.length) return <p className="text-ink-2">— Nothing yet.</p>;
           return (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-[0.875rem]">
+              <table className="w-full min-w-[560px] text-xs">
                 <thead>
-                  <tr className="bg-page text-left text-[0.8125rem]">
+                  <tr className="bg-page text-left text-xs">
                     {["Date", "Reference no.", "Type", "From / paid to"].map(
                       (h) => (
                         <th key={h} className="px-2 py-2">
@@ -131,9 +131,9 @@ export function PermissionSummary() {
       }
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-[0.875rem]">
+        <table className="w-full min-w-[420px] text-xs">
           <thead>
-            <tr className="bg-page text-[0.8125rem]">
+            <tr className="bg-page text-xs">
               <th className="px-2 py-2 text-left">Role</th>
               {columns.map((c) => (
                 <th key={c} className="px-1">
@@ -167,7 +167,7 @@ export function PermissionSummary() {
           </tbody>
         </table>
       </div>
-      <p className="my-2 text-[0.8125rem] text-ink-2">
+      <p className="my-2 text-xs text-ink-2">
         Concept summary, not yet confirmed. Only owners and administrators
         change access.
       </p>
