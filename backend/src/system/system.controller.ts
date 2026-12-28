@@ -100,6 +100,11 @@ export class SystemController {
         name: "Messenger",
         ...(await this.messaging.status("messenger")),
       },
+      {
+        id: "instagram",
+        name: "Instagram",
+        ...(await this.messaging.status("instagram")),
+      },
       ...pending.map(([id, name]) => ({
         id,
         name,

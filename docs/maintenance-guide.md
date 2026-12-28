@@ -136,9 +136,9 @@ short instruction each), run it, then set `shot: "<id>"` on the topic in `conten
 - Staff preview the page from the client's **Client portal** tab; it uses the same component.
 - Client pages are under `src/app/portal/`; they do not use the staff menu or sign-in.
 
-### WhatsApp numbers and Facebook pages
+### WhatsApp numbers, Facebook pages and Instagram accounts
 
-- Added, keyed, paused and given to staff on *Configuration → WhatsApp & Messenger* (owner and
+- Added, keyed, paused and given to staff on *Configuration → Messaging channels* (owner and
   system administrator). Code: `backend/src/messaging/channels.*.ts`, screen
   `src/features/admin/channels.tsx`.
 - Who sees a conversation: `onMyChannels` in `backend/src/resources/definitions/work.ts`. Owner and
@@ -172,7 +172,7 @@ keys* shows which are present.
 | `ENCRYPTION_KEY` | Production refuses to start; changing it breaks existing second factors and saved WhatsApp/Messenger keys (enter them again) |
 | `SUPABASE_*` | Files go to the server disk, which Render erases on restart |
 | `CORS_ORIGINS` | The screens cannot reach the server from their web address |
-| `META_APP_SECRET`, `META_VERIFY_TOKEN` | Optional: can be entered on *Configuration → WhatsApp & Messenger* instead. Without either, no message arrives |
+| `META_APP_SECRET`, `META_VERIFY_TOKEN` | Optional: can be entered on *Configuration → Messaging channels* instead. Without either, no message arrives |
 | `NEXT_PUBLIC_API_BASE_URL` (screens) | Empty runs the demonstration instead of the real CRM |
 
 If a secret may have leaked: create a new one at the service, cancel the old one, update the host

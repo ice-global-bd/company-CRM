@@ -324,7 +324,7 @@ function TopBar() {
   const name = users.length ? nameOf(me) : "";
 
   return (
-    <header className="app-chrome sticky top-0 z-30 flex h-[calc(56px+env(safe-area-inset-top))] items-center gap-1 border-b border-line bg-surface px-3 pt-[env(safe-area-inset-top)] md:gap-2 md:px-5 lg:h-[72px] lg:pt-0">
+    <header className="app-chrome glass-bar sticky top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-3.5 mt-[max(0.75rem,env(safe-area-inset-top))] flex h-14 items-center gap-1 rounded-full px-3 md:mx-5 md:gap-2 md:px-5 lg:h-[4.5rem] xl:mx-8">
       <HeaderLead />
       <button
         type="button"

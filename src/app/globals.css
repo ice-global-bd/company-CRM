@@ -2,6 +2,22 @@
 @import "../styles/tokens.css";
 @import "../styles/mobile.css";
 
+@font-face {
+  font-family: "Albert Sans";
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(/fonts/albert-sans-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB;
+}
+@font-face {
+  font-family: "Albert Sans";
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(/fonts/albert-sans-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
 @theme inline {
   --color-navy: var(--navy-ink);
   --color-brand: var(--brand-navy);
@@ -31,6 +47,7 @@
   --color-warning-bg: var(--warning-bg);
   --color-danger: var(--danger-fg);
   --color-danger-bg: var(--danger-bg);
+  --color-danger-solid: var(--danger-solid);
   --color-info: var(--info-fg);
   --color-info-bg: var(--info-bg);
   --color-neutral: var(--neutral-fg);
@@ -39,10 +56,12 @@
   --color-ai-bg: var(--ai-bg);
   --color-whatsapp: var(--whatsapp);
   --color-messenger: var(--messenger);
+  --color-instagram: var(--instagram);
   --color-chat-preview: var(--chat-preview);
-  --font-sans: var(--font-inter), var(--font-bengali), Arial, sans-serif;
-  --radius-card: 6px;
-  --radius-control: 4px;
+  /* Albert Sans has no Bangla, so Noto Sans Bengali stays as the fallback. */
+  --font-sans: "Albert Sans", var(--font-bengali), system-ui, sans-serif;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
   --shadow-card: 0 0 0 1px var(--card-edge);
   --shadow-raised: 0 0 0 1px var(--border-control);
   --shadow-overlay: 0 18px 60px rgb(22 23 26 / 25%);
@@ -59,10 +78,12 @@ html {
 }
 
 body {
-  background: var(--page-bg);
+  background-color: var(--page-bg);
+  background-image: var(--page-gradient);
+  background-repeat: no-repeat;
   color: var(--text-primary);
   /* rem, so the text size setting (html font-size) reaches everything. */
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -72,7 +93,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--navy-ink);
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -80,27 +101,41 @@ body {
   outline-color: var(--brand-gold);
 }
 
-/* [SITE] hover: deep ink fills from the top-right and bottom-left corners. */
-.btn-fill {
-  background-image:
-    linear-gradient(to bottom left, var(--ink-deep) 50%, transparent 50.5%),
-    linear-gradient(to top right, var(--ink-deep) 50%, transparent 50.5%);
-  background-position:
-    top right,
-    bottom left;
-  background-repeat: no-repeat;
-  background-size: 0% 0%;
-  transition:
-    background-size 0.4s,
-    color 0.4s;
+/* The floating top bar: frosted white, fully round. */
+.glass-bar {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--surface) 75%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 12px 36px rgb(10 44 77 / 18%),
+    0 2px 6px rgb(10 44 77 / 10%);
 }
 
-/* Only where a pointer can hover, so a tapped button does not stay dark. */
-@media (hover: hover) {
-  .btn-fill:hover:not(:disabled) {
-    background-size: 202% 202%;
-    color: var(--on-brand);
-  }
+/* White cards: hairline edge plus a soft shadow. */
+.surface-card {
+  box-shadow:
+    0 0 0 1px var(--card-edge),
+    0 4px 14px rgb(15 63 107 / 7%);
+}
+
+/* The navy page title panel. Buttons made for white pages stay readable on it. */
+.title-panel {
+  color: #fff;
+  background:
+    radial-gradient(90% 160% at 100% 0, var(--blue), transparent 70%),
+    linear-gradient(120deg, var(--navy-deep), var(--brand-navy));
+  box-shadow: 0 10px 30px rgb(15 63 107 / 12%);
+}
+.title-panel .btn-secondary {
+  background: #fff;
+  color: var(--navy-deep);
+}
+.title-panel .btn-ghost {
+  color: #fff;
+}
+.title-panel .btn-ghost:hover {
+  background: rgb(255 255 255 / 14%);
 }
 
 @media (pointer: coarse) {
@@ -174,9 +209,9 @@ body {
     width: 100%;
     min-width: 0;
     min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.875rem;
     border: 1px solid var(--border-strong);
-    border-radius: 4px;
+    border-radius: 0.75rem;
     background: var(--surface);
   }
   .control:focus {

@@ -115,6 +115,7 @@ Writes need an `Idempotency-Key` header, so a retry is not applied twice.
 | `followup:request` | `POST integration/leads/:id/follow-ups` |
 | `handoff:create` | `POST integration/handoffs` |
 | `availability:read` | `GET integration/availability?from=&to=` (booked times only) |
+| `booking:write` | `PUT integration/bookings/:reference`: a website consultation booking, sent when made and after every change. Finds or creates the lead and keeps one appointment in step (an older copy gets 409). The consultant is matched to staff by email, else the owner |
 
 ## Rules the server enforces
 
@@ -134,14 +135,14 @@ Writes need an `Idempotency-Key` header, so a retry is not applied twice.
 | PostgreSQL / Supabase | Works by setting `DATABASE_URL`; **not yet tried against a real server** |
 | Supabase Storage | Written; used when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set; **not yet tried** |
 | Email | No connector. Invitation and reset links are returned to the administrator to pass on |
-| WhatsApp, Messenger | Written and tested against a pretend Meta server; **not yet tried with real Meta keys**. Off until configured (see below) |
+| WhatsApp, Messenger, Instagram | Written and tested against a pretend Meta server; **not yet tried with real Meta keys**. Off until configured (see below) |
 | Calendar | No connector. Staff confirm appointments by hand |
 | AI assistant, CV reading | No connector |
 | Accounting system | No connector |
 
 Adding keys for email, calendar, AI and accounting does nothing until each connector is written.
 
-## WhatsApp and Messenger
+## WhatsApp, Messenger and Instagram
 
 Both come from one Meta developer app (free to set up). Meta posts each message to this server as it
 happens, and the server saves it. Nothing is read back from Meta later.
@@ -158,6 +159,17 @@ happens, and the server saves it. Nothing is read back from Meta later.
 
 **What it does not do**: send message templates (so no first message and no reply after 24 hours;
 the reply is saved and marked "Template only"), pull old chats, or send files.
+
+**Instagram**
+
+Direct messages come through the Messenger Platform, with the same app, webhook address and app
+secret. The account must be professional (business or creator) and linked to a Facebook Page; its
+id is the Instagram account id, and its key is that Page's access token with `instagram_basic`,
+`instagram_manage_messages` and `pages_manage_metadata`. Subscribe the webhook's Instagram object
+to `messages` and `messaging_seen`. In the Instagram app turn on *Message controls → Allow access
+to messages*. Meta needs App Review approval before messages from people without a role on the
+app arrive. Replies: 24 hours, up to 1,000 bytes (Bangla letters are 3 bytes each). Instagram
+reports "read" but not "delivered". A message the sender deletes is hidden in the Inbox.
 
 **Several numbers and pages, each with its own staff**
 
@@ -183,15 +195,17 @@ the reply is saved and marked "Template only"), pull old chats, or send files.
 
 **Setting up**
 
-1. In the Meta developer app, add the WhatsApp and Messenger products and make a System User token.
-2. In the CRM: *Configuration → WhatsApp & Messenger → Enter app values*: the app secret and a
+1. In the Meta developer app, add the WhatsApp, Messenger and Instagram messaging use cases and
+   make a System User token.
+2. In the CRM: *Configuration → Messaging channels → Enter app values*: the app secret and a
    verify token (any long text you invent). `META_APP_SECRET` and `META_VERIFY_TOKEN` in
    `backend/.env` also work and win if set.
 3. In Meta's webhook settings for both products, set the callback address to
    `https://<your-server>/api/v1/webhooks/meta` and the verify token to the same text.
    Subscribe WhatsApp to `messages`; subscribe Messenger to `messages`, `messaging_postbacks`,
    `message_echoes`, `message_deliveries` and `message_reads`.
-4. *Add WhatsApp number* / *Add Facebook page* for each one: name, id and access key; tick its staff.
+4. *Add WhatsApp number* / *Add Facebook page* / *Add Instagram account* for each one: name, id
+   and access key; tick its staff.
 5. Meta needs a public HTTPS address, so the server must be deployed first (or use a tunnel while
    testing on a computer).
 

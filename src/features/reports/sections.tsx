@@ -1009,7 +1009,9 @@ function Chatbot({ d }: { d: ReportData }) {
     ["AI active", "first"],
     ["Taken over by staff", "second"],
   ];
-  const rows = (["web_chat", "whatsapp", "messenger"] as const).map((c) => {
+  const rows = (
+    ["web_chat", "whatsapp", "messenger", "instagram"] as const
+  ).map((c) => {
     const own = d.conversations.filter((x) => x.channel === c);
     return {
       label: channelLabels[c],

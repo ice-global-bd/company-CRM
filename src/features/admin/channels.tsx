@@ -1,6 +1,6 @@
 "use client";
 /**
- * WhatsApp numbers and Facebook pages: add them with their access keys and
+ * WhatsApp numbers, Facebook pages and Instagram accounts: add them with their access keys and
  * choose which staff use each one. Keys are sent once to the server, stored
  * encrypted there, and never shown again.
  */
@@ -51,7 +51,22 @@ const kinds = {
     keyHelp:
       "A Page access token (or System User token) with the pages_messaging permission.",
   },
+  instagram: {
+    title: "Instagram accounts",
+    one: "Instagram account",
+    idLabel: "Instagram account ID",
+    idHelp:
+      "The ID of the professional (business or creator) account, not the @name. Meta developer app → Instagram messaging settings, or Meta Business settings → Accounts → Instagram accounts.",
+    keyHelp:
+      "The access token of the Facebook Page linked to this Instagram account, with the instagram_basic, instagram_manage_messages and pages_manage_metadata permissions.",
+  },
 } as const;
+
+const examples = {
+  whatsapp: "For example: Student desk WhatsApp.",
+  messenger: "For example: ICE Global Facebook page.",
+  instagram: "For example: ICE Global Instagram.",
+};
 
 /** Only the owner and system administrator change numbers, keys and staff. */
 const manages = (role: string) => role === "owner" || role === "sysadmin";
@@ -152,12 +167,12 @@ function MetaApp({
           </dd>
         </div>
         <div className="text-ink-2">
-          Subscribe the webhook to <b>messages</b> (WhatsApp) and{" "}
+          Subscribe the webhook to <b>messages</b> (WhatsApp);{" "}
           <b>
             messages, messaging_postbacks, message_echoes, message_deliveries,
             message_reads
           </b>{" "}
-          (Messenger).
+          (Messenger); and <b>messages, messaging_seen</b> (Instagram).
         </div>
       </dl>
       {editing ? (
@@ -334,9 +349,10 @@ export function Channels() {
   return (
     <div className="space-y-4">
       <Notice icon={MessageCircle}>
-        Add each WhatsApp number and Facebook page the company uses, then choose
-        who works on it. Counsellors see and answer only the conversations on
-        their own numbers and pages; the owner and operations see all of them.
+        Add each WhatsApp number, Facebook page and Instagram account the
+        company uses, then choose who works on it. Counsellors see and answer
+        only the conversations on their own numbers and pages; the owner and
+        operations see all of them.
         {isLive
           ? " Access keys are sent to the server once, stored encrypted and never shown again."
           : " Demonstration: keys are not kept and nothing is checked with Meta."}
@@ -344,7 +360,7 @@ export function Channels() {
 
       <MetaApp meta={meta} canManage={canManage} />
 
-      {(["whatsapp", "messenger"] as const).map((kind) => {
+      {(["whatsapp", "messenger", "instagram"] as const).map((kind) => {
         const list = accounts.filter((a) => a.channel === kind);
         return (
           <Card
@@ -415,10 +431,7 @@ export function Channels() {
             {
               name: "name",
               label: "Name staff will see",
-              helper:
-                adding === "whatsapp"
-                  ? "For example: Student desk WhatsApp."
-                  : "For example: ICE Global Facebook page.",
+              helper: examples[adding],
             },
             {
               name: "externalId",

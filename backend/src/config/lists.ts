@@ -112,6 +112,7 @@ export const apiScopes = [
   "followup:request",
   "handoff:create",
   "availability:read",
+  "booking:write",
 ] as const;
 export type ApiScope = (typeof apiScopes)[number];
 

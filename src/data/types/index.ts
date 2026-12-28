@@ -213,6 +213,8 @@ export interface Appointment {
   recap?: string;
   cancelReason?: string;
   history: { at: string; text: string }[];
+  /** The website's booking reference: it is changed on the website, not here. */
+  externalRef?: string;
 }
 
 /** One visa application. A client may have several. */
@@ -603,9 +605,9 @@ export interface PortalAccount {
 
 export interface ChannelAccount {
   id: string;
-  channel: "whatsapp" | "messenger";
+  channel: "whatsapp" | "messenger" | "instagram";
   name: string;
-  /** WhatsApp phone number id, or Facebook page id. */
+  /** WhatsApp phone number id, Facebook page id or Instagram account id. */
   externalId: string;
   /** What Meta calls it: the phone number, or the page name. */
   display?: string;

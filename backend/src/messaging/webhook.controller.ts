@@ -1,5 +1,5 @@
 /**
- * The address Meta calls for WhatsApp and Messenger. Open to the internet, so
+ * The address Meta calls for WhatsApp, Messenger and Instagram. Open to the internet, so
  * nothing is read until the signature proves the request came from Meta.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -56,7 +56,7 @@ export class WebhookController {
     const secret = this.channels.appSecret;
     if (!secret)
       throw new ServiceUnavailableException(
-        "WhatsApp and Messenger are not set up on this server.",
+        "Meta messaging is not set up on this server.",
       );
     const given = request.header("x-hub-signature-256") ?? "";
     const expected = `sha256=${createHmac("sha256", secret)

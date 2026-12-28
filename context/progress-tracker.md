@@ -60,7 +60,7 @@ Last updated: 5 December 2026.
 - [x] Presentation sample data in `src/data/mock/dummy.json` (86 leads, 28 clients, 32 visa cases,
   177 documents, money across seven months); demonstration money totals are added up from it
 - [x] Repository tidied into `docs/`; daily reports started
-- [x] How to use guide (`/guide`, 46 topics, 16 annotated screenshots on 18 topics), maintenance guide (`docs/maintenance-guide.md`) and
+- [x] How to use guide (`/guide`, 47 topics, 16 annotated screenshots on 18 topics), maintenance guide (`docs/maintenance-guide.md`) and
   Configuration page (role access saved and enforced by the server, connection status, website
   keys, system status) (6 December 2026): approved and committed 7 December 2026
 - [x] Simpler layout and a text size control (6 December 2026): approved and committed 7 December 2026. Menu reduced to sections with page tabs, overview reordered,
@@ -76,6 +76,19 @@ Last updated: 5 December 2026.
   replace key; Meta app secret and verify token can be entered there. Counsellors see and answer
   only their numbers' conversations. Migration `0004_channel_accounts.sql`; the per-number server
   settings `WHATSAPP_*` and `MESSENGER_*` are gone. 5 new server tests (53 in all).
+- [x] ICE Global theme applied (28 December 2026, waiting for the owner's check): Albert Sans,
+  light-blue page, floating frosted top bar, navy page-title panels, white cards with soft shadow,
+  12px buttons and fields, gold main action. Sidebar, dark theme, overdue red and Bangla font kept.
+  Not done: swapping the sidebar for a top menu, raising every 13px text to 14px.
+- [x] Website consultation bookings reach the CRM (11 December 2026, waiting for the owner's
+  check): `PUT /integration/bookings/:reference` (key scope `booking:write`), migration
+  `0005_website_bookings.sql`. One way: such appointments are changed in the website admin.
+  The website still has to send them (`website-booking-integration.md`). 57 server tests.
+- [x] Instagram direct messages (9 December 2026, waiting for the owner's check): added like a
+  Facebook page on *Configuration → Messaging channels* (renamed from "WhatsApp & Messenger"),
+  with staff per account; receives messages and photos, sends replies, read receipts, deleted
+  messages hidden. Fixed: Messenger photos and files were never saved. 56 server tests. No
+  database change.
 - [x] Client portal (7 December 2026, waiting for the owner's check). Clients sign in with email
   and password at `/portal` and see each application's milestones, dates and a plain sentence
   about the current step; nothing else. Staff: **Client portal** tab on the client's page (give

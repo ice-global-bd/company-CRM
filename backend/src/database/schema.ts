@@ -328,8 +328,15 @@ export const appointments = pgTable(
     recap: text("recap"),
     cancelReason: text("cancel_reason"),
     history: list<HistoryEntry>("history"),
+    /** The website's booking reference, when it was booked there. */
+    externalRef: text("external_ref"),
+    /** The website's own "last changed", so an older copy never wins. */
+    externalUpdatedAt: time("external_updated_at"),
   },
-  (t) => [index("appointments_counsellor_idx").on(t.counsellorId, t.start)],
+  (t) => [
+    index("appointments_counsellor_idx").on(t.counsellorId, t.start),
+    uniqueIndex("appointments_external_idx").on(t.externalRef),
+  ],
 );
 
 // --- Documents --------------------------------------------------------------

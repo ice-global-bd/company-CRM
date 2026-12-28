@@ -73,6 +73,10 @@ before(async () => {
         mime_type: "image/png",
       });
     if (url === "/files/photo.png") return reply(png, "image/png");
+    if (url.startsWith("/v1/3333?"))
+      return reply({ username: "iceglobal", name: "ICE Global" });
+    if (url.startsWith("/v1/IGSID1?"))
+      return reply({ username: "mita.rahman" });
     if (url.startsWith("/v1/PSID1")) return reply({ name: "Karim Uddin" });
     // The check made when a number or page is added.
     if (url.startsWith(`/v1/${PHONE_ID}?`) || url.startsWith("/v1/2222?"))
@@ -685,5 +689,133 @@ describe("the Meta app, entered on the Configuration page", () => {
     } finally {
       await bare.stop();
     }
+  });
+});
+
+describe("Instagram", () => {
+  const IG_ID = "3333";
+  const IG_TOKEN = "ig-page-token-for-tests-only";
+  const instagram = (event: Record<string, unknown>) => ({
+    object: "instagram",
+    entry: [
+      {
+        id: IG_ID,
+        messaging: [
+          {
+            sender: { id: "IGSID1" },
+            recipient: { id: IG_ID },
+            timestamp: Date.now(),
+            ...event,
+          },
+        ],
+      },
+    ],
+  });
+  const thread = async () => {
+    const conversation = await conversationFor("instagram", "IGSID1");
+    const list = expect(
+      await get(`/messages?conversationId=${conversation.id}`),
+      200,
+    );
+    return { conversation, items: list.items };
+  };
+  const until = () => new Promise((r) => setTimeout(r, 200));
+
+  it("is added like a page, and saves messages and photos as a new lead", async () => {
+    const account = expect(
+      await post("/channels", {
+        channel: "instagram",
+        name: "ICE Instagram",
+        externalId: IG_ID,
+        token: IG_TOKEN,
+      }),
+      201,
+    );
+    assert.equal(account.display, "@iceglobal, ICE Global");
+    assert.equal(
+      await webhook(instagram({ message: { mid: "ig.1", text: "Hi!" } })),
+      200,
+    );
+    assert.equal(
+      await webhook(
+        instagram({
+          message: {
+            mid: "ig.2",
+            attachments: [
+              {
+                type: "image",
+                payload: { url: `${metaUrl}/files/photo.png` },
+              },
+            ],
+          },
+        }),
+      ),
+      200,
+    );
+    const { conversation, items } = await thread();
+    assert.equal(conversation.name, "@mita.rahman");
+    assert.equal(conversation.accountId, account.id);
+    assert.equal(items[0].text, "Hi!");
+    assert.match(items[1].text, /Saved to Documents: instagram-.*\.png/);
+    const lead = expect(await get(`/leads/${conversation.leadId}`), 200);
+    assert.equal(lead.source, "instagram");
+  });
+
+  it("sends a reply with the page key and marks it read", async () => {
+    const { conversation } = await thread();
+    sent = [];
+    expect(
+      await post("/messages", {
+        conversationId: conversation.id,
+        author: "staff",
+        text: "Hello from ICE Global",
+      }),
+      201,
+    );
+    await until();
+    const out = sent.find((s) => s.url === "/v1/me/messages")!;
+    assert.equal(out.auth, `Bearer ${IG_TOKEN}`);
+    assert.deepEqual(out.body, {
+      recipient: { id: "IGSID1" },
+      message: { text: "Hello from ICE Global" },
+    });
+    const [row] = await app.db
+      .select()
+      .from(messages)
+      .where(eq(messages.text, "Hello from ICE Global"));
+    assert.equal(row!.delivery, "sent");
+    assert.equal(
+      await webhook(instagram({ read: { mid: row!.externalId } })),
+      200,
+    );
+    const [after] = await app.db
+      .select()
+      .from(messages)
+      .where(eq(messages.id, row!.id));
+    assert.equal(after!.delivery, "read");
+  });
+
+  it("refuses a reply over 1,000 bytes and hides a deleted message", async () => {
+    const { conversation } = await thread();
+    sent = [];
+    // 400 Bangla letters are 1,200 bytes.
+    const long = "ক".repeat(400);
+    expect(
+      await post("/messages", {
+        conversationId: conversation.id,
+        author: "staff",
+        text: long,
+      }),
+      201,
+    );
+    await until();
+    assert.ok(!sent.some((s) => s.url === "/v1/me/messages"));
+    assert.match((await thread()).conversation.windowNote!, /1000 bytes/);
+
+    assert.equal(
+      await webhook(instagram({ message: { mid: "ig.1", is_deleted: true } })),
+      200,
+    );
+    assert.equal((await thread()).items[0].text, "[Deleted by the sender]");
   });
 });

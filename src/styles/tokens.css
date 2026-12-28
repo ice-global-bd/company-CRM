@@ -6,25 +6,33 @@
   --brand-navy: #0f3f6b;
   --brand-gold: #f7bf1b;
   --brand-red: #e20935;
-  --brand-pale: #f1f5ff;
+  --brand-pale: #e8effb;
+  --navy-deep: #0a2c4d;
+  --blue: #1e6fd9;
   --surface: #ffffff;
-  --surface-muted: #f5f5f7;
-  --surface-light: #f6f6f6;
+  --surface-muted: #f3f7fe;
+  --surface-light: #f3f7fe;
   --text-primary: #16171a;
-  --text-secondary: #5e5f63;
-  --border: #eeeff4;
+  --text-secondary: #475569;
+  --border: #d9e4f5;
   --footer-ink: #16171a;
   --ink-deep: #0f0d1d;
   /* [PROPOSED] */
-  --border-strong: #dedede;
+  --border-strong: #bccde8;
   --border-control: #8a8d94;
-  --page-bg: var(--surface-muted);
-  --success-fg: #146c43;
-  --success-bg: #e8f6ee;
+  --page-bg: #f1f5ff;
+  /* The website's soft light-blue wash; dark theme stays a flat colour. */
+  --page-gradient:
+    radial-gradient(60% 520px at 88% 0, #cfe0ff, transparent),
+    radial-gradient(50% 460px at 30% 120px, #e4dcfb, transparent),
+    linear-gradient(#d6e5fd, #f1f5ff 620px);
+  --success-fg: #065f46;
+  --success-bg: #ecfdf5;
   --warning-fg: #7a5200;
   --warning-bg: #fff4d6;
-  --danger-fg: #a30d2b;
-  --danger-bg: #fdeaee;
+  --danger-fg: #991b1b;
+  --danger-bg: #fef2f2;
+  --danger-solid: #dc2626;
   --info-fg: #0f3f6b;
   --info-bg: #f1f5ff;
   --neutral-fg: #46474b;
@@ -33,6 +41,7 @@
   --ai-bg: #eeebff;
   --whatsapp: #25d366;
   --messenger: #0866ff;
+  --instagram: #d62976;
   --chat-preview: #fff8e6;
   /* Fixed roles, separate from surfaces so they can differ per theme. */
   --navy-ink: var(--brand-navy); /* navy used as text, icons and outlines */
@@ -41,7 +50,7 @@
   --on-gold: #16171a;
   --plate: #ffffff; /* behind the logo, which is never recoloured */
   --scrim: rgb(22 23 26 / 40%);
-  --card-edge: #dfe1e8;
+  --card-edge: #d9e4f5;
   /* Report series, validated for colour-vision separation on this surface. */
   --chart-1: #1f5f99;
   --chart-2: #c27c0e;
@@ -55,6 +64,8 @@
   color-scheme: dark;
   --brand-navy: #1a5a92;
   --brand-pale: #1e2b40;
+  --page-bg: var(--surface-muted);
+  --page-gradient: none;
   --surface: #1b1e25;
   --surface-muted: #111318;
   --surface-light: #15181e;

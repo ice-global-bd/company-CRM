@@ -6,23 +6,26 @@ import { cn } from "@/lib/format";
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
+/** Gold is the one main action; navy is the repeated row action; white is the rest. */
+const lift =
+  "transition duration-200 not-disabled:hover:-translate-y-0.5 not-disabled:hover:shadow-[0_10px_26px_rgb(15_63_107/22%)]";
 const variants: Record<Variant, string> = {
-  primary: "btn-fill bg-gold text-on-gold font-bold",
-  secondary: "btn-fill bg-brand text-on-brand font-semibold",
+  primary: `bg-gold text-on-gold font-extrabold shadow-[0_4px_14px_rgb(247_191_27/30%)] ${lift} not-disabled:hover:shadow-[0_10px_26px_rgb(247_191_27/50%)]`,
+  secondary: `btn-secondary bg-brand text-on-brand font-semibold ${lift}`,
   outline:
-    "border border-navy text-navy bg-surface font-semibold hover:bg-pale",
-  ghost: "text-navy font-semibold hover:bg-pale",
-  danger: "bg-red text-on-brand font-semibold hover:brightness-90",
+    "border border-line-2 text-navy bg-surface font-semibold hover:bg-pale",
+  ghost: "btn-ghost text-navy font-semibold hover:bg-pale",
+  danger: "bg-danger-solid text-white font-semibold hover:brightness-90",
 };
 
 const sizes: Record<Size, string> = {
   sm: "min-h-8 px-3 text-[0.8125rem] pointer-coarse:min-h-11",
-  md: "min-h-10 px-4 text-[0.875rem] pointer-coarse:min-h-11",
-  lg: "min-h-12 px-6 text-[0.9375rem]",
+  md: "min-h-11 px-5 text-[0.9375rem]",
+  lg: "min-h-12 px-6 text-base",
 };
 
 const baseClass =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control cursor-pointer disabled:cursor-not-allowed disabled:opacity-55";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

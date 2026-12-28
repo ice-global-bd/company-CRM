@@ -348,7 +348,14 @@ function Detail({
     >
       <div className="space-y-4">
         <StatusBadge status={a.status} />
-        {a.status === "Requested" ? (
+        {a.externalRef ? (
+          <Notice>
+            Booked on the website, reference <b>{a.externalRef}</b>. Confirm,
+            move or cancel it in the website admin: the change appears here, and
+            the visitor is emailed.
+          </Notice>
+        ) : null}
+        {a.status === "Requested" && !a.externalRef ? (
           <Notice tone="warning">
             Requested / awaiting confirmation. It becomes Confirmed only when a
             calendar provider confirms (not connected).
@@ -374,7 +381,7 @@ function Detail({
             ["Cancellation reason", a.cancelReason ?? "—"],
           ]}
         />
-        {isLive(a) ? (
+        {isLive(a) && !a.externalRef ? (
           <div className="flex flex-wrap gap-2">
             {a.status !== "Confirmed" ? (
               <Button variant="secondary" onClick={() => void set("Confirmed")}>
@@ -391,7 +398,7 @@ function Detail({
             </Button>
           </div>
         ) : null}
-        {a.status === "No-show" ? (
+        {a.status === "No-show" && !a.externalRef ? (
           <Notice
             action={
               <Button size="sm" onClick={() => setAction("reschedule")}>

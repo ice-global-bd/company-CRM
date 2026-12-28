@@ -137,7 +137,7 @@ export const guideTopics: GuideTopic[] = [
       "Save. The CRM warns you if the same phone or email already exists.",
     ],
     notes: [
-      "Website, WhatsApp and Messenger enquiries are added automatically once those are connected.",
+      "Website, WhatsApp, Messenger and Instagram enquiries are added automatically once those are connected.",
     ],
     link: { href: "/leads", label: "Open Leads" },
   },
@@ -244,7 +244,7 @@ export const guideTopics: GuideTopic[] = [
       "Every time someone opens or downloads a file, it is recorded.",
     ],
     notes: [
-      "Photos and files sent on WhatsApp or Messenger are added automatically.",
+      "Photos and files sent on WhatsApp, Messenger or Instagram are added automatically.",
     ],
   },
   {
@@ -285,6 +285,22 @@ export const guideTopics: GuideTopic[] = [
     ],
   },
   {
+    id: "website-bookings",
+    group: "Daily work",
+    title: "Consultations booked on the website",
+    who: leadWorkers,
+    summary: "They appear in Appointments by themselves, once the website is connected.",
+    steps: [
+      "A booking made on the website appears under Appointments, and the visitor becomes a lead (or joins their existing record).",
+      "Open it to see the website reference and the visitor's message.",
+      "To confirm, move or cancel it, use the website admin: the change then appears here and the visitor is emailed.",
+    ],
+    notes: [
+      "Each consultant needs the same email address on the website and in the CRM. Otherwise the booking goes to the owner to reassign.",
+    ],
+    link: { href: "/appointments", label: "Open Appointments" },
+  },
+  {
     id: "requirements",
     group: "Clients and visa cases",
     title: "Changing a visa category's document checklist",
@@ -304,7 +320,8 @@ export const guideTopics: GuideTopic[] = [
     group: "Daily work",
     title: "Answering messages in the Inbox",
     who: leadWorkers,
-    summary: "Website chat, WhatsApp and Messenger conversations, in one list.",
+    summary:
+      "Website chat, WhatsApp, Messenger and Instagram conversations, in one list.",
     steps: [
       "Open Inbox. Conversations waiting for a reply are marked.",
       "Click one, type your reply and click Send via WhatsApp (or the channel shown). It goes out from the number or page shown after via.",
@@ -312,9 +329,9 @@ export const guideTopics: GuideTopic[] = [
       "Under the message you can see sent, delivered, read or failed.",
     ],
     notes: [
-      "WhatsApp and Messenger only allow free replies within 24 hours of the person's last message. After that the reply is saved but not sent, and the screen explains why.",
+      "WhatsApp, Messenger and Instagram only allow free replies within 24 hours of the person's last message. After that the reply is saved but not sent, and the screen explains why.",
       "Take over stops the chatbot answering in that conversation.",
-      "You see the conversations on the WhatsApp numbers and Facebook pages you are given. Ask the owner if one is missing.",
+      "You see the conversations on the WhatsApp numbers, Facebook pages and Instagram accounts you are given. Ask the owner if one is missing.",
     ],
     link: { href: "/inbox", label: "Open Inbox" },
   },
@@ -558,16 +575,17 @@ export const guideTopics: GuideTopic[] = [
   {
     id: "meta",
     group: "Connecting outside services",
-    title: "Connecting WhatsApp and Facebook Messenger",
+    title: "Connecting WhatsApp, Messenger and Instagram",
     who: admins,
     summary:
       "Receiving messages and replying within 24 hours is free; Meta charges for templates, which are not built.",
     steps: [
-      "Create a Meta Business account and a developer app; add WhatsApp and Messenger.",
+      "Create a Meta Business account and a developer app; add WhatsApp, Messenger and Instagram messaging.",
       "Make a permanent System User token with the whatsapp_business_messaging and pages_messaging permissions.",
-      "Open Configuration, WhatsApp & Messenger. Click Enter app values and type the app secret and a verify token (any long text you invent).",
+      "Open Configuration, Messaging channels. Click Enter app values and type the app secret and a verify token (any long text you invent).",
       "In Meta's webhook settings paste the webhook address shown there and the same verify token.",
-      "Click Add WhatsApp number (or Add Facebook page): a name, the Phone number ID (or Page ID) and the access key. It is checked with Meta before it is saved.",
+      "Click Add WhatsApp number, Add Facebook page or Add Instagram account: a name, Meta's ID for it and the access key. It is checked with Meta before it is saved.",
+      "For Instagram: use a professional account linked to a Facebook Page, and in the Instagram app open Settings, Messages and story replies, Message controls, and turn on Allow access to messages.",
       "Tick the staff who use it. Add as many numbers and pages as you have.",
       "Send a test message to the number or page and check it appears in the Inbox.",
     ],
@@ -579,12 +597,12 @@ export const guideTopics: GuideTopic[] = [
   {
     id: "channel-staff",
     group: "Connecting outside services",
-    title: "Choosing who uses each WhatsApp number or Facebook page",
+    title: "Choosing who uses each number, page or Instagram account",
     who: admins,
     summary:
       "Each counsellor sees and answers only the conversations on their own numbers and pages.",
     steps: [
-      "Open Configuration, WhatsApp & Messenger.",
+      "Open Configuration, Messaging channels.",
       "Next to the number or page, click Choose staff, tick the people and click Save.",
       "One person can have several numbers, and several people can share one number.",
       "Someone you untick stops seeing that number's conversations at once.",
@@ -596,7 +614,7 @@ export const guideTopics: GuideTopic[] = [
     ],
     link: {
       href: "/admin/configuration#channels",
-      label: "Open WhatsApp & Messenger",
+      label: "Open Messaging channels",
     },
   },
   {

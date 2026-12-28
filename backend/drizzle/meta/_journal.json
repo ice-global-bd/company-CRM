@@ -36,6 +36,13 @@
       "when": 1796637084676,
       "tag": "0004_channel_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796995438127,
+      "tag": "0005_website_bookings",
+      "breakpoints": true
     }
   ]
 }

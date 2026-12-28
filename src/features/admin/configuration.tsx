@@ -3,7 +3,7 @@
  * One place for the technical set-up: who may open what, which services are
  * connected and what each needs, website keys, and how the system is running.
  * Server secrets are never typed or shown here; see "Connections & keys".
- * WhatsApp and Messenger keys are the exception: entered once on their own
+ * Messaging (WhatsApp, Messenger, Instagram) keys are the exception: entered once on their own
  * tab, stored encrypted by the server, never shown again.
  */
 import { useQuery } from "@tanstack/react-query";
@@ -325,7 +325,7 @@ const services: Service[] = [
     purpose: "Receives WhatsApp messages in the Inbox and sends replies.",
     settings: ["META_APP_SECRET", "META_VERIFY_TOKEN"],
     where:
-      "Numbers, their keys and who uses each are added on the WhatsApp & Messenger tab. The two settings above can be set there too.",
+      "Numbers, their keys and who uses each are added on the Messaging channels tab. The two settings above can be set there too.",
     built: true,
   },
   {
@@ -333,7 +333,16 @@ const services: Service[] = [
     purpose: "Receives page messages in the Inbox and sends replies.",
     settings: ["META_APP_SECRET", "META_VERIFY_TOKEN"],
     where:
-      "Pages, their keys and who uses each are added on the WhatsApp & Messenger tab.",
+      "Pages, their keys and who uses each are added on the Messaging channels tab.",
+    built: true,
+  },
+  {
+    name: "Instagram",
+    purpose:
+      "Receives Instagram direct messages in the Inbox and sends replies.",
+    settings: ["META_APP_SECRET", "META_VERIFY_TOKEN"],
+    where:
+      "Accounts, their keys and who uses each are added on the Messaging channels tab. The account must be a professional one, linked to a Facebook Page.",
     built: true,
   },
   {
@@ -421,7 +430,7 @@ function Connections() {
         page; on a computer: <code>backend/.env</code>), then the server is
         restarted. This page only shows whether each one is present. WhatsApp
         numbers and Facebook pages are the exception: add them, with their keys,
-        on the <b>WhatsApp &amp; Messenger</b> tab.
+        on the <b>Messaging channels</b> tab.
       </Notice>
       {isLive ? null : (
         <Notice tone="info">
@@ -471,7 +480,8 @@ function Connections() {
               <p className="mt-1 text-[0.8125rem] text-ink-2">{service.note}</p>
             ) : null}
             {service.name === "WhatsApp" ||
-            service.name === "Facebook Messenger" ? (
+            service.name === "Facebook Messenger" ||
+            service.name === "Instagram" ? (
               <p className="mt-2 text-[0.8125rem]">
                 <b>Webhook address for Meta:</b>{" "}
                 <code className="break-all">{webhookAddress(status.data)}</code>
@@ -578,7 +588,7 @@ function System() {
           <li>
             Deploying and moving hosts: <code>backend/README.md</code>
           </li>
-          <li>WhatsApp and Messenger API version: {s?.graphVersion ?? "—"}</li>
+          <li>Meta messaging API version: {s?.graphVersion ?? "—"}</li>
         </ul>
       </Card>
     </div>
@@ -640,7 +650,7 @@ export function Configuration() {
             ? [
                 {
                   id: "channels",
-                  label: "WhatsApp & Messenger",
+                  label: "Messaging channels",
                   content: <Channels />,
                 },
                 {

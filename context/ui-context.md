@@ -9,7 +9,17 @@ Stored values, routes and API fields keep their accounting names.
 ## Theme
 
 Light, dense work application sharing the website identity: navy sidebar, gold
-primary action, white cards on a muted page. Full rules: spec section 3.
+primary action, white cards on a light-blue page. Full rules: spec section 3.
+
+**ICE Global theme (owner request, 28 December 2026)** takes the website's look and replaces the
+earlier flat, square style below where they differ: Albert Sans; navy, blue and gold on a soft
+light-blue wash; a floating frosted top bar; each page title in white on a navy-to-blue panel
+(`PageHeader`, `.title-panel`); white cards with 20px corners, a hairline edge and a soft shadow
+(`.surface-card`); 12px buttons and fields; gold is the one main action, navy the repeated row action,
+white the rest, red (`--danger-solid`) only for destructive buttons. Values are in `styles/tokens.css`.
+Kept from before, on purpose: the navy sidebar and phone bottom bar (the CRM has too many sections
+for a top menu), dark theme, red overdue cards, warning notices, Noto Sans Bengali, and rem text
+sizes so the Text size control still works.
 
 ## Colors
 
@@ -38,7 +48,7 @@ Never use `text-surface` for white text. The chatbot preview and document mock s
 ## Surface style (owner request, 3 December 2026)
 
 The first look read as generic. These rules replace parts of spec 3.2–3.8 and the concept screens:
-- Flat panels with a hairline edge; no soft drop shadows on cards. Card radius 6px.
+- Cards: hairline edge and a soft shadow, 20px corners (replaced the flat 6px style on 28 December 2026).
 - Figures share one ruled panel (`StatGrid`); no icon circles or tinted tiles. Red only when a figure needs action.
 - No eyebrow labels, no all-caps labels, no decorative dots or sparkles in tags.
 - Colour marks what needs attention (overdue, due, consent, handoff).
@@ -51,7 +61,7 @@ The first look read as generic. These rules replace parts of spec 3.2–3.8 and 
 
 ## Typography
 
-Inter 400/500/600/700 with Noto Sans Bengali fallback (`next/font`). Scale: spec 3.2. Sentence case.
+Albert Sans (`public/fonts`, copied from the website) with Noto Sans Bengali fallback (`next/font`), because Albert Sans has no Bangla. Body 16px. Sentence case.
 
 Text sizes are in rem, never px (owner request, 6 December 2026): the **Text size** control in the top
 bar and the phone menu sets the root font size from 80% to 160% (`components/shell/text-size.tsx`,
@@ -61,9 +71,10 @@ saved on the device, applied before first paint). Write `text-[0.8125rem]`, not 
 
 | Context | Radius |
 |---|---|
-| Buttons | 0 (website uses square buttons) |
-| Inputs, nav item | 4px |
-| Cards, drawers, dialogs, bubbles | 9px |
+| Buttons, inputs | 12px |
+| Cards and page title panel | 20px |
+| Smaller panels, drawers, dialogs, bubbles | 16px |
+| Top bar | full |
 | Badges, avatars | full |
 
 ## Component Library

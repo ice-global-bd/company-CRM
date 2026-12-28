@@ -23,17 +23,18 @@ import { CurrentUser, Require } from "../auth/decorators.js";
 import type { Principal } from "../auth/principal.js";
 import {
   ChannelKind,
+  channelKinds,
   ChannelsService,
   managesChannels,
 } from "./channels.service.js";
 import { MessagingService } from "./messaging.service.js";
 
 class AccountDto {
-  @ApiProperty({ enum: ["whatsapp", "messenger"] })
-  @IsIn(["whatsapp", "messenger"])
+  @ApiProperty({ enum: channelKinds })
+  @IsIn(channelKinds)
   channel!: ChannelKind;
   @ApiProperty() @IsString() @Length(1, 80) name!: string;
-  /** WhatsApp phone number id, or Facebook page id: digits only. */
+  /** WhatsApp phone number id, Facebook page id or Instagram account id. */
   @ApiProperty()
   @Matches(/^\d{1,30}$/, { message: "The id is digits only, as Meta shows it." })
   externalId!: string;

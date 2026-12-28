@@ -76,12 +76,12 @@ async function channelList(data: Resources) {
       id,
       channel,
       name,
-      externalId:
-        id === "ch-1"
-          ? "100000000000001"
-          : id === "ch-2"
-            ? "100000000000002"
-            : "200000000000001",
+      externalId: {
+        "ch-1": "100000000000001",
+        "ch-2": "100000000000002",
+        "ch-3": "200000000000001",
+        "ch-4": "300000000000001",
+      }[id] as string,
       display,
       tokenHint: "••••DEMO",
       status: "Active",
@@ -110,6 +110,13 @@ async function channelList(data: Resources) {
         "messenger",
         "ICE Global Facebook page",
         "ICE Global",
+        staff.slice(0, 1).map((u) => u.id),
+      ),
+      sample(
+        "ch-4",
+        "instagram",
+        "ICE Global Instagram",
+        "@iceglobal (sample)",
         staff.slice(0, 1).map((u) => u.id),
       ),
     ];
@@ -438,11 +445,7 @@ export function mockActions(data: Resources): CrmActions {
             a.channel === input.channel && a.externalId === input.externalId,
         )
       )
-        throw new Error(
-          input.channel === "whatsapp"
-            ? "This WhatsApp number is already added."
-            : "This Facebook page is already added.",
-        );
+        throw new Error("This one is already added.");
       const made: ChannelAccount = {
         id: `ch-${stamp()}`,
         channel: input.channel,

@@ -1,5 +1,6 @@
 /**
- * WhatsApp and Messenger, both through Meta's Graph API.
+ * WhatsApp, Messenger and Instagram, all through Meta's Graph API. Instagram
+ * messages use the Messenger Platform with the linked Facebook Page's key.
  *
  * Meta posts every message to the webhook as it happens; this service saves it
  * (nothing is read back from Meta later) and sends staff replies. Only replies to
@@ -28,17 +29,40 @@ import {
 } from "../database/schema.js";
 import { inspect } from "../documents/file-types.js";
 import { STORAGE, Storage } from "../documents/storage.js";
-import { Account, ChannelsService } from "./channels.service.js";
+import { Account, ChannelKind, ChannelsService } from "./channels.service.js";
 
-export type MessagingChannel = "whatsapp" | "messenger";
+export type MessagingChannel = ChannelKind;
 
 // biome-ignore lint/suspicious/noExplicitAny: Meta's payloads are read defensively.
 type Obj = Record<string, any>;
 
-const channelName = { whatsapp: "WhatsApp", messenger: "Messenger" } as const;
+const channelName = {
+  whatsapp: "WhatsApp",
+  messenger: "Messenger",
+  instagram: "Instagram",
+} as const;
 const windowMs = 24 * 60 * 60 * 1000;
 /** Longest text each channel accepts in one message. */
-const maxLength = { whatsapp: 4096, messenger: 2000 } as const;
+const maxLength = {
+  whatsapp: 4096,
+  messenger: 2000,
+  instagram: 1000,
+} as const;
+/** Instagram counts bytes, so Bangla text reaches its limit sooner. */
+const tooLong = (channel: MessagingChannel, text: string) =>
+  (channel === "instagram" ? Buffer.byteLength(text) : text.length) >
+  maxLength[channel];
+
+/** What staff see for the kinds of attachment that are not saved as files. */
+const attachmentLabels: Record<string, string> = {
+  audio: "Voice message",
+  video: "Video",
+  share: "Shared a post",
+  story_mention: "Mentioned you in their story",
+  ig_reel: "Shared a reel",
+  reel: "Shared a reel",
+  ephemeral: "Disappearing photo or video",
+};
 
 const asObject = (value: unknown): Obj =>
   value && typeof value === "object" && !Array.isArray(value)
@@ -74,7 +98,7 @@ const extensions: Record<string, string> = {
 };
 
 interface Attachment {
-  /** WhatsApp media id, or a Messenger file address. */
+  /** WhatsApp media id, or a Messenger or Instagram file address. */
   source: string;
   mime?: string;
   fileName?: string;
@@ -84,14 +108,14 @@ interface Inbound {
   channel: MessagingChannel;
   /** Our number or page the person wrote to. */
   account: Account;
-  /** Phone number (digits only) or page-scoped id. */
+  /** Phone number (digits only), or the id Meta gives them for this page or account. */
   ref: string;
   name?: string;
   externalId: string;
   at: string;
   text: string;
   attachments: Attachment[];
-  /** Sent from the Facebook page itself, not from the CRM. */
+  /** Sent from the page or account itself, not from the CRM. */
   echo?: boolean;
 }
 
@@ -151,17 +175,24 @@ export class MessagingService {
   async check(channel: MessagingChannel, externalId: string, token: string) {
     try {
       const found = await this.graph(
-        channel === "whatsapp"
-          ? `${encodeURIComponent(externalId)}?fields=display_phone_number,verified_name`
-          : `${encodeURIComponent(externalId)}?fields=name`,
+        `${encodeURIComponent(externalId)}?fields=${
+          {
+            whatsapp: "display_phone_number,verified_name",
+            messenger: "name",
+            instagram: "username,name",
+          }[channel]
+        }`,
         token,
       );
-      const display =
-        channel === "whatsapp"
-          ? [found.display_phone_number, found.verified_name]
-              .filter(Boolean)
-              .join(", ")
-          : String(found.name ?? "");
+      const display = (
+        {
+          whatsapp: [found.display_phone_number, found.verified_name],
+          messenger: [found.name],
+          instagram: [found.username && `@${found.username}`, found.name],
+        }[channel] as unknown[]
+      )
+        .filter(Boolean)
+        .join(", ");
       return display || externalId;
     } catch (error) {
       throw new BadRequestException(
@@ -220,7 +251,7 @@ export class MessagingService {
     const data = Buffer.from(await response.arrayBuffer());
     if (data.length > maxFileBytes)
       throw new GraphError("The file is too large.", 0);
-    return data;
+    return { data, mime: response.headers.get("content-type") ?? undefined };
   }
 
   // --- Receiving --------------------------------------------------------------
@@ -259,18 +290,25 @@ export class MessagingService {
             tally.updates++;
           }
         }
-    } else if (body.object === "page") {
+    } else if (body.object === "page" || body.object === "instagram") {
+      const channel = body.object === "page" ? "messenger" : "instagram";
       for (const entry of asList(body.entry)) {
         const account = await this.channels.byExternal(
-          "messenger",
+          channel,
           String(entry.id ?? ""),
         );
         if (!account) continue;
         for (const event of asList(entry.messaging)) {
-          const item = this.fromMessenger(event, account);
+          const message = asObject(event.message);
+          if (message.is_deleted === true) {
+            await this.deleted(String(message.mid ?? ""));
+            tally.updates++;
+            continue;
+          }
+          const item = this.fromPage(event, account, channel);
           if (item) count(await this.receive(item));
           else if (event.delivery || event.read) {
-            await this.messengerStatus(event, account);
+            await this.pageStatus(event, account, channel);
             tally.updates++;
           }
         }
@@ -347,7 +385,12 @@ export class MessagingService {
     };
   }
 
-  private fromMessenger(event: Obj, account: Account): Inbound | undefined {
+  /** A Messenger or Instagram event; the two have the same shape. */
+  private fromPage(
+    event: Obj,
+    account: Account,
+    channel: "messenger" | "instagram",
+  ): Inbound | undefined {
     const message = asObject(event.message);
     const postback = asObject(event.postback);
     const echo = message.is_echo === true;
@@ -365,14 +408,16 @@ export class MessagingService {
         text = `${text}\n[Location: ${point.lat}, ${point.long}]`.trim();
       } else if (payload.url && (item.type === "image" || item.type === "file"))
         attachments.push({ source: String(payload.url) });
-      else if (!text) text = `[${String(item.type ?? "Attachment")}]`;
+      else if (!text)
+        text = `[${attachmentLabels[String(item.type)] ?? "Attachment"}]`;
     }
+    if (!text && message.is_unsupported) text = "[Message type not supported]";
     if (!text && attachments.length)
       text = attachments.length > 1 ? "[Files]" : "[File]";
     if (!text) return undefined;
     const at = Number(event.timestamp);
     return {
-      channel: "messenger",
+      channel,
       account,
       ref,
       externalId: String(id),
@@ -384,12 +429,15 @@ export class MessagingService {
   }
 
   /** The person's profile name, if Meta will tell us. Never stops a message being saved. */
-  private async messengerName(ref: string, account: Account) {
+  private async profileName(ref: string, account: Account) {
     const profile: Obj = await this.graph(
-      `${ref}?fields=name`,
+      `${encodeURIComponent(ref)}?fields=${account.channel === "instagram" ? "name,username" : "name"}`,
       this.channels.token(account),
     ).catch(() => ({}));
-    return typeof profile.name === "string" ? profile.name : undefined;
+    if (typeof profile.name === "string" && profile.name) return profile.name;
+    return typeof profile.username === "string"
+      ? `@${profile.username}`
+      : undefined;
   }
 
   private async fetchAttachment(item: Inbound, attachment: Attachment) {
@@ -402,7 +450,10 @@ export class MessagingService {
       url = String(info.url ?? "");
       mime = String(info.mime_type ?? mime ?? "");
     }
-    const data = await this.download(url, token);
+    const file = await this.download(url, token);
+    const data = file.data;
+    // Messenger and Instagram only say what a file is when it is fetched.
+    mime ||= file.mime;
     const fromName = attachment.fileName?.split(".").pop()?.toLowerCase();
     const extension =
       fromName && ["pdf", "png", "jpg", "jpeg", "docx"].includes(fromName)
@@ -454,9 +505,9 @@ export class MessagingService {
     }
     const name =
       item.name ??
-      (item.channel === "messenger"
-        ? await this.messengerName(item.ref, item.account)
-        : undefined);
+      (item.channel === "whatsapp"
+        ? undefined
+        : await this.profileName(item.ref, item.account));
 
     const result = await this.db.transaction(async (db) => {
       const place = await this.place(db, item, name);
@@ -616,7 +667,9 @@ export class MessagingService {
     if (!lead) {
       const fullName =
         profileName ??
-        (item.channel === "whatsapp" ? `+${item.ref}` : "Messenger visitor");
+        (item.channel === "whatsapp"
+          ? `+${item.ref}`
+          : `${channelName[item.channel]} visitor`);
       const [contact] = await db
         .insert(contacts)
         .values({
@@ -777,11 +830,38 @@ export class MessagingService {
     );
   }
 
-  private async messengerStatus(event: Obj, account: Account) {
+  /** The sender took a message back: its words are no longer shown. */
+  private async deleted(externalId: string) {
+    if (!externalId) return;
+    await this.db
+      .update(messages)
+      .set({ text: "[Deleted by the sender]" })
+      .where(
+        and(
+          eq(messages.externalId, externalId),
+          eq(messages.author, "visitor"),
+        ),
+      );
+  }
+
+  private async pageStatus(
+    event: Obj,
+    account: Account,
+    channel: "messenger" | "instagram",
+  ) {
     const delivery = asObject(event.delivery);
     for (const id of Array.isArray(delivery.mids) ? delivery.mids : [])
       await this.setDelivery(String(id), "delivered");
-    const watermark = Number(asObject(event.read).watermark);
+    const read = asObject(event.read);
+    let watermark = Number(read.watermark);
+    // Instagram names the message that was read instead of a time.
+    if (!watermark && read.mid) {
+      const [seen] = await this.db
+        .select({ at: messages.at })
+        .from(messages)
+        .where(eq(messages.externalId, String(read.mid)));
+      watermark = seen ? Date.parse(seen.at) : 0;
+    }
     const ref = String(asObject(event.sender).id);
     if (!watermark || !ref) return;
     const [conversation] = await this.db
@@ -789,7 +869,7 @@ export class MessagingService {
       .from(conversations)
       .where(
         and(
-          eq(conversations.channel, "messenger"),
+          eq(conversations.channel, channel),
           eq(conversations.accountId, account.id),
           eq(conversations.externalRef, ref),
         ),
@@ -858,9 +938,9 @@ export class MessagingService {
         "the 24-hour reply window has closed, and message templates are not set up yet, so this reply was not sent.",
         true,
       );
-    if (message.text.length > maxLength[channel])
+    if (tooLong(channel, message.text))
       return fail(
-        `${channelName[channel]} accepts up to ${maxLength[channel]} characters in one message. Split the reply.`,
+        `${channelName[channel]} accepts up to ${maxLength[channel]} ${channel === "instagram" ? "bytes (fewer letters in Bangla)" : "characters"} in one message. Split the reply.`,
       );
     try {
       const token = this.channels.token(account);
@@ -879,7 +959,9 @@ export class MessagingService {
               method: "POST",
               body: JSON.stringify({
                 recipient: { id: conversation.externalRef },
-                messaging_type: "RESPONSE",
+                ...(channel === "messenger"
+                  ? { messaging_type: "RESPONSE" }
+                  : {}),
                 message: { text: message.text },
               }),
             });

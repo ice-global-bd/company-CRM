@@ -17,13 +17,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line-2 pb-3 md:pb-4">
+    <header className="title-panel on-navy mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] px-5 py-4 md:px-6 md:py-5">
       <div className="min-w-0">
-        <h1 className="text-[1.3125rem] font-semibold leading-7 tracking-[-0.015em] md:text-2xl md:leading-8">
+        <h1 className="text-2xl font-bold leading-8 md:text-[1.875rem] md:leading-9">
           {title}
         </h1>
         {subtitle ? (
-          <p className="text-[0.875rem] text-ink-2 max-sm:hidden">{subtitle}</p>
+          <p className="text-[0.9375rem] opacity-90 max-sm:hidden">{subtitle}</p>
         ) : null}
       </div>
       {actions ? (
@@ -49,13 +49,15 @@ export function Card({
   return (
     <section
       className={cn(
-        "min-w-0 rounded-card bg-surface p-4 shadow-card",
+        "surface-card min-w-0 rounded-[1.25rem] bg-surface p-5",
         className,
       )}
     >
       {title || action ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[0.9375rem] font-semibold leading-6">{title}</h2>
+          <h2 className="text-[1.125rem] font-bold leading-6 text-navy">
+            {title}
+          </h2>
           {action}
         </div>
       ) : null}

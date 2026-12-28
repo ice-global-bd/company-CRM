@@ -20780,6 +20780,7 @@
     },
     {
       "id": "AP-302",
+      "externalRef": "ICE-SAMPLE",
       "leadId": "LD-1020",
       "purpose": "Document review",
       "counsellorId": "u-c4",
@@ -21624,6 +21625,16 @@
         "confirmedBy": "Tanvir Ahmed",
         "confirmedAt": "@now-1799m"
       }
+    },
+    {
+      "id": "CV-613",
+      "leadId": "LD-1003",
+      "name": "Tasnim Ferdous",
+      "channel": "instagram",
+      "aiState": "paused",
+      "unread": 1,
+      "needsReply": true,
+      "lastAt": "@now-25m"
     }
   ],
   "messages": [
@@ -22194,6 +22205,13 @@
       "authorName": "Tanvir Ahmed",
       "text": "Confirm intake preference and budget on the call.",
       "at": "@now-1801m"
+    },
+    {
+      "id": "CV-613-1",
+      "conversationId": "CV-613",
+      "author": "visitor",
+      "text": "Hi, I saw your post about studying abroad. When is the next intake?",
+      "at": "@now-25m"
     }
   ],
   "handoffs": [

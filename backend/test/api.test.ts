@@ -484,6 +484,114 @@ describe("documents", () => {
   });
 });
 
+describe("website bookings", () => {
+  const booking = {
+    reference: "ICE-TEST01",
+    status: "pending",
+    updatedAt: "2026-12-11T09:00:00.000Z",
+    createdAt: "2026-12-11T09:00:00.000Z",
+    startsAt: "2027-01-04T05:00:00.000Z",
+    endsAt: "2027-01-04T05:30:00.000Z",
+    timeZone: "Asia/Dhaka",
+    consultant: { id: "web-1", name: "Amina", email: "AMINA@crm.test" },
+    person: {
+      name: "Booking Visitor",
+      phone: "+880 1800 777001",
+      email: "visitor@example.com",
+    },
+    destination: "Germany",
+    studyLevel: "masters",
+    message: "About the next intake",
+    staffNotes: null,
+    consent: { status: "Given", noticeVersion: "privacy-policy" },
+  };
+
+  it("keeps one lead and appointment in step with the website", async () => {
+    const { key } = expect(
+      await post(
+        "/api-clients",
+        { name: "Website booking", scopes: ["booking:write"] },
+        owner,
+      ),
+      201,
+    );
+    const other = expect(
+      await post(
+        "/api-clients",
+        { name: "No booking", scopes: ["lead:create"] },
+        owner,
+      ),
+      201,
+    );
+    const send = (body: typeof booking | object, apiKey = key) => {
+      const data = body as typeof booking;
+      return app.call("PUT", `/integration/bookings/${data.reference}`, {
+        body,
+        headers: {
+          "x-api-key": apiKey,
+          "idempotency-key": `booking-${data.reference}-${data.updatedAt}`,
+        },
+      });
+    };
+    expect(await send(booking, other.key), 403);
+    expect(await send({ ...booking, status: "unknown" }), 400);
+    expect(await send({ ...booking, endsAt: booking.startsAt }), 400);
+
+    const first = expect(await send(booking), 200);
+    assert.equal(first.counsellorMatched, true);
+    assert.deepEqual(expect(await send(booking), 200), first);
+    const lead = expect(await get(`/leads/${first.leadId}`, owner), 200);
+    assert.equal(lead.ownerId, amina.id);
+    assert.equal(lead.source, "web_form");
+    assert.equal(lead.level, "Master's");
+    const made = expect(
+      await get(`/appointments/${first.appointmentId}`, amina),
+      200,
+    );
+    assert.equal(made.status, "Requested");
+    assert.equal(made.minutes, 30);
+    assert.equal(made.externalRef, "ICE-TEST01");
+    assert.match(made.notes, /next intake/);
+
+    const moved = {
+      ...booking,
+      status: "rescheduled",
+      updatedAt: "2026-12-11T10:00:00.000Z",
+      startsAt: "2027-01-05T05:00:00.000Z",
+      endsAt: "2027-01-05T05:30:00.000Z",
+    };
+    assert.equal(
+      expect(await send(moved), 200).appointmentId,
+      first.appointmentId,
+    );
+    // An older copy arriving late does not undo the change.
+    expect(
+      await send({ ...booking, updatedAt: "2026-12-11T09:30:00.000Z" }),
+      409,
+    );
+    const after = expect(
+      await get(`/appointments/${first.appointmentId}`, owner),
+      200,
+    );
+    assert.equal(after.status, "Rescheduled");
+    assert.equal(after.start, moved.startsAt);
+
+    // The same person again: one lead, a second appointment. An unknown
+    // consultant goes to the owner to reassign.
+    const second = expect(
+      await send({
+        ...booking,
+        reference: "ICE-TEST02",
+        consultant: { name: "Nobody", email: "nobody@example.com" },
+      }),
+      200,
+    );
+    assert.equal(second.leadId, first.leadId);
+    assert.notEqual(second.appointmentId, first.appointmentId);
+    assert.equal(second.counsellorMatched, false);
+  });
+});
+
 describe("finance", () => {
   const money = (amount: number) => ({ amount, currency: "BDT" });
 

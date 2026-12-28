@@ -477,7 +477,7 @@ export function Inbox() {
     <>
       <PageHeader
         title="Inbox"
-        subtitle={`Conversations on your WhatsApp numbers, Facebook pages and the website chat. A reply goes out from the number or page the conversation came in on.${isLive ? "" : " Mock only."}`}
+        subtitle={`Conversations on your WhatsApp numbers, Facebook pages, Instagram accounts and the website chat. A reply goes out from the one the conversation came in on.${isLive ? "" : " Mock only."}`}
       />
       <DataState queries={[conversations, messages, sources, tasks, leads]}>
         {(all, msgs, srcs, taskRows, people) => {
@@ -520,6 +520,7 @@ export function Inbox() {
                       ["web_chat", "Website chat"],
                       ["whatsapp", "WhatsApp"],
                       ["messenger", "Messenger"],
+                      ["instagram", "Instagram"],
                     ]}
                     onChange={(v) => setFilter((f) => ({ ...f, channel: v }))}
                   />

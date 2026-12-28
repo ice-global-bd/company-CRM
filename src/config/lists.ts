@@ -84,7 +84,7 @@ export const channelLabels: Record<Channel, string> = {
   web_chat: "Website chat",
   whatsapp: "WhatsApp",
   messenger: "Messenger",
-  instagram: "Instagram (later)",
+  instagram: "Instagram",
   web_form: "Website form",
   manual: "Manual",
   other: "Referral / Other",
@@ -123,6 +123,7 @@ export const contactMethods = [
   "Phone",
   "WhatsApp",
   "Messenger",
+  "Instagram",
   "Email",
   "In person",
 ];

@@ -1,4 +1,5 @@
 import {
+  AtSign,
   type LucideIcon,
   Mail,
   MessageCircle,
@@ -75,7 +76,7 @@ const channelIcons: Record<Channel, [LucideIcon, string]> = {
   web_chat: [MessageSquare, "text-navy"],
   whatsapp: [MessageCircle, "text-whatsapp"],
   messenger: [MessageCircle, "text-messenger"],
-  instagram: [MessageCircle, "text-line-3"],
+  instagram: [AtSign, "text-instagram"],
   web_form: [Mail, "text-navy"],
   manual: [PenLine, "text-ink-2"],
   other: [Share2, "text-ink-2"],

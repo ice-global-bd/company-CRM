@@ -16,6 +16,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from "@nestjs/common";
 import { ApiHeader, ApiProperty, ApiTags } from "@nestjs/swagger";
@@ -55,6 +56,7 @@ import {
   users,
 } from "../database/schema.js";
 import { ApiCaller, Client, Scope } from "./api-key.guard.js";
+import { applyBooking, BookingDto } from "./bookings.js";
 
 const websiteChannels = [
   "web_chat",
@@ -440,6 +442,52 @@ export class InboundController {
         await this.activity(db, body.leadId, client, "Asked for a person");
       await this.alert(db, "New handoff waiting", "/inbox/handoffs");
       return { leadId: body.leadId, body: { handoffId: row!.id, status: "New" } };
+    });
+  }
+
+  /** A website consultation booking: sent when it is made and after every change. */
+  @Scope("booking:write")
+  @Idempotent()
+  @Put("bookings/:reference")
+  booking(
+    @ApiCaller() client: Client,
+    @Param("reference") reference: string,
+    @Body() body: BookingDto,
+    @Headers("idempotency-key") key?: string,
+  ) {
+    if (reference !== body.reference)
+      throw new BadRequestException("The reference in the address differs.");
+    return this.once(client, "booking", key, body, "web_form", async (db) => {
+      const done = await applyBooking(db, body);
+      const { leadId, appointment, change } = done;
+      if (change !== "none") {
+        const title =
+          change === "booked"
+            ? "New website booking"
+            : "Website booking changed";
+        await this.activity(
+          db,
+          leadId,
+          client,
+          `${title}: ${body.reference} (${appointment.status})`,
+        );
+        // An unmatched consultant means the owner and operations must reassign.
+        await this.alert(
+          db,
+          title,
+          "/appointments",
+          done.counsellorMatched ? appointment.counsellorId : null,
+        );
+      }
+      return {
+        leadId,
+        body: {
+          reference: body.reference,
+          leadId,
+          appointmentId: appointment.id,
+          counsellorMatched: done.counsellorMatched,
+        },
+      };
     });
   }
 

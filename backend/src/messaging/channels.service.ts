@@ -1,6 +1,6 @@
 /**
- * The company's WhatsApp numbers and Facebook pages, each with its own access
- * key and its own staff. Keys are encrypted with ENCRYPTION_KEY and never leave
+ * The company's WhatsApp numbers, Facebook pages and Instagram accounts, each
+ * with its own access key and its own staff. Keys are encrypted with ENCRYPTION_KEY and never leave
  * the server.
  */
 import {
@@ -17,7 +17,14 @@ import { ENV, Env } from "../config/env.js";
 import { DB, Db, Executor } from "../database/db.js";
 import { channelAccounts, settings, users } from "../database/schema.js";
 
-export type ChannelKind = "whatsapp" | "messenger";
+export const channelKinds = ["whatsapp", "messenger", "instagram"] as const;
+export type ChannelKind = (typeof channelKinds)[number];
+
+const kindName: Record<ChannelKind, string> = {
+  whatsapp: "WhatsApp number",
+  messenger: "Facebook page",
+  instagram: "Instagram account",
+};
 export type Account = typeof channelAccounts.$inferSelect;
 
 /** Settings key for the Meta app values entered on the Configuration page. */
@@ -224,9 +231,7 @@ export class ChannelsService {
       );
     if (taken)
       throw new BadRequestException(
-        input.channel === "whatsapp"
-          ? "This WhatsApp number is already added."
-          : "This Facebook page is already added.",
+        `This ${kindName[input.channel]} is already added.`,
       );
     return this.db.transaction(async (db) => {
       const memberIds = await this.checkMembers(db, input.memberIds ?? []);
@@ -246,7 +251,7 @@ export class ChannelsService {
         .returning();
       await this.audit.record(db, {
         actor: user.name,
-        action: `Added ${input.channel === "whatsapp" ? "a WhatsApp number" : "a Facebook page"}: ${row!.name}`,
+        action: `Added ${kindName[input.channel]}: ${row!.name}`,
         object: `channels/${row!.id}`,
         module: "integrations",
         sensitive: true,

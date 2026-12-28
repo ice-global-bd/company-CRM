@@ -81,7 +81,10 @@
 - `CrmDocument` belongs to a person and, once a client, to a case and optionally a requirement. Replacing adds a version; nothing is overwritten.
 - Reminders are derived on screen (`features/clients/model.ts`). A server must own them later, with the document access log.
 
-## WhatsApp numbers and Facebook pages
+## WhatsApp numbers, Facebook pages and Instagram accounts
+
+- Instagram direct messages use the Messenger Platform (webhook object `instagram`, the linked
+  Page's access token), so they share the Meta app, webhook, accounts table and staff rules.
 
 - Each number or page is a row in `channel_accounts` with its own access key (encrypted with
   `ENCRYPTION_KEY`, never returned) and `member_ids`. Conversations carry `account_id`.

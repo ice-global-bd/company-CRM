@@ -40,6 +40,7 @@ const scopes: [string, string][] = [
   ["followup:request", "follow-up request"],
   ["handoff:create", "handoff"],
   ["availability:read", "availability"],
+  ["booking:write", "send website bookings"],
 ];
 const scopeName = (id: string) => scopes.find(([s]) => s === id)?.[1] ?? id;
 
@@ -355,8 +356,9 @@ export function Integrations() {
             </LinkButton>
           }
         >
-          WhatsApp numbers and Facebook pages, their keys and who uses each, are
-          set up under <b>Configuration → WhatsApp &amp; Messenger</b>.
+          WhatsApp numbers, Facebook pages and Instagram accounts, their keys
+          and who uses each, are set up under{" "}
+          <b>Configuration → Messaging channels</b>.
         </Notice>
       </div>
       {full ? (
@@ -482,13 +484,16 @@ export function Integrations() {
                         <Card title="By channel">
                           <BarList
                             label="Conversations by channel"
-                            data={["web_chat", "whatsapp", "messenger"].map(
-                              (c) => ({
-                                label: channelLabels[c as "web_chat"],
-                                value: convs.filter((x) => x.channel === c)
-                                  .length,
-                              }),
-                            )}
+                            data={[
+                              "web_chat",
+                              "whatsapp",
+                              "messenger",
+                              "instagram",
+                            ].map((c) => ({
+                              label: channelLabels[c as "web_chat"],
+                              value: convs.filter((x) => x.channel === c)
+                                .length,
+                            }))}
                           />
                         </Card>
                         <Card title="By language">
