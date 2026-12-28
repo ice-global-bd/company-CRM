@@ -376,6 +376,9 @@ export function mockActions(data: Resources): CrmActions {
       await data.users.create({ ...input, mfa: false, status: "Invited" });
       return {};
     },
+    async setPhoto(userId, photo) {
+      await data.users.update(userId, { photo: photo ?? undefined });
+    },
     async changeAccess(user, patch, reason) {
       const before = JSON.stringify({
         role: user.role,

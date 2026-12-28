@@ -441,6 +441,8 @@ export interface User {
   lastLogin?: string;
   approvedBy?: string;
   reviewDue?: boolean;
+  /** A small square picture as a data URL. */
+  photo?: string;
 }
 
 export interface AuditEvent {

@@ -48,6 +48,36 @@ async function newLead(who: Staff, extra: object = {}) {
   );
 }
 
+describe("staff photo", () => {
+  const png = `data:image/png;base64,${Buffer.from("89504e470d0a1a0a00", "hex").toString("base64")}`;
+  const photoOf = async (id: string) =>
+    expect(await get("/users?pageSize=100", babul), 200).items.find(
+      (u: { id: string }) => u.id === id,
+    ).photo;
+
+  it("changes only the person's own photo, and colleagues see it", async () => {
+    expect(await post("/auth/photo", { photo: png }, amina), 204);
+    assert.equal(await photoOf(amina.id), png);
+    assert.equal(await photoOf(babul.id), undefined);
+    expect(await post("/auth/photo", { photo: null }, amina), 204);
+    assert.equal(await photoOf(amina.id), undefined);
+  });
+
+  it("refuses other content, other types, large files and strangers", async () => {
+    const text = Buffer.from("<svg onload=x>").toString("base64");
+    for (const photo of [
+      `data:image/png;base64,${text}`,
+      `data:image/svg+xml;base64,${text}`,
+      "https://example.com/a.png",
+      "",
+      `${png.replace(/=+$/, "")}${"A".repeat(80_000)}`,
+    ])
+      expect(await post("/auth/photo", { photo }, amina), 400);
+    expect(await post("/auth/photo", {}, amina), 400);
+    expect(await post("/auth/photo", { photo: png }), 401);
+  });
+});
+
 describe("sign-in and permissions", () => {
   it("answers health without signing in, and nothing else", async () => {
     expect(await get("/health"), 200);

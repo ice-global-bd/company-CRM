@@ -95,6 +95,7 @@ export const guideTopics: GuideTopic[] = [
     who: [],
     summary: "Open the menu under your name at the top right, then Profile.",
     steps: [
+      "Click Add photo to show your picture to colleagues. Use a JPG or PNG; the middle of the picture is used.",
       "Change your password there.",
       "Switch on the second code: scan the picture with an authenticator app, then type the six-digit code.",
       "Active sessions shows where you are signed in. If a phone or laptop is lost, tell an administrator straight away.",

@@ -39,6 +39,8 @@
 - Field names and list/page shapes follow `src/data/types` and `src/data/adapter`.
 - Authorisation is enforced on the server by module, action and record scope (`backend/src/access`).
 - Plain PostgreSQL with SQL migrations; files in Supabase Storage or on disk.
+- Staff photos are the exception: a 256px JPG made in the browser, kept as a data URL in `users.photo` and set
+  only by its owner (`POST /auth/photo`, 80,000 characters at most).
 - Config lists exist in both apps (`src/config`, `backend/src/config`); change them together.
 - Layout, routes, rules and gaps: `backend/README.md`.
 

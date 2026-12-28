@@ -81,7 +81,7 @@ export function StaffProfile({ id }: { id: string }) {
             />
             <Card title="Profile" action={<StatusBadge status={u.status} />}>
               <div className="flex flex-wrap gap-4">
-                <Avatar name={u.name} size="lg" />
+                <Avatar name={u.name} photo={u.photo} size="lg" />
                 <div className="min-w-0 flex-1">
                   <DetailList
                     items={[

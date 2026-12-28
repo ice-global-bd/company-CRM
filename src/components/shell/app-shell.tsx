@@ -420,7 +420,10 @@ function TopBar() {
               className="flex min-h-11 cursor-pointer items-center gap-2"
               aria-label={`Account menu for ${name}`}
             >
-              <Avatar name={name || roleLabels[role]} />
+              <Avatar
+                name={name || roleLabels[role]}
+                photo={users.find((u) => u.id === me)?.photo}
+              />
               <span className="text-left leading-4 max-xl:hidden">
                 <span className="block text-xs font-semibold">
                   {name}

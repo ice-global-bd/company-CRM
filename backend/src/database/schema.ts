@@ -56,6 +56,8 @@ export const users = pgTable(
     lastLogin: time("last_login"),
     approvedBy: text("approved_by"),
     reviewDue: boolean("review_due").notNull().default(false),
+    /** A small square picture as a data URL, made by the browser. */
+    photo: text("photo"),
     passwordHash: text("password_hash"),
     mfaSecret: text("mfa_secret"),
     mfaLastStep: integer("mfa_last_step"),

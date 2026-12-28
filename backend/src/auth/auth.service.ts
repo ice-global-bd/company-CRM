@@ -304,6 +304,29 @@ export class AuthService {
     });
   }
 
+  /** Only ever the signed-in person's own photo. Judged by content, not by its label. */
+  async setPhoto(principal: Principal, photo: string | null) {
+    const data = photo?.match(
+      /^data:image\/(?:jpeg|png);base64,([A-Za-z0-9+/]+={0,2})$/,
+    )?.[1];
+    const start = data && Buffer.from(data, "base64").toString("hex", 0, 8);
+    if (
+      photo !== null &&
+      !(start?.startsWith("ffd8ff") || start === "89504e470d0a1a0a")
+    )
+      throw new BadRequestException("Choose a JPG or PNG photo.");
+    await this.db
+      .update(users)
+      .set({ photo })
+      .where(eq(users.id, principal.id));
+    await this.audit.record(this.db, {
+      actor: principal.name,
+      action: photo ? "Changed own photo" : "Removed own photo",
+      object: `users/${principal.id}`,
+      module: "team",
+    });
+  }
+
   /** Sets a password from a one-time link: a new invitation or a reset. */
   async acceptInvite(token: string, password: string) {
     const [user] = await this.db

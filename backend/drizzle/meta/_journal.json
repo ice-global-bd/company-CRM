@@ -43,6 +43,13 @@
       "when": 1796995438127,
       "tag": "0005_website_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798461223268,
+      "tag": "0006_staff_photo",
+      "breakpoints": true
     }
   ]
 }

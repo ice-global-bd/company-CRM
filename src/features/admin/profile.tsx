@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ThemeChoice } from "@/components/shell/theme";
-import { Avatar, Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button, LinkButton } from "@/components/ui/button";
 import {
   Card,
@@ -24,6 +24,7 @@ import {
   usePreferences,
 } from "@/data/preferences";
 import { PasswordAndSecondFactor, SignOutCard } from "./account-security";
+import { ProfilePhoto } from "./profile-photo";
 
 export function Profile() {
   const users = useList("users");
@@ -43,9 +44,7 @@ export function Profile() {
           return (
             <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
               <Card title="Details" action={<StatusBadge status={u.status} />}>
-                <div className="mb-3">
-                  <Avatar name={u.name} size="lg" />
-                </div>
+                <ProfilePhoto user={u} />
                 <DetailList
                   columns={1}
                   items={[

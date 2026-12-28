@@ -117,9 +117,11 @@ export function ChannelLabel({
 
 export function Avatar({
   name,
+  photo,
   size = "md",
 }: {
   name: string;
+  photo?: string;
   size?: "sm" | "md" | "lg";
 }) {
   const box = {
@@ -132,12 +134,13 @@ export function Avatar({
       role="img"
       aria-label={name}
       title={name}
+      style={photo ? { backgroundImage: `url("${photo}")` } : undefined}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-pale font-semibold text-navy",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-pale bg-cover bg-center font-semibold text-navy",
         box,
       )}
     >
-      {initials(name)}
+      {photo ? null : initials(name)}
     </span>
   );
 }

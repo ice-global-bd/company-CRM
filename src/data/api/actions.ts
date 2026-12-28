@@ -140,6 +140,7 @@ export function apiActions(data: Resources): CrmActions {
         method: "PATCH",
         body: { ...patch, reason },
       }),
+    setPhoto: (_, photo) => post("/auth/photo", { photo }),
     async resetAccess(user, reason) {
       const result = await post<{ inviteToken: string }>(
         `/users/${user.id}/reset-access`,

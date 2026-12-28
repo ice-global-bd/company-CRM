@@ -130,6 +130,8 @@ export interface CrmActions {
     patch: Partial<Pick<User, "role" | "scope" | "status" | "reviewDue">>,
     reason: string,
   ): Promise<void>;
+  /** The signed-in person's own photo. Null removes it. */
+  setPhoto(userId: string, photo: string | null): Promise<void>;
   resetAccess(user: User, reason: string): Promise<Link>;
 
   createApiClient(name: string, scopes: string[]): Promise<{ key: string }>;

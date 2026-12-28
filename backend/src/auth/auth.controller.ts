@@ -8,7 +8,13 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiProperty, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { IsString, Length, Matches } from "class-validator";
+import {
+  IsString,
+  Length,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from "class-validator";
 import { AuthService } from "./auth.service.js";
 import { CurrentUser, Public, Require } from "./decorators.js";
 import type { Principal } from "./principal.js";
@@ -30,6 +36,14 @@ class RefreshDto {
 class PasswordDto {
   @ApiProperty() @IsString() @Length(1, 200) currentPassword!: string;
   @ApiProperty({ minLength: 12 }) @IsString() @Length(12, 200) newPassword!: string;
+}
+class PhotoDto {
+  /** A square JPG or PNG as a data URL. Null removes the photo. */
+  @ApiProperty({ type: String, nullable: true })
+  @ValidateIf((o: PhotoDto) => o.photo !== null)
+  @IsString()
+  @MaxLength(80_000)
+  photo!: string | null;
 }
 class InviteDto {
   @ApiProperty() @IsString() @Length(10, 200) token!: string;
@@ -104,6 +118,13 @@ export class AuthController {
       body.currentPassword,
       body.newPassword,
     );
+  }
+
+  @Require("self", "update")
+  @Post("photo")
+  @HttpCode(204)
+  photo(@CurrentUser() user: Principal, @Body() body: PhotoDto) {
+    return this.auth.setPhoto(user, body.photo);
   }
 
   @Require("self", "update")

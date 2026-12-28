@@ -456,7 +456,7 @@ export function LeadSummary({
   const notes = useList("notes");
   const conversations = useList("conversations");
   const appointments = useList("appointments");
-  const { nameOf, counsellors } = useStaff();
+  const { users, nameOf, counsellors } = useStaff();
   const { move, assign, dialog } = useStageChange();
   const [open, setOpen] = useState<
     "task" | "book" | "note" | "edit" | "counselling" | "convert" | null
@@ -603,7 +603,11 @@ export function LeadSummary({
         }
       >
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Avatar name={nameOf(lead.ownerId)} size="sm" />
+          <Avatar
+            name={nameOf(lead.ownerId)}
+            photo={users.find((u) => u.id === lead.ownerId)?.photo}
+            size="sm"
+          />
           <label className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             Assigned to
             <select
