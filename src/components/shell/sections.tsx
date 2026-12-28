@@ -88,9 +88,9 @@ export function SectionTabs({ badges }: { badges: Badges }) {
     <nav
       aria-label={current.label}
       data-no-slide
-      className="-mx-3.5 mb-4 overflow-x-auto border-b border-line [scrollbar-width:none] px-3.5 md:-mx-5 md:px-5 xl:-mx-8 xl:px-8"
+      className="mb-4"
     >
-      <ul className="flex min-w-max gap-1">
+      <ul className="pill-tabs no-scrollbar">
         {current.items.map((item) => {
           const active = item.href === selected?.href;
           const count = item.badge ? badges[item.badge] : 0;
@@ -99,12 +99,7 @@ export function SectionTabs({ badges }: { badges: Badges }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "-mb-px flex min-h-11 items-center gap-2 border-b-[3px] px-3 font-semibold",
-                  active
-                    ? "border-gold text-ink"
-                    : "border-transparent text-ink-2 hover:border-line-2 hover:text-ink",
-                )}
+                className="pill-tab flex items-center gap-2"
               >
                 <item.icon className="size-4 shrink-0" aria-hidden />
                 {tabLabels[item.href] ?? item.label}

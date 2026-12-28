@@ -1,7 +1,8 @@
 "use client";
+import { TriangleAlert, Wallet } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import { ChannelLabel, StatusBadge } from "@/components/ui/badge";
+import { Avatar, ChannelLabel, StatusBadge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import {
   Card,
@@ -419,7 +420,8 @@ export function Overview() {
                     key={l.id}
                     className="flex items-center justify-between gap-2 py-2"
                   >
-                    <span className="min-w-0 truncate">
+                    <Avatar name={l.fullName} />
+                    <span className="min-w-0 flex-1 truncate">
                       Unassigned lead: {l.fullName}
                     </span>
                     <LinkButton href={`/leads/${l.id}`} size="sm">
@@ -435,7 +437,10 @@ export function Overview() {
                           key={f.id}
                           className="flex items-center justify-between gap-2 py-2"
                         >
-                          <span>Failed integration: {f.reason}</span>
+                          <AttentionIcon icon={TriangleAlert} tone="danger" />
+                          <span className="min-w-0 flex-1">
+                            Failed integration: {f.reason}
+                          </span>
                           <LinkButton href="/integrations" size="sm">
                             Review
                           </LinkButton>
@@ -450,7 +455,10 @@ export function Overview() {
                           key={e.id}
                           className="flex items-center justify-between gap-2 py-2"
                         >
-                          <span>Spending to approve: {e.vendor}</span>
+                          <AttentionIcon icon={Wallet} tone="warning" />
+                          <span className="min-w-0 flex-1">
+                            Spending to approve: {e.vendor}
+                          </span>
                           <LinkButton href="/finance/expenses" size="sm">
                             Open
                           </LinkButton>
@@ -483,7 +491,8 @@ export function Overview() {
                       key={a.id}
                       className="flex flex-wrap items-center justify-between gap-2 py-2"
                     >
-                      <span className="min-w-0">
+                      <Avatar name={leadName(allLeads, a.leadId)} />
+                      <span className="min-w-0 flex-1">
                         <span className="font-semibold">
                           {heading.startsWith("Upcoming")
                             ? `${dayKey(a.start)} · `
@@ -826,5 +835,22 @@ export function Overview() {
         }}
       </DataState>
     </>
+  );
+}
+
+/** The round icon beside a line that is not about a person. */
+function AttentionIcon({
+  icon: Icon,
+  tone,
+}: {
+  icon: typeof Wallet;
+  tone: "danger" | "warning";
+}) {
+  return (
+    <span
+      className={`flex size-9 shrink-0 items-center justify-center rounded-full ${tone === "danger" ? "bg-danger-bg text-danger" : "bg-warning-bg text-warning"}`}
+    >
+      <Icon className="size-4" aria-hidden />
+    </span>
   );
 }

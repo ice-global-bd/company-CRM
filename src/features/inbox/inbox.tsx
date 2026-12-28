@@ -1,9 +1,17 @@
 "use client";
-import { ArrowLeft, PanelRight, Paperclip, RotateCw, Send } from "lucide-react";
+import {
+  ArrowLeft,
+  MessagesSquare,
+  PanelRight,
+  Paperclip,
+  RotateCw,
+  Send,
+} from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
+  Avatar,
   Badge,
   ChannelLabel,
   ConsentBadge,
@@ -580,10 +588,12 @@ export function Inbox() {
                             save.mutate({ id: c.id, patch: { unread: 0 } });
                         }}
                         className={cn(
-                          "w-full cursor-pointer p-3 text-left hover:bg-pale",
+                          "flex w-full cursor-pointer gap-3 p-3 text-left hover:bg-pale",
                           c.id === openId && "bg-pale",
                         )}
                       >
+                        <Avatar name={c.name} size="sm" />
+                        <span className="block min-w-0 flex-1">
                         <span className="flex items-center gap-2">
                           {c.unread ? (
                             <span className="size-2 rounded-full bg-red">
@@ -614,6 +624,7 @@ export function Inbox() {
                               )
                               .sort((a, b) => b.at.localeCompare(a.at))[0]?.text
                           }
+                        </span>
                         </span>
                       </button>
                     </li>
@@ -646,9 +657,12 @@ export function Inbox() {
                     onContext={() => setSheet(true)}
                   />
                 ) : (
-                  <p className="m-auto p-6 text-ink-2">
-                    Select a conversation.
-                  </p>
+                  <div className="m-auto flex flex-col items-center gap-3 p-6 text-ink-2">
+                    <span className="flex size-16 items-center justify-center rounded-full bg-pale text-navy">
+                      <MessagesSquare className="size-7" aria-hidden />
+                    </span>
+                    <p>Select a conversation.</p>
+                  </div>
                 )}
               </div>
               <aside

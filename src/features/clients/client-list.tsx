@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Avatar, Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, PageHeader, StatCard, StatGrid } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
@@ -243,22 +243,23 @@ export function ClientList() {
                     {attention.map((v) => (
                       <li
                         key={v.id}
-                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2"
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2"
                       >
+                        <Avatar name={v.client.fullName} />
                         <Link
                           href={`/clients/${v.id}`}
                           className="font-semibold text-navy hover:underline"
                         >
                           {v.client.fullName}
                         </Link>
-                        <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-x-3 text-[0.875rem]">
+                        <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-2 text-[0.8125rem]">
                           {v.alerts.slice(0, 3).map((a) => (
                             <span
                               key={a.text}
                               className={
                                 a.urgent
-                                  ? "font-semibold text-danger"
-                                  : "text-warning"
+                                  ? "rounded-full bg-danger-bg px-2.5 py-0.5 font-semibold text-danger"
+                                  : "rounded-full bg-warning-bg px-2.5 py-0.5 text-warning"
                               }
                             >
                               {a.text}

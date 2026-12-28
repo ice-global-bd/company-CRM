@@ -122,3 +122,6 @@ cards carry no coloured side stripes; text is never below 13 px.
 
 **Status pills (28 December 2026):** solid red = a problem, solid amber = waiting for someone, green outline = finished,
 blue outline = in progress, grey = idle. New status wording must be added to `config/status.ts`, or it shows grey.
+
+**Modern pass (28 December 2026):** figure tiles are separate cards with the first one navy (`StatGrid`); tabs are
+pill switches (`.pill-tabs`); lists of people show an `Avatar`.

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Avatar } from "@/components/ui/badge";
 import { Card, Notice } from "@/components/ui/card";
 import { DataState, EmptyState } from "@/components/ui/states";
 import { useClientViews } from "@/features/clients/model";
@@ -27,27 +28,30 @@ export function ClientReminders() {
             <Card title={`${due.length} clients need something`}>
               <ul className="divide-y divide-line">
                 {due.map((v) => (
-                  <li key={v.client.id} className="py-2">
+                  <li key={v.client.id} className="flex gap-3 py-3">
+                    <Avatar name={v.client.fullName} />
+                    <div className="min-w-0 flex-1">
                     <Link
                       href={`/clients/${v.client.id}`}
                       className="font-semibold text-navy hover:underline"
                     >
                       {v.client.fullName}
                     </Link>
-                    <ul className="text-[0.875rem]">
+                    <ul className="mt-1 flex flex-wrap gap-2 text-[0.8125rem]">
                       {v.alerts.map((a) => (
                         <li
                           key={a.text}
                           className={
                             a.urgent
-                              ? "font-semibold text-danger"
-                              : "text-warning"
+                              ? "rounded-full bg-danger-bg px-2.5 py-0.5 font-semibold text-danger"
+                              : "rounded-full bg-warning-bg px-2.5 py-0.5 text-warning"
                           }
                         >
                           {a.text}
                         </li>
                       ))}
                     </ul>
+                    </div>
                   </li>
                 ))}
               </ul>

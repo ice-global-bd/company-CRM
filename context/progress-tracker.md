@@ -221,3 +221,4 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 - The website project at `Documents/ice-global-site` is read only.
 - [x] Reports page reworked (28 December 2026): line, donut, pie, dial, pipeline and bar charts, animated; plain SVG.
 - [x] Money overview reworked (28 December 2026): headline cards, money in/out columns, "where the money went" steps, dial, donut and pie.
+- [x] Modern pass on the other pages (28 December 2026): separate figure tiles, pill tabs, quieter tables, avatars in lists, ring for the day's work, inbox list and empty state.

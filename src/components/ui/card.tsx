@@ -110,11 +110,12 @@ export function StatCard({
       {hint ? <span className="block text-[0.8125rem] text-ink-2">{hint}</span> : null}
     </>
   );
-  // Neighbouring edges overlap into single dividing lines.
-  const box =
-    "block min-w-0 bg-surface px-4 py-3 shadow-[0_0_0_1px_var(--card-edge)]";
+  const box = "stat-tile rise block min-w-0 rounded-[1.25rem] p-4";
   return href ? (
-    <Link href={href} className={cn(box, "pressable hover:bg-pale")}>
+    <Link
+      href={href}
+      className={cn(box, "pressable transition-transform hover:-translate-y-0.5")}
+    >
       {body}
     </Link>
   ) : (
@@ -122,9 +123,9 @@ export function StatCard({
   );
 }
 
-/** Figures share one ruled panel, like a summary line, not separate tiles. */
+/** A row of figure tiles; the first is filled navy. */
 export const StatGrid = ({ children }: { children: ReactNode }) => (
-  <div className="surface-card grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] bg-surface md:grid-cols-4">
+  <div className="stat-grid grid grid-cols-2 gap-3 md:grid-cols-4">
     {children}
   </div>
 );
@@ -224,12 +225,12 @@ export function Tabs({
       defaultValue={value ? undefined : (initial ?? items[0]?.id)}
       className="min-w-0"
     >
-      <RadixTabs.List className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line-2">
+      <RadixTabs.List className="pill-tabs no-scrollbar">
         {items.map((t) => (
           <RadixTabs.Trigger
             key={t.id}
             value={t.id}
-            className="min-h-11 shrink-0 cursor-pointer border-b-[3px] border-transparent px-3 text-[0.875rem] font-semibold text-ink-2 data-[state=active]:border-gold data-[state=active]:text-ink"
+            className="pill-tab"
           >
             {t.label}
           </RadixTabs.Trigger>
