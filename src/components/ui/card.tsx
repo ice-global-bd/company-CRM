@@ -54,7 +54,7 @@ export function Card({
       )}
     >
       {title || action ? (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-2">
           <h2 className="text-[1.125rem] font-bold leading-6 text-navy">
             {title}
           </h2>

@@ -76,6 +76,10 @@ Last updated: 5 December 2026.
   replace key; Meta app secret and verify token can be entered there. Counsellors see and answer
   only their numbers' conversations. Migration `0004_channel_accounts.sql`; the per-number server
   settings `WHATSAPP_*` and `MESSENGER_*` are gone. 5 new server tests (53 in all).
+- [x] Progress feedback (28 December 2026, waiting for the owner's check): "Today's work" card on the
+  Overview (tasks done today of those done plus still due, animated bar, short message), progress
+  bars fill in, a pop on success ticks, toasts slide in, "Done. Nice work!" when a task is finished.
+  No points, streaks, leaderboards or sound on purpose. Reduced-motion setting turns motion off.
 - [x] ICE Global theme applied (28 December 2026, waiting for the owner's check): Albert Sans,
   light-blue page, floating frosted top bar, navy page-title panels, white cards with soft shadow,
   12px buttons and fields, gold main action. Sidebar, dark theme, overdue red and Bangla font kept.

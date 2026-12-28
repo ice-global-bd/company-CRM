@@ -26,6 +26,7 @@ import { useCurrentUserId, usePreferences } from "@/data/preferences";
 import type { Lead } from "@/data/types";
 import { leadName, useScopedLeads, useStaff } from "@/features/shared/lookups";
 import { dayKey, formatMoney, formatTime } from "@/lib/format";
+import { DayProgress } from "./day-progress";
 import { TransactionsTable } from "./owner-panels";
 
 /** Less-used figures, folded away until asked for. */
@@ -96,6 +97,7 @@ export function Overview() {
           />
         }
       />
+      <DayProgress />
       <DataState
         queries={[
           leads,

@@ -99,7 +99,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
           className="mt-1 h-2.5 overflow-hidden rounded-full bg-neutral-bg"
         >
           <span
-            className="block h-full rounded-full bg-success transition-all"
+            className="bar-grow block h-full rounded-full bg-success"
             style={{ width: `${total ? ((done + 0.5) / total) * 100 : 0}%` }}
           />
         </div>

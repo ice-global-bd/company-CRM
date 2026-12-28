@@ -215,7 +215,7 @@ export function CompleteTaskDialog({
                   completedAt: done ? new Date().toISOString() : undefined,
                 },
               }),
-              "Result recorded",
+              done ? "Done. Nice work!" : "Result recorded",
             );
             if (v.nextAt) {
               await withToast(

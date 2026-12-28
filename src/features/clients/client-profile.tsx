@@ -161,7 +161,7 @@ function Stages({
             key={s}
             aria-current={i === current ? "step" : undefined}
             className={cn(
-              "min-w-0 flex-1 border-l-4 py-1 pl-2 text-[0.8125rem] md:border-l-0 md:border-t-4 md:pl-0 md:pt-1.5",
+              "min-w-0 flex-1 border-l-4 py-1 pl-2 text-[0.8125rem] transition-colors duration-500 md:border-l-0 md:border-t-4 md:pl-0 md:pt-1.5",
               i < current
                 ? "border-success text-ink-2"
                 : i === current

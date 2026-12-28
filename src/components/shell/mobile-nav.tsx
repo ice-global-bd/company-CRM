@@ -24,6 +24,7 @@ import {
   useSections,
 } from "./sections";
 import { TextSizeSlider } from "./text-size";
+import { useScrollHidden } from "./use-scroll-hidden";
 import { ThemeChoice } from "./theme";
 import { useInstall } from "./use-install";
 
@@ -193,6 +194,7 @@ export function BottomTabs({ badges }: { badges: Badges }) {
   const path = usePathname();
   const { main } = useSections(badges);
   const [more, setMore] = useState(false);
+  const hidden = useScrollHidden();
   const tabs = tabOrder
     .map((label) => main.find((s) => s.label === label))
     .filter((s): s is ShownSection => !!s)
@@ -209,9 +211,12 @@ export function BottomTabs({ badges }: { badges: Badges }) {
     <>
       <nav
         aria-label="Quick"
-        className="app-chrome fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className={cn(
+          "app-chrome glass-bar fixed inset-x-3.5 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-full transition-transform duration-300 focus-within:translate-y-0 lg:hidden",
+          hidden && "translate-y-[calc(100%+1.5rem)]",
+        )}
       >
-        <div className="mx-auto flex max-w-3xl px-[env(safe-area-inset-left)] py-1">
+        <div className="flex px-2 py-1">
           {tabs.map((item, index) => {
             const active = sectionActive(path, item);
             return (

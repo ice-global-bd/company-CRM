@@ -19,7 +19,8 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "min-h-8 px-3 text-[0.8125rem] pointer-coarse:min-h-11",
+  // A common minimum width keeps a column of row buttons (Open, Assign, Review) the same size.
+  sm: "min-h-8 min-w-[4.5rem] px-3 text-[0.8125rem] pointer-coarse:min-h-11",
   md: "min-h-11 px-5 text-[0.9375rem]",
   lg: "min-h-12 px-6 text-base",
 };

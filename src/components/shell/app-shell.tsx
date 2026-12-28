@@ -54,6 +54,7 @@ import {
   useSections,
 } from "./sections";
 import { TextSizeButton } from "./text-size";
+import { useScrollHidden } from "./use-scroll-hidden";
 import { ThemeButton } from "./theme";
 
 function useNavBadges(): Partial<Record<BadgeKey, number>> {
@@ -282,6 +283,7 @@ function OfflineBanner() {
 type Creating = "lead" | "task" | "appointment" | "invoice" | null;
 
 function TopBar() {
+  const hidden = useScrollHidden();
   const router = useRouter();
   const { role } = usePreferences();
   const me = useCurrentUserId();
@@ -324,7 +326,13 @@ function TopBar() {
   const name = users.length ? nameOf(me) : "";
 
   return (
-    <header className="app-chrome glass-bar sticky top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-3.5 mt-[max(0.75rem,env(safe-area-inset-top))] flex h-14 items-center gap-1 rounded-full px-3 md:mx-5 md:gap-2 md:px-5 lg:h-[4.5rem] xl:mx-8">
+    <header
+      className={cn(
+        "app-chrome glass-bar sticky top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-3.5 mt-[max(0.75rem,env(safe-area-inset-top))] flex h-14 items-center gap-1 rounded-full px-3 transition-transform duration-300 focus-within:translate-y-0 md:mx-5 md:gap-2 md:px-5 lg:h-[4.5rem] xl:mx-8",
+        // Only below the desktop layout, where the page is scrolled like an app.
+        hidden && "max-lg:-translate-y-[calc(100%+1.5rem)]",
+      )}
+    >
       <HeaderLead />
       <button
         type="button"

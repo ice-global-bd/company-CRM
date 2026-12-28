@@ -38,7 +38,7 @@ export function DocumentProgress({
         className="h-2 flex-1 overflow-hidden rounded-full bg-neutral-bg"
       >
         <span
-          className="block h-full bg-success"
+          className="bar-grow block h-full bg-success"
           style={{ width: `${required ? (approved / required) * 100 : 0}%` }}
         />
       </span>
