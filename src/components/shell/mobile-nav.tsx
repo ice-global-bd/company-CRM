@@ -211,8 +211,9 @@ export function BottomTabs({ badges }: { badges: Badges }) {
     <>
       <nav
         aria-label="Quick"
+        data-main-nav
         className={cn(
-          "app-chrome glass-bar fixed inset-x-3.5 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-full transition-transform duration-300 focus-within:translate-y-0 lg:hidden",
+          "app-chrome slide-bottom-bar glass-bar fixed inset-x-3.5 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-full transition-transform duration-300 focus-within:translate-y-0 lg:hidden",
           hidden && "translate-y-[calc(100%+1.5rem)]",
         )}
       >

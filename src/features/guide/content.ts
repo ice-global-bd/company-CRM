@@ -595,6 +595,27 @@ export const guideTopics: GuideTopic[] = [
     ],
   },
   {
+    id: "ai-replies",
+    group: "Connecting outside services",
+    title: "AI replies when the office is closed",
+    who: admins,
+    summary: "The AI answers customers at night; a person can take over at any time.",
+    steps: [
+      "Open Configuration, AI replies. Choose the provider (Claude or Gemini), paste the API key and switch the AI on. Save. The key is checked at once.",
+      "Check the office days and hours. With 'Only when the office is closed' the AI never answers during the day, so it costs nothing then.",
+      "Set the limits: most AI answers per conversation per day, and in total per day. These cap the cost.",
+      "Write the office-closed message. It is the free fixed reply used when the AI cannot answer.",
+      "In the Inbox, a conversation shows whether the AI or a person is answering.",
+    ],
+    notes: [
+      "When any person replies, from the Inbox or from the Facebook or Instagram app, the AI stops in that conversation. Click Return to AI to give it back, or it returns by itself after the quiet time you set.",
+      "If the AI account runs out of credit, or the key stops working, the AI stops by itself, you get an alert, and the Inbox shows a notice. Customers who write at night get your fixed message, which costs nothing, and staff reply in the morning. Add credit with the provider, then open AI replies and click Try again.",
+      "The AI answers only from the verified facts in the Knowledge base. It never promises a visa, never asks for documents or payments, and hands over to a person when the customer asks for one or has a complaint.",
+      "Each AI answer is labelled, and the conversation still needs a counsellor's follow-up.",
+    ],
+    link: { href: "/admin/configuration#ai", label: "Open AI replies" },
+  },
+  {
     id: "channel-staff",
     group: "Connecting outside services",
     title: "Choosing who uses each number, page or Instagram account",

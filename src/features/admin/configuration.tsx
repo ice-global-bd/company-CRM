@@ -38,6 +38,7 @@ import type { RoleAccessView, SystemStatus } from "@/data/adapter/actions";
 import { usePreferences } from "@/data/preferences";
 import type { RoleId } from "@/data/types";
 import { ApiAccess } from "@/features/integrations/integrations";
+import { AiReplies } from "./ai-replies";
 import { Channels } from "./channels";
 import { useAccess } from "@/features/shared/lookups";
 import { cn } from "@/lib/format";
@@ -652,6 +653,11 @@ export function Configuration() {
                   id: "channels",
                   label: "Messaging channels",
                   content: <Channels />,
+                },
+                {
+                  id: "ai",
+                  label: "AI replies",
+                  content: <AiReplies />,
                 },
                 {
                   id: "connections",

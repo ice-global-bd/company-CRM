@@ -87,6 +87,7 @@ export function SectionTabs({ badges }: { badges: Badges }) {
   return (
     <nav
       aria-label={current.label}
+      data-no-slide
       className="-mx-3.5 mb-4 overflow-x-auto border-b border-line [scrollbar-width:none] px-3.5 md:-mx-5 md:px-5 xl:-mx-8 xl:px-8"
     >
       <ul className="flex min-w-max gap-1">

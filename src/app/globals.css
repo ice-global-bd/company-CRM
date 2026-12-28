@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 @import "../styles/mobile.css";
+@import "../styles/page-slide.css";
 
 @font-face {
   font-family: "Albert Sans";
@@ -142,6 +143,17 @@ body {
 }
 .toast-in {
   animation: toast-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* One dropdown arrow everywhere, the same distance from the edge and centred,
+   instead of each browser drawing its own. Unlayered so it beats .control. */
+select:not([multiple]) {
+  appearance: none;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.25rem;
 }
 
 /* The floating top bar: frosted white, fully round. */

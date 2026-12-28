@@ -21,6 +21,13 @@ Kept from before, on purpose: the navy sidebar and phone bottom bar (the CRM has
 for a top menu), dark theme, red overdue cards, warning notices, Noto Sans Bengali, and rem text
 sizes so the Text size control still works.
 
+**Page slide (28 December 2026):** moving to another page slides it in from the right (back: to the
+right), like a phone app. `components/shell/page-slide.tsx` and `styles/page-slide.css`, browser View
+Transitions, no package. 0.6 s (the supplied spec said 0.8 to 0.95 s; clicks are ignored while a slide
+plays). The sidebar, top bar and bottom bar stay still; sibling page tabs (`data-no-slide`) and
+reduced-motion users get no slide. Put `data-no-slide` on any link that must first ask "Leave
+without saving?".
+
 ## Colors
 
 Tokens live in `src/styles/tokens.css` and are exposed to Tailwind in `src/app/globals.css`.

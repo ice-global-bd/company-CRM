@@ -145,6 +145,15 @@ short instruction each), run it, then set `shot: "<id>"` on the topic in `conten
   operations see all (`seesAllChannels` in `channels.service.ts`).
 - If a key expires, Meta refuses replies and the conversation says so: use *Replace key*.
 
+### AI replies
+
+- Code: `backend/src/ai/` (rules and provider calls), `src/features/admin/ai-replies.tsx` (screen).
+- The fixed safety rules are in `rules()` in `ai.service.ts`; the owner's extra instructions are added
+  after them. To support another provider, add it to `generate()` and `classify()`.
+- Costs money per answer: keep the default "only when the office is closed" and the daily limits.
+- If the AI stops, *Configuration → AI replies* says why. Credit: add credit with the provider, then
+  *Try again*. Changing `ENCRYPTION_KEY` makes the saved AI key unreadable (enter it again).
+
 ### Change wording
 
 Most text is in the component that shows it. Money words are in `src/features/finance/words.tsx`.

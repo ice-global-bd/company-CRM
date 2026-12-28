@@ -181,6 +181,7 @@ function Sidebar({ rail }: { rail: boolean }) {
       </Link>
       <nav
         aria-label="Main"
+        data-main-nav
         className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4"
       >
         <ul className="space-y-1">{main.map(link)}</ul>
@@ -328,7 +329,7 @@ function TopBar() {
   return (
     <header
       className={cn(
-        "app-chrome glass-bar sticky top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-3.5 mt-[max(0.75rem,env(safe-area-inset-top))] flex h-14 items-center gap-1 rounded-full px-3 transition-transform duration-300 focus-within:translate-y-0 md:mx-5 md:gap-2 md:px-5 lg:h-[4.5rem] xl:mx-8",
+        "app-chrome slide-top-bar glass-bar sticky top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-3.5 mt-[max(0.75rem,env(safe-area-inset-top))] flex h-14 items-center gap-1 rounded-full px-3 transition-transform duration-300 focus-within:translate-y-0 md:mx-5 md:gap-2 md:px-5 lg:h-[4.5rem] xl:mx-8",
         // Only below the desktop layout, where the page is scrolled like an app.
         hidden && "max-lg:-translate-y-[calc(100%+1.5rem)]",
       )}
@@ -459,7 +460,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden lg:block",
+          "slide-side-bar fixed inset-y-0 left-0 z-30 hidden lg:block",
           collapsed ? "w-18" : "w-18 xl:w-66",
         )}
       >

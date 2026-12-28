@@ -29,6 +29,7 @@ import {
 } from "../database/schema.js";
 import { inspect } from "../documents/file-types.js";
 import { STORAGE, Storage } from "../documents/storage.js";
+import { AiService } from "../ai/ai.service.js";
 import { Account, ChannelKind, ChannelsService } from "./channels.service.js";
 
 export type MessagingChannel = ChannelKind;
@@ -136,6 +137,7 @@ export class MessagingService {
     @Inject(ENV) private readonly env: Env,
     @Inject(STORAGE) private readonly storage: Storage,
     private readonly channels: ChannelsService,
+    private readonly ai: AiService,
   ) {}
 
   // --- What is switched on ----------------------------------------------------
@@ -509,8 +511,12 @@ export class MessagingService {
         ? undefined
         : await this.profileName(item.ref, item.account));
 
+    // Read before the transaction: the embedded database has one connection.
+    const aiOn = await this.ai.isEnabled();
+    let conversationId = "";
     const result = await this.db.transaction(async (db) => {
-      const place = await this.place(db, item, name);
+      const place = await this.place(db, item, name, aiOn);
+      conversationId = place.conversation.id;
       const saved = [
         item.text,
         ...files.map((f) => `[Saved to Documents: ${f.found.fileName}]`),
@@ -573,7 +579,8 @@ export class MessagingService {
       if (item.echo)
         await db
           .update(conversations)
-          .set({ lastAt: item.at, needsReply: false, unread: 0 })
+          // A reply typed on the page itself is a person taking over.
+          .set({ lastAt: item.at, needsReply: false, unread: 0, aiState: "paused" })
           .where(eq(conversations.id, place.conversation.id));
       else {
         await db
@@ -606,6 +613,9 @@ export class MessagingService {
       });
       return "saved" as const;
     });
+    // Customer messages only: the AI may answer, if every rule allows it.
+    if (result === "saved" && !item.echo)
+      this.ai.schedule(conversationId, (id) => this.deliver(id));
     return result;
   }
 
@@ -639,7 +649,7 @@ export class MessagingService {
       .where(
         and(
           eq(messages.conversationId, conversation.id),
-          eq(messages.author, "staff"),
+          inArray(messages.author, ["staff", "ai"]),
           eq(messages.text, item.text),
           sql`${messages.at} >= ${since}`,
         ),
@@ -649,7 +659,12 @@ export class MessagingService {
   }
 
   /** Finds or starts the person, their lead and their conversation. */
-  private async place(db: Executor, item: Inbound, profileName?: string) {
+  private async place(
+    db: Executor,
+    item: Inbound,
+    profileName: string | undefined,
+    aiOn: boolean,
+  ) {
     let [conversation] = await db
       .select()
       .from(conversations)
@@ -711,6 +726,7 @@ export class MessagingService {
           accountId: item.account.id,
           externalRef: item.ref,
           lastAt: item.at,
+          aiState: aiOn ? "active" : "paused",
         })
         .returning();
     } else if (!conversation.leadId) {
@@ -976,11 +992,12 @@ export class MessagingService {
         .where(eq(messages.id, messageId));
       await this.db
         .update(conversations)
-        .set({
-          needsReply: false,
-          unread: 0,
-          windowNote: windowNote(channel, last),
-        })
+        .set(
+          // An AI answer does not finish the job: a counsellor still follows up.
+          message.author === "ai"
+            ? { windowNote: windowNote(channel, last) }
+            : { needsReply: false, unread: 0, windowNote: windowNote(channel, last) },
+        )
         .where(eq(conversations.id, conversation.id));
     } catch (error) {
       if (!(error instanceof GraphError))

@@ -19,7 +19,10 @@ export interface Reply {
   headers: Headers;
 }
 
-export async function startApp(meta: Partial<Env["meta"]> = {}) {
+export async function startApp(
+  meta: Partial<Env["meta"]> = {},
+  extra: Partial<Env> = {},
+) {
   const dataDir = await mkdtemp(join(tmpdir(), "crm-test-"));
   const env: Env = {
     meta: {
@@ -40,11 +43,13 @@ export async function startApp(meta: Partial<Env["meta"]> = {}) {
     autoMigrate: true,
     jwtSecret: "test-secret-test-secret-test-secret-1",
     encryptionKey: "test-key-test-key-test-key-test-key-1",
+    aiBaseUrl: "",
     supabaseUrl: "",
     supabaseKey: "",
     supabaseBucket: "crm-documents",
     baseCurrency: "BDT",
     rateLimit: false,
+    ...extra,
   };
   const database = openDatabase(env, { memory: true });
   await database.migrate();

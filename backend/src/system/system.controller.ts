@@ -18,6 +18,7 @@ import { Text } from "../common/validation.js";
 import { ENV, Env } from "../config/env.js";
 import { DB, Db } from "../database/db.js";
 import { apiClients, events, failures, settings } from "../database/schema.js";
+import { AI_KEY } from "../ai/ai.service.js";
 import { META_APP_KEY } from "../messaging/channels.service.js";
 import { MessagingService } from "../messaging/messaging.service.js";
 
@@ -119,7 +120,9 @@ export class SystemController {
     const rows = await this.db.select().from(settings);
     // Meta's secrets are encrypted, and still never listed.
     return Object.fromEntries(
-      rows.filter((r) => r.key !== META_APP_KEY).map((r) => [r.key, r.value]),
+      rows
+        .filter((r) => r.key !== META_APP_KEY && r.key !== AI_KEY)
+        .map((r) => [r.key, r.value]),
     );
   }
 
@@ -174,6 +177,8 @@ export class SystemController {
       throw new BadRequestException("Use the role access route.");
     if (key === META_APP_KEY)
       throw new BadRequestException("Use the WhatsApp and Messenger route.");
+    if (key === AI_KEY)
+      throw new BadRequestException("Use the AI replies route.");
     return this.write(key, body, user);
   }
 

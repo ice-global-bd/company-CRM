@@ -15,6 +15,7 @@ import { getPreferences, setPreferences } from "../preferences";
 import type {
   CrmDocument,
   CrmRecords,
+  AiSettings,
   ChannelAccount,
   ChannelsView,
   PortalAccount,
@@ -123,6 +124,27 @@ async function channelList(data: Resources) {
   }
   return demoChannels;
 }
+
+/** Demonstration AI settings, kept until the page is reloaded. Nothing is sent anywhere. */
+let demoAi: AiSettings = {
+  enabled: false,
+  provider: "anthropic",
+  model: "claude-haiku-5-5",
+  hasKey: false,
+  mode: "after_hours",
+  office: { days: [0, 1, 2, 3, 4, 6], start: "10:00", end: "18:00", timeZone: "Asia/Dhaka" },
+  resumeAfterHours: 12,
+  maxPerConversationPerDay: 6,
+  maxPerDay: 200,
+  delaySeconds: 8,
+  instructions: "",
+  closedMessage:
+    "Thank you for contacting ICE Global. Our office is closed right now. A counsellor will reply when we open at {opens}.",
+  firstReplyNote:
+    "This is an automated assistant. A counsellor will follow up when the office opens.",
+  state: { failures: 0 },
+  stats: { today: 0, week: 0 },
+};
 
 /** Demonstration portal accounts, kept until the page is reloaded. */
 const portalAccounts = new Map<string, PortalAccount>();
@@ -483,6 +505,27 @@ export function mockActions(data: Resources): CrmActions {
       if (input.appSecret) demoMeta.appSecret = "saved";
       if (input.verifyToken) demoMeta.verifyToken = "saved";
       return { ...demoMeta };
+    },
+    async aiSettings() {
+      return structuredClone(demoAi);
+    },
+    async saveAiSettings({ apiKey, office, ...patch }) {
+      demoAi = {
+        ...demoAi,
+        ...patch,
+        office: { ...demoAi.office, ...office },
+        ...(apiKey
+          ? { hasKey: true, keyHint: `••••${apiKey.slice(-4)}`, state: { failures: 0 } }
+          : {}),
+      };
+      return structuredClone(demoAi);
+    },
+    async checkAi() {
+      demoAi = { ...demoAi, state: { failures: 0, lastOkAt: now() } };
+      return { ok: true as const };
+    },
+    async aiStatus() {
+      return { enabled: demoAi.enabled, state: demoAi.enabled ? ("working" as const) : ("off" as const) };
     },
     async myChannels() {
       return (await channelList(data)).map(

@@ -176,6 +176,11 @@ export function apiActions(data: Resources): CrmActions {
     saveMetaApp: (input) =>
       api("/channels/meta-app", { method: "PUT", body: input }),
     myChannels: () => api("/channels/mine"),
+    aiSettings: () => api("/ai/settings"),
+    saveAiSettings: (patch) =>
+      api("/ai/settings", { method: "PUT", body: patch }),
+    checkAi: () => post("/ai/check"),
+    aiStatus: () => api("/ai/status"),
     async rotateApiClient(client) {
       const next = await createApiClient(client.name, client.scopes);
       await post(`/api-clients/${client.id}/revoke`);

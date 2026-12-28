@@ -1,6 +1,8 @@
 /** Things staff do that are more than creating or changing one record. */
 import type { RoleAccessChanges } from "@/config/roles";
 import type {
+  AiSettings,
+  AiStatus,
   ApiClient,
   ChannelAccount,
   ChannelsView,
@@ -162,6 +164,18 @@ export interface CrmActions {
     appSecret?: string;
     verifyToken?: string;
   }): Promise<ChannelsView["meta"]>;
+  /** AI replies on the messaging channels. The key is sent once and never returned. */
+  aiSettings(): Promise<AiSettings>;
+  saveAiSettings(
+    patch: Partial<
+      Omit<AiSettings, "hasKey" | "keyHint" | "state" | "stats" | "office">
+    > & { apiKey?: string; office?: Partial<AiSettings["office"]> },
+  ): Promise<AiSettings>;
+  /** A tiny real request, so a wrong key or missing credit shows now. */
+  checkAi(): Promise<
+    { ok: true } | { ok: false; kind: string; message: string }
+  >;
+  aiStatus(): Promise<AiStatus>;
   /** The numbers and pages the signed-in person works on. */
   myChannels(): Promise<
     Pick<ChannelAccount, "id" | "channel" | "name" | "display" | "status">[]

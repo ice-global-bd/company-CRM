@@ -81,6 +81,25 @@
 - `CrmDocument` belongs to a person and, once a client, to a case and optionally a requirement. Replacing adds a version; nothing is overwritten.
 - Reminders are derived on screen (`features/clients/model.ts`). A server must own them later, with the document access log.
 
+## AI replies
+
+- `backend/src/ai/`: settings in the `settings` table (key `ai-replies`, hidden from the general
+  settings routes); the API key is encrypted with `ENCRYPTION_KEY` and never returned.
+- After a customer message is saved, `MessagingService` calls `AiService.schedule`. It waits a few
+  seconds (one answer per burst), then replies only if: the feature is on, the conversation's
+  `aiState` is active, the office is closed (or mode "always"), the daily limits are not reached,
+  and no person or AI has answered the latest message. It looks again just before sending.
+- A person's reply (Inbox, or typed on the Facebook/Instagram page) sets `aiState` to paused. The AI
+  returns on "Return to AI", or after `resumeAfterHours` since the last staff message.
+- A provider refusal is sorted into credit, key, model or other. Credit, key and model problems stop
+  the AI at once, alert the owner and operations, and are cleared by a successful "Try again" or a new
+  key. Three other failures in a row also stop it. While stopped (or over a limit) customers get the
+  fixed office-closed message, once per conversation per 12 hours, with no provider call.
+- AI answers carry `author = "ai"` and `authorName = "AI assistant"` (the fixed message:
+  "Automatic reply"). They never clear `needs_reply`: a counsellor still follows up.
+- Providers: Anthropic (Claude) and Google (Gemini), by plain `fetch`. Fixed safety rules come before
+  the owner's own instructions and cannot be removed.
+
 ## WhatsApp numbers, Facebook pages and Instagram accounts
 
 - Instagram direct messages use the Messenger Platform (webhook object `instagram`, the linked

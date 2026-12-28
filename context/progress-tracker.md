@@ -60,7 +60,7 @@ Last updated: 5 December 2026.
 - [x] Presentation sample data in `src/data/mock/dummy.json` (86 leads, 28 clients, 32 visa cases,
   177 documents, money across seven months); demonstration money totals are added up from it
 - [x] Repository tidied into `docs/`; daily reports started
-- [x] How to use guide (`/guide`, 47 topics, 16 annotated screenshots on 18 topics), maintenance guide (`docs/maintenance-guide.md`) and
+- [x] How to use guide (`/guide`, 48 topics, 16 annotated screenshots on 18 topics), maintenance guide (`docs/maintenance-guide.md`) and
   Configuration page (role access saved and enforced by the server, connection status, website
   keys, system status) (6 December 2026): approved and committed 7 December 2026
 - [x] Simpler layout and a text size control (6 December 2026): approved and committed 7 December 2026. Menu reduced to sections with page tabs, overview reordered,
@@ -76,6 +76,12 @@ Last updated: 5 December 2026.
   replace key; Meta app secret and verify token can be entered there. Counsellors see and answer
   only their numbers' conversations. Migration `0004_channel_accounts.sql`; the per-number server
   settings `WHATSAPP_*` and `MESSENGER_*` are gone. 5 new server tests (53 in all).
+- [x] AI replies (28 December 2026, waiting for the owner's check): *Configuration → AI replies*. Anthropic or
+  Gemini key (encrypted, write-only); answers only when the office is closed (or "any time"), never
+  while a person is handling the conversation; daily limits; hands over to a person on request;
+  free fixed message and an owner alert when credit runs out. 65 server tests. Not tried with a real key.
+- [x] Page slide (28 December 2026): Apple-style slide between pages (View Transitions, 0.6 s); sidebar
+  and bars stay still; page tabs and reduced-motion users do not slide.
 - [x] Progress feedback (28 December 2026, waiting for the owner's check): "Today's work" card on the
   Overview (tasks done today of those done plus still due, animated bar, short message), progress
   bars fill in, a pop on success ticks, toasts slide in, "Done. Nice work!" when a task is finished.

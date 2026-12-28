@@ -631,3 +631,40 @@ export interface ChannelsView {
   };
   accounts: ChannelAccount[];
 }
+
+// --- AI replies ---------------------------------------------------------------
+
+export type AiBlockReason = "credit" | "key" | "model" | "errors";
+
+export interface AiSettings {
+  enabled: boolean;
+  provider: "anthropic" | "gemini";
+  model: string;
+  hasKey: boolean;
+  /** The last characters of the saved key. The key itself never leaves the server. */
+  keyHint?: string;
+  mode: "after_hours" | "always";
+  office: { days: number[]; start: string; end: string; timeZone: string };
+  resumeAfterHours: number;
+  maxPerConversationPerDay: number;
+  maxPerDay: number;
+  delaySeconds: number;
+  instructions: string;
+  closedMessage: string;
+  firstReplyNote: string;
+  state: {
+    blocked?: { reason: AiBlockReason; message: string; at: string };
+    failures: number;
+    lastError?: { at: string; message: string };
+    lastOkAt?: string;
+  };
+  stats: { today: number; week: number };
+}
+
+/** What staff in the Inbox need to know. */
+export interface AiStatus {
+  enabled: boolean;
+  state: "off" | "working" | "stopped";
+  reason?: AiBlockReason;
+  message?: string;
+}

@@ -297,7 +297,7 @@ export function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-9 max-w-48 rounded-control border border-line-3 bg-surface px-2 pointer-coarse:min-h-11"
+        className="min-h-11 max-w-48 rounded-control border border-line-2 bg-surface px-3"
       >
         <option value="">{label}: All</option>
         {list.map(([id, text]) => (

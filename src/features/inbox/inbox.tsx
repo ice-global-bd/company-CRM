@@ -332,6 +332,13 @@ function Thread({
               AI {c.aiState === "active" ? "active" : "paused"}
             </Badge>
           </p>
+          {c.accountId ? (
+            <p className="text-xs text-ink-2">
+              {c.aiState === "active"
+                ? "The AI may answer new messages here. Send a reply to take over: the AI then stops."
+                : "A person is handling this. Click Return to AI to let the AI answer again."}
+            </p>
+          ) : null}
         </div>
         <Button
           size="sm"
@@ -462,6 +469,23 @@ function Thread({
   );
 }
 
+/** Tells staff when the AI has stopped, so they know customers are getting the fixed message. */
+function AiBanner() {
+  const status = useQuery({
+    queryKey: ["ai", "status"],
+    queryFn: () => crm.actions.aiStatus(),
+    staleTime: 30_000,
+    retry: false,
+  });
+  if (status.data?.state !== "stopped") return null;
+  return (
+    <Notice tone="warning">
+      AI replies are stopped: {status.data.message} Customers who write when the office is closed
+      get the fixed office-closed message. The owner can fix this under Configuration, AI replies.
+    </Notice>
+  );
+}
+
 export function Inbox() {
   const conversations = useList("conversations");
   const messages = useList("messages");
@@ -479,6 +503,7 @@ export function Inbox() {
         title="Inbox"
         subtitle={`Conversations on your WhatsApp numbers, Facebook pages, Instagram accounts and the website chat. A reply goes out from the one the conversation came in on.${isLive ? "" : " Mock only."}`}
       />
+      <AiBanner />
       <DataState queries={[conversations, messages, sources, tasks, leads]}>
         {(all, msgs, srcs, taskRows, people) => {
           // The server already limits number and page conversations to the

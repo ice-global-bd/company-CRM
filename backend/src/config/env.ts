@@ -30,6 +30,8 @@ export interface Env {
   autoMigrate: boolean;
   jwtSecret: string;
   encryptionKey: string;
+  /** Only for tests: a pretend AI provider. Empty uses the real ones. */
+  aiBaseUrl: string;
   supabaseUrl: string;
   supabaseKey: string;
   supabaseBucket: string;
@@ -79,6 +81,7 @@ export function loadEnv(): Env {
     autoMigrate: (source.DB_AUTO_MIGRATE ?? "true") === "true",
     jwtSecret: secret("JWT_SECRET", production),
     encryptionKey: secret("ENCRYPTION_KEY", production),
+    aiBaseUrl: (source.AI_BASE_URL ?? "").replace(/\/$/, ""),
     supabaseUrl: (source.SUPABASE_URL ?? "").replace(/\/$/, ""),
     supabaseKey: source.SUPABASE_SERVICE_ROLE_KEY ?? "",
     supabaseBucket: source.SUPABASE_BUCKET || "crm-documents",

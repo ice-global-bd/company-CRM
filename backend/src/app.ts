@@ -5,6 +5,8 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import helmet from "helmet";
+import { AiController } from "./ai/ai.controller.js";
+import { AiService } from "./ai/ai.service.js";
 import { AuditService } from "./audit/audit.service.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { AuthGuard } from "./auth/auth.guard.js";
@@ -72,6 +74,7 @@ class AppModule {
         InboundController,
         WebhookController,
         ChannelsController,
+        AiController,
         PortalController,
         PortalAdminController,
         ...resources.map(resourceController),
@@ -91,6 +94,7 @@ class AppModule {
         PortalService,
         MessagingService,
         ChannelsService,
+        AiService,
         ApiKeyGuard,
       ],
     };

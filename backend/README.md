@@ -213,6 +213,24 @@ reports "read" but not "delivered". A message the sender deletes is hidden in th
 have to be entered again. Costs: receiving and replying inside 24 hours is free; templates (not
 built) are charged by Meta.
 
+## AI replies
+
+The AI answers WhatsApp, Messenger and Instagram messages when the office is closed. Owner and system
+administrator set it up under *Configuration → AI replies*; the key is stored encrypted and never
+shown again.
+
+| Route | Who | Does |
+|---|---|---|
+| `GET ai/status` | inbox | Off, working or stopped (and why) |
+| `GET ai/settings` | chatbot, read | Settings, replies today and this week (never the key) |
+| `PUT ai/settings` | owner, sysadmin | Save settings; `apiKey` is write-only |
+| `POST ai/check` | owner, sysadmin | A tiny real request; clears a stop when it works |
+
+Rules, in order: feature on; conversation not in a person's hands; office closed (or "always");
+limits not reached; nobody answered the latest message. Any staff reply pauses the AI in that
+conversation. No credit, a bad key or a wrong model stop it and alert the owner; customers then get
+the fixed office-closed message instead. `AI_BASE_URL` exists only for tests.
+
 ## Client portal
 
 Clients sign in to see their applications' milestones. Their accounts and sessions are separate
