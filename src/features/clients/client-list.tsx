@@ -1,5 +1,5 @@
 "use client";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -239,36 +239,19 @@ export function ClientList() {
               </div>
               {attention.length ? (
                 <Card title="Needs attention">
-                  <ul className="divide-y divide-line">
-                    {attention.map((v) => (
-                      <li
-                        key={v.id}
-                        className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2"
-                      >
-                        <Avatar name={v.client.fullName} />
-                        <Link
-                          href={`/clients/${v.id}`}
-                          className="font-semibold text-navy hover:underline"
-                        >
-                          {v.client.fullName}
-                        </Link>
-                        <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-2 text-[0.8125rem] max-sm:basis-full max-sm:justify-start max-sm:pl-12">
-                          {v.alerts.slice(0, 3).map((a) => (
-                            <span
-                              key={a.text}
-                              className={
-                                a.urgent
-                                  ? "rounded-full bg-danger-bg px-2.5 py-0.5 font-semibold text-danger"
-                                  : "rounded-full bg-warning-bg px-2.5 py-0.5 text-warning"
-                              }
-                            >
-                              {a.text}
-                            </span>
-                          ))}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <AttentionGroup
+                    title="Act now"
+                    urgent
+                    total={shown.filter(isUrgent).length}
+                    list={attention.filter(isUrgent)}
+                  />
+                  <AttentionGroup
+                    title="Coming up"
+                    total={
+                      shown.filter((v) => v.alerts.length && !isUrgent(v)).length
+                    }
+                    list={attention.filter((v) => !isUrgent(v))}
+                  />
                   <NextAppointment list={attention} />
                 </Card>
               ) : null}
@@ -286,6 +269,80 @@ export function ClientList() {
       </DataState>
       {adding ? <AddClientDialog onClose={() => setAdding(false)} /> : null}
     </>
+  );
+}
+
+/**
+ * One line per client: the single most pressing thing in full, the rest in quiet
+ * text under it, so a counsellor can read straight down and know what to do.
+ */
+function AttentionGroup({
+  title,
+  urgent,
+  total,
+  list,
+}: {
+  title: string;
+  urgent?: boolean;
+  total: number;
+  list: ClientView[];
+}) {
+  if (!list.length) return null;
+  return (
+    <div className="mb-3">
+      <h3
+        className={cn(
+          "mb-1 text-[0.8125rem] font-bold uppercase tracking-wide",
+          urgent ? "text-danger" : "text-warning",
+        )}
+      >
+        {title} ·{" "}
+        {total > list.length ? `${list.length} of ${total}` : total}
+      </h3>
+      <ul className="space-y-2">
+        {list.map((v) => {
+          const main = v.alerts.find((x) => x.urgent) ?? v.alerts[0];
+          const rest = v.alerts.filter((x) => x !== main);
+          return (
+            <li key={v.client.id}>
+              <Link
+                href={`/clients/${v.client.id}`}
+                className={cn(
+                  "grid grid-cols-[auto_1fr_auto] items-center gap-x-3 rounded-control px-3 py-2.5 md:grid-cols-[auto_14rem_1fr_auto]",
+                  urgent
+                    ? "bg-danger-bg hover:brightness-95"
+                    : "bg-warning-bg hover:brightness-95",
+                )}
+              >
+                <Avatar name={v.client.fullName} />
+                <span className="truncate font-semibold text-navy">
+                  {v.client.fullName}
+                </span>
+                <span className="min-w-0 max-md:col-span-2 max-md:col-start-2 max-md:row-start-2">
+                  <span
+                    className={cn(
+                      "block font-bold",
+                      urgent ? "text-danger" : "text-warning",
+                    )}
+                  >
+                    {main?.text}
+                  </span>
+                  {rest.length ? (
+                    <span className="block text-[0.8125rem] text-ink-2">
+                      Also: {rest.map((x) => x.text).join(" · ")}
+                    </span>
+                  ) : null}
+                </span>
+                <ChevronRight
+                  className="size-5 text-ink-2 max-md:col-start-3 max-md:row-start-1"
+                  aria-hidden
+                />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

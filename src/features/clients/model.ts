@@ -157,7 +157,10 @@ export function buildView(
   const add = (text: string, urgent = false) => alerts.push({ text, urgent });
   for (const d of deadlines) {
     const left = daysUntil(d.date);
-    if (left < 0) add(`Deadline passed: ${d.label} (${-left} days ago)`, true);
+    if (left < 0) add(
+        `Deadline passed: ${d.label} (${-left} ${left === -1 ? "day" : "days"} ago)`,
+        true,
+      );
     else if (left <= DEADLINE_DAYS)
       add(`${d.label} due ${left === 0 ? "today" : `in ${left} days`}`);
   }
