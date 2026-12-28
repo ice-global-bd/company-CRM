@@ -131,7 +131,7 @@ function RevealEmail({ email }: { email?: string }) {
       {shown ? email : maskEmail(email)}{" "}
       <button
         type="button"
-        className="cursor-pointer text-xs font-semibold text-navy underline"
+        className="cursor-pointer text-[0.8125rem] font-semibold text-navy underline"
         onClick={() => setShown(!shown)}
       >
         {shown ? "Hide" : "Reveal"}
@@ -559,7 +559,7 @@ export function LeadSummary({
                   );
                 })}
             </ol>
-            <p className="mb-2 text-[0.8125rem] text-ink-2">
+            <p className="mb-2 text-[0.875rem] text-ink-2">
               {leadStages.find((s) => s.id === lead.stageId)?.label}.{" "}
               {mine.filter((t) => t.state === "Done").length} follow-ups
               completed, {mine.filter((t) => t.state !== "Done").length} open.
@@ -605,7 +605,7 @@ export function LeadSummary({
       >
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Avatar name={nameOf(lead.ownerId)} size="sm" />
-          <label className="flex flex-wrap items-center gap-2 text-[0.8125rem] font-semibold">
+          <label className="flex flex-wrap items-center gap-2 text-[0.875rem] font-semibold">
             Assigned to
             <select
               className={select}
@@ -687,7 +687,7 @@ export function LeadSummary({
               {own.map((n) => (
                 <li key={n.id} className="rounded-card bg-warning-bg p-3">
                   <p className="whitespace-pre-wrap">{n.text}</p>
-                  <p className="text-xs text-ink-2">
+                  <p className="text-[0.8125rem] text-ink-2">
                     {n.author} · {formatDateTime(n.at)} · Only staff see this
                   </p>
                 </li>
@@ -740,7 +740,7 @@ export function LeadSummary({
                           }
                         >
                           <div className="rounded-card bg-ai-bg p-3 text-ai">
-                            <p className="text-xs font-semibold">
+                            <p className="text-[0.8125rem] font-semibold">
                               AI summary — {c.summary?.state ?? "none"}
                             </p>
                             <p>{c.summary?.goal}</p>
@@ -814,13 +814,13 @@ export function LeadSummary({
             <StageBadge stageId={lead.stageId} />
             <ConsentBadge consent={lead.consent} />
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-ink-2">
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[0.875rem] text-ink-2">
             <span>{lead.id}</span>
             <ChannelLabel channel={lead.source} />
             <span>Owner: {nameOf(lead.ownerId)}</span>
           </p>
         </div>
-        <label className="text-[0.8125rem] font-semibold">
+        <label className="text-[0.875rem] font-semibold">
           <span className="sr-only">Stage</span>
           <select
             className={select}
@@ -911,7 +911,7 @@ function Record({
         if (only && lead.type !== only) return <NotFoundState what="Client" />;
         return (
           <>
-            <nav aria-label="Breadcrumb" className="text-[0.8125rem]">
+            <nav aria-label="Breadcrumb" className="text-[0.875rem]">
               <Link
                 href={back[1]}
                 className="font-semibold text-navy underline"

@@ -8,7 +8,7 @@ import { isLive } from "@/config/env";
 import { api, signIn, verifyCode } from "@/data/api/session";
 
 const note = isLive ? null : (
-  <p className="mt-3 text-xs text-ink-2">
+  <p className="mt-3 text-[0.8125rem] text-ink-2">
     Demonstration only. Any well-formed input is accepted; nothing is checked or
     stored. Do not enter a real password.
   </p>

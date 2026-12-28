@@ -73,7 +73,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
         </div>
         <span
           className={cn(
-            "rounded-full px-3 py-1 text-[0.8125rem] font-semibold",
+            "rounded-full px-3 py-1 text-[0.875rem] font-semibold",
             status.tone,
           )}
         >
@@ -82,7 +82,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
       </div>
 
       <div className="mt-4">
-        <div className="flex items-center justify-between text-[0.8125rem] text-ink-2">
+        <div className="flex items-center justify-between text-[0.875rem] text-ink-2">
           <span>
             {item.status === "Completed"
               ? "All steps done"
@@ -154,7 +154,7 @@ function Application({ item }: { item: PortalView["applications"][number] }) {
                       : ", still to come"}
                 </span>
               </span>
-              <span className="block text-[0.8125rem] text-ink-2">
+              <span className="block text-[0.875rem] text-ink-2">
                 {m.state === "done"
                   ? m.at
                     ? `Done, ${formatDate(m.at)}`
@@ -205,7 +205,7 @@ export function ClientProgress({ view }: { view: PortalView }) {
           here soon.
         </p>
       )}
-      <p className="text-center text-[0.8125rem] text-ink-2">
+      <p className="text-center text-[0.875rem] text-ink-2">
         Questions? Contact {view.counsellor} at ICE Global.
       </p>
     </div>

@@ -56,6 +56,13 @@
   --chart-1: #1f5f99;
   --chart-2: #c27c0e;
   --chart-rest: #c9ced9;
+  /* Categorical set for pies and donuts: blue, gold, teal, coral, violet, slate. */
+  --cat-1: #1f5f99;
+  --cat-2: #e0a21b;
+  --cat-3: #1f9d8a;
+  --cat-4: #e0654a;
+  --cat-5: #7a5bc7;
+  --cat-6: #8a94a8;
   --urgent-bg: #ffd9df;
   --urgent-bg-hover: #ffccd4;
 }
@@ -97,6 +104,12 @@
   --chart-1: #3f8fd6;
   --chart-2: #b07a14;
   --chart-rest: #4a5160;
+  --cat-1: #4a9be8;
+  --cat-2: #e8b53a;
+  --cat-3: #3cc2ad;
+  --cat-4: #f0826a;
+  --cat-5: #a38be6;
+  --cat-6: #9aa3b5;
   --urgent-bg: #4a1520;
   --urgent-bg-hover: #581a27;
 }

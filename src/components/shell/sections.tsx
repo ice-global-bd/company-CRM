@@ -109,7 +109,7 @@ export function SectionTabs({ badges }: { badges: Badges }) {
                 <item.icon className="size-4 shrink-0" aria-hidden />
                 {tabLabels[item.href] ?? item.label}
                 {count ? (
-                  <span className="rounded-full bg-page px-1.5 text-xs tabular-nums text-ink-2">
+                  <span className="rounded-full bg-page px-1.5 text-[0.8125rem] tabular-nums text-ink-2">
                     {count}
                   </span>
                 ) : null}

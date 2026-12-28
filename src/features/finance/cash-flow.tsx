@@ -194,7 +194,7 @@ export function CashFlow() {
                   <p className="text-[2rem] font-bold">
                     {formatMoney(s.forecast)}
                   </p>
-                  <p className="text-[0.8125rem] text-ink-2">
+                  <p className="text-[0.875rem] text-ink-2">
                     A guess based on enquiries still in progress. We do not have
                     this money, so it is not counted in the totals.
                   </p>

@@ -105,11 +105,11 @@ export function WordGuide() {
       <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
         {glossary.map(([term, meaning, accounting]) => (
           <div key={term}>
-            <dt className="text-[0.8125rem] font-semibold">{term}</dt>
-            <dd className="text-[0.8125rem] text-ink-2">
+            <dt className="text-[0.875rem] font-semibold">{term}</dt>
+            <dd className="text-[0.875rem] text-ink-2">
               {meaning}
               {accounting === term ? null : (
-                <span className="block text-xs">
+                <span className="block text-[0.8125rem]">
                   Accountants call this: {accounting}
                 </span>
               )}

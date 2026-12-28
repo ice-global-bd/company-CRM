@@ -68,7 +68,7 @@ function Screenshot({ shot }: { shot: Shot }) {
           >
             <span
               className={cn(
-                "absolute -left-3.5 -top-3.5 flex size-6 items-center justify-center rounded-full text-xs font-bold shadow-overlay",
+                "absolute -left-3.5 -top-3.5 flex size-6 items-center justify-center rounded-full text-[0.8125rem] font-bold shadow-overlay",
                 active === i ? "bg-red text-on-brand" : "bg-gold text-on-gold",
               )}
             >
@@ -88,7 +88,7 @@ function Screenshot({ shot }: { shot: Shot }) {
             >
               <span
                 aria-hidden
-                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-on-gold"
+                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-gold text-[0.8125rem] font-bold text-on-gold"
               >
                 {i + 1}
               </span>
@@ -103,7 +103,7 @@ function Screenshot({ shot }: { shot: Shot }) {
           href={shot.src}
           target="_blank"
           rel="noreferrer"
-          className="mt-2 inline-block text-xs font-semibold text-navy underline"
+          className="mt-2 inline-block text-[0.8125rem] font-semibold text-navy underline"
         >
           Open the picture full size
         </a>
@@ -122,7 +122,7 @@ function Topic({ topic, open }: { topic: GuideTopic; open: boolean }) {
       <summary className="flex min-h-12 cursor-pointer items-start justify-between gap-3 px-4 py-3">
         <span>
           <span className="block font-semibold">{topic.title}</span>
-          <span className="block text-[0.8125rem] text-ink-2">
+          <span className="block text-[0.875rem] text-ink-2">
             {topic.summary}
           </span>
         </span>
@@ -151,7 +151,7 @@ function Topic({ topic, open }: { topic: GuideTopic; open: boolean }) {
         {topic.shot && shots[topic.shot] ? (
           <Screenshot shot={shots[topic.shot] as Shot} />
         ) : null}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-2">
           {topic.who.length ? (
             <>
               For:
@@ -242,7 +242,7 @@ export function Guide() {
             <a
               key={g}
               href={`#group-${g.replace(/\W+/g, "-").toLowerCase()}`}
-              className="rounded-full bg-surface px-3 py-1 text-[0.8125rem] font-semibold text-navy shadow-card hover:bg-pale"
+              className="rounded-full bg-surface px-3 py-1 text-[0.875rem] font-semibold text-navy shadow-card hover:bg-pale"
             >
               {g}
             </a>
@@ -271,7 +271,7 @@ export function Guide() {
               ))}
           </section>
         ))}
-        <p className={cn("text-xs text-ink-2")}>
+        <p className={cn("text-[0.8125rem] text-ink-2")}>
           Developers and technical staff: see{" "}
           <code>docs/maintenance-guide.md</code> in the project for adding
           features, fields, roles and releases.

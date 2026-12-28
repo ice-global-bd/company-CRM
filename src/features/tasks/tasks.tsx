@@ -69,7 +69,7 @@ function TaskTable({
       cell: (t) => (
         <span className="whitespace-nowrap">
           {formatDateTime(t.dueAt)}
-          <span className="block text-xs text-ink-2">
+          <span className="block text-[0.8125rem] text-ink-2">
             {relativeTime(t.dueAt)}
           </span>
         </span>
@@ -225,7 +225,7 @@ export function Tasks() {
                           type="button"
                           onClick={() => setCompleting(t)}
                           className={cn(
-                            "block w-full cursor-pointer truncate rounded-control px-1.5 py-1 text-left text-xs",
+                            "block w-full cursor-pointer truncate rounded-control px-1.5 py-1 text-left text-[0.8125rem]",
                             taskStatus(t) === "Overdue"
                               ? "bg-danger-bg text-danger"
                               : t.state === "Done"

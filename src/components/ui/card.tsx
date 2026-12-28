@@ -63,7 +63,7 @@ export function Card({
       ) : null}
       {children}
       {footer ? (
-        <div className="mt-3 border-t border-line pt-3 text-[0.8125rem] text-ink-2">
+        <div className="mt-3 border-t border-line pt-3 text-[0.875rem] text-ink-2">
           {footer}
         </div>
       ) : null}
@@ -90,7 +90,7 @@ export function StatCard({
   const alert = tone === "danger" && !!value;
   const body = (
     <>
-      <span className="flex items-center gap-1 text-[0.8125rem] text-ink-2">
+      <span className="flex items-center gap-1 text-[0.875rem] text-ink-2">
         {label}
         {definition ? (
           <span title={definition}>
@@ -107,11 +107,12 @@ export function StatCard({
       >
         {value ?? EMPTY}
       </span>
-      {hint ? <span className="block text-xs text-ink-2">{hint}</span> : null}
+      {hint ? <span className="block text-[0.8125rem] text-ink-2">{hint}</span> : null}
     </>
   );
   // Neighbouring edges overlap into single dividing lines.
-  const box = "block min-w-0 bg-surface px-4 py-3 shadow-card";
+  const box =
+    "block min-w-0 bg-surface px-4 py-3 shadow-[0_0_0_1px_var(--card-edge)]";
   return href ? (
     <Link href={href} className={cn(box, "pressable hover:bg-pale")}>
       {body}
@@ -123,7 +124,7 @@ export function StatCard({
 
 /** Figures share one ruled panel, like a summary line, not separate tiles. */
 export const StatGrid = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-[var(--card-edge)] bg-surface md:grid-cols-4">
+  <div className="surface-card grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] bg-surface md:grid-cols-4">
     {children}
   </div>
 );
@@ -142,7 +143,7 @@ export function Notice({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 border-l-[3px] border-current px-3 py-2.5 text-[0.8125rem]",
+        "flex flex-wrap items-center gap-3 rounded-control px-4 py-3 text-[0.875rem]",
         toneClass[tone],
       )}
     >
@@ -166,7 +167,7 @@ export function DetailList({
     >
       {items.map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-xs font-semibold text-ink-2">{label}</dt>
+          <dt className="text-[0.8125rem] font-semibold text-ink-2">{label}</dt>
           <dd className="break-words">{value || "Not provided"}</dd>
         </div>
       ))}
@@ -189,7 +190,7 @@ export function Timeline({
             aria-hidden
           />
           <div className="font-medium">{i.title}</div>
-          <div className="text-[0.8125rem] text-ink-2">
+          <div className="text-[0.875rem] text-ink-2">
             {formatDateTime(i.at)}
             {i.meta ? <> · {i.meta}</> : null}
           </div>
@@ -255,7 +256,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <fieldset className="inline-flex flex-wrap border border-navy">
+    <fieldset className="inline-flex flex-wrap gap-1 rounded-control border border-line-2 bg-surface p-1">
       <legend className="sr-only">{label}</legend>
       {options.map(([id, text]) => (
         <button
@@ -264,10 +265,10 @@ export function Segmented<T extends string>({
           aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={cn(
-            "min-h-9 cursor-pointer px-3 text-[0.8125rem] font-semibold pointer-coarse:min-h-11",
+            "min-h-9 cursor-pointer rounded-[0.5rem] px-3 text-[0.875rem] font-semibold pointer-coarse:min-h-11",
             value === id
               ? "bg-brand text-on-brand"
-              : "bg-surface text-navy hover:bg-pale",
+              : "text-navy hover:bg-pale",
           )}
         >
           {text}
@@ -292,7 +293,7 @@ export function FilterSelect({
     typeof o === "string" ? ([o, o] as [string, string]) : o,
   );
   return (
-    <label className="inline-flex items-center gap-1.5 text-[0.8125rem]">
+    <label className="inline-flex items-center gap-1.5 text-[0.875rem]">
       <span className="sr-only">{label}</span>
       <select
         value={value}

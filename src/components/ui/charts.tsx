@@ -27,7 +27,7 @@ export function BarList({
       {data.map((d) => (
         <li
           key={d.label}
-          className="grid grid-cols-[minmax(90px,38%)_1fr_32px] items-center gap-2 text-[0.8125rem]"
+          className="grid grid-cols-[minmax(90px,38%)_1fr_32px] items-center gap-2 text-[0.875rem]"
         >
           <span className="truncate" title={d.label}>
             {d.label}
@@ -109,7 +109,7 @@ export function ColumnChart({
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <details className="mt-2 text-[0.8125rem]">
+      <details className="mt-2 text-[0.875rem]">
         <summary className="cursor-pointer font-semibold text-navy">
           Show data as a table
         </summary>

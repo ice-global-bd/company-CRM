@@ -28,7 +28,7 @@ export function DocumentProgress({
   required: number;
 }) {
   return (
-    <span className="flex min-w-28 items-center gap-2 text-xs tabular-nums">
+    <span className="flex min-w-28 items-center gap-2 text-[0.8125rem] tabular-nums">
       <span
         role="progressbar"
         aria-label="Required documents approved"
@@ -140,7 +140,7 @@ export function CaseDocuments({
         ) : (
           <span className="font-semibold">{title}</span>
         )}
-        <span className="block text-[0.8125rem] text-ink-2">
+        <span className="block text-[0.875rem] text-ink-2">
           {doc
             ? `${doc.category}: ${currentVersion(doc).fileName}, version ${currentVersion(doc).n}, ${formatDate(doc.uploadedAt)} by ${doc.uploadedBy}`
             : extra.required
@@ -224,12 +224,12 @@ export function CaseDocuments({
         </span>
       </div>
       {outstanding.length ? (
-        <p className="text-[0.8125rem]">
+        <p className="text-[0.875rem]">
           <b>Still needed from the client:</b>{" "}
           {outstanding.map((r) => r.requirement.label).join(", ")}.
         </p>
       ) : (
-        <p className="text-[0.8125rem] text-success">
+        <p className="text-[0.875rem] text-success">
           Nothing outstanding on the required list.
         </p>
       )}

@@ -88,7 +88,7 @@ function Preview({
           />
         )}
       </div>
-      <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
+      <p className="flex flex-wrap items-center justify-between gap-2 text-[0.8125rem] text-ink-2">
         <span>
           Version {version.n}: {version.fileName}
           {isLive || version.url ? "" : " (generated sample)"}
@@ -184,7 +184,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
             {v.n === currentVersion(doc).n ? (
               <Badge tone="info">Current</Badge>
             ) : null}
-            <span className="block text-[0.8125rem] text-ink-2">
+            <span className="block text-[0.875rem] text-ink-2">
               {v.fileName}, {v.sizeKb} KB, {formatDateTime(v.at)} by {v.by}
             </span>
           </span>
@@ -234,7 +234,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
               className="rounded-card bg-warning-bg p-3"
             >
               <p>{c.text}</p>
-              <p className="text-xs text-ink-2">
+              <p className="text-[0.8125rem] text-ink-2">
                 {c.by}, {formatDateTime(c.at)}. Only staff see this.
               </p>
             </li>
@@ -266,7 +266,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
     <ul className="space-y-2">
       {doc.extracted.map((f) => (
         <li key={f.id} className="rounded-card border border-line-2 p-3">
-          <p className="text-xs font-semibold text-ink-2">
+          <p className="text-[0.8125rem] font-semibold text-ink-2">
             {f.section}: {f.label}
           </p>
           <p className="font-medium">{f.value}</p>
@@ -323,7 +323,7 @@ export function DocumentBody({ doc }: { doc: CrmDocument }) {
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={state} />
         {expiringSoon ? <StatusBadge status="Expiring soon" /> : null}
-        <label className="ml-auto flex items-center gap-2 text-[0.8125rem] font-semibold">
+        <label className="ml-auto flex items-center gap-2 text-[0.875rem] font-semibold">
           Review status
           <select
             className="control !min-h-9 !w-auto"

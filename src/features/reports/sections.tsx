@@ -1,6 +1,5 @@
 "use client";
 import type { ReactNode } from "react";
-import { StatCard, StatGrid } from "@/components/ui/card";
 import { isLive } from "@/config/env";
 import { channelLabels, destinations, leadStages } from "@/config/lists";
 import { useFinanceSummary, useList } from "@/data";
@@ -9,12 +8,15 @@ import type { Channel, CrmRecords, Lead } from "@/data/types";
 import { plain } from "@/features/finance/words";
 import { dayKey, formatDate, formatMoney, relativeTime } from "@/lib/format";
 import {
+  Area,
   Bars,
-  Columns,
+  Donut,
+  Funnel,
+  Gauge,
   Heat,
+  Kpis,
   Panel,
   type SeriesColor,
-  ShareBar,
   Stacked,
   type StackRow,
   share,
@@ -149,6 +151,7 @@ function BarPanel({
   unit,
   note,
   className,
+  as = "bars",
 }: {
   title: string;
   name: string;
@@ -157,6 +160,7 @@ function BarPanel({
   unit: string;
   note?: string;
   className?: string;
+  as?: "bars" | "donut" | "pie" | "funnel";
 }) {
   return (
     <Panel
@@ -165,7 +169,13 @@ function BarPanel({
       className={className}
       table={barTable(name, data, base)}
     >
-      <Bars data={data} base={base} unit={unit} />
+      {as === "bars" ? (
+        <Bars data={data} base={base} unit={unit} />
+      ) : as === "funnel" ? (
+        <Funnel data={data} unit={unit} />
+      ) : (
+        <Donut data={data} unit={unit} pie={as === "pie"} />
+      )}
     </Panel>
   );
 }
@@ -200,19 +210,7 @@ function StackPanel({
 
 const figures = (
   items: [string, ReactNode, string?, ("danger" | "info")?][],
-) => (
-  <StatGrid>
-    {items.map(([label, value, hint, tone]) => (
-      <StatCard
-        key={label}
-        label={label}
-        value={value}
-        hint={hint}
-        tone={tone}
-      />
-    ))}
-  </StatGrid>
-);
+) => <Kpis items={items} />;
 const grid = "grid grid-cols-1 gap-3 xl:grid-cols-2";
 const wide = "xl:col-span-2";
 
@@ -277,9 +275,10 @@ function SourceChannel({ d }: { d: ReportData }) {
             rows: daily.map((x) => [x.label, x.value]),
           }}
         >
-          <Columns data={daily} unit="enquiries" />
+          <Area data={daily} unit="enquiries" />
         </Panel>
         <BarPanel
+          as="donut"
           title="Enquiries by channel"
           name="Channel"
           data={bySource}
@@ -300,6 +299,7 @@ function SourceChannel({ d }: { d: ReportData }) {
           unit="enquiries"
         />
         <BarPanel
+          as="pie"
           title="Enquiry type"
           name="Type"
           data={group(
@@ -356,11 +356,11 @@ function ResponseTime({ d }: { d: ReportData }) {
       ])}
       <div className={grid}>
         <Panel title="Reply coverage">
-          <ShareBar
-            parts={[
-              ["Reply recorded", base - waiting.length, "first"],
-              ["No reply recorded", waiting.length, "second"],
-            ]}
+          <Gauge
+            label="Reply recorded"
+            value={base - waiting.length}
+            base={base}
+            color={2}
           />
         </Panel>
         <StackPanel
@@ -375,7 +375,7 @@ function ResponseTime({ d }: { d: ReportData }) {
           className={wide}
         >
           {waiting.length ? (
-            <ul className="divide-y divide-line text-[0.8125rem]">
+            <ul className="divide-y divide-line text-[0.875rem]">
               {waiting.slice(0, 6).map((l) => (
                 <li
                   key={l.id}
@@ -438,14 +438,8 @@ function LeadQuality({ d }: { d: ReportData }) {
         <Panel
           title="Share qualified"
           note={`Base: ${base} enquiries; counted by current stage`}
-          className={wide}
         >
-          <ShareBar
-            parts={[
-              ["Qualified or later", good, "first"],
-              ["Not yet qualified", base - good, "rest"],
-            ]}
-          />
+          <Gauge label="Qualified or later" value={good} base={base} />
         </Panel>
         <StackPanel
           title="By destination"
@@ -470,6 +464,7 @@ function LeadQuality({ d }: { d: ReportData }) {
           series={series}
         />
         <BarPanel
+          as="donut"
           title="Consent record"
           name="Consent"
           data={group(d.leads, (l) => l.consent.status, [
@@ -481,6 +476,7 @@ function LeadQuality({ d }: { d: ReportData }) {
           unit="leads"
         />
         <BarPanel
+          className={wide}
           title="Reasons for closing as lost"
           name="Reason"
           data={group(
@@ -527,6 +523,7 @@ function Appointments({ d }: { d: ReportData }) {
       ])}
       <div className={grid}>
         <BarPanel
+          as="donut"
           title="Bookings by status"
           name="Status"
           data={group(d.appointments, (a) => a.status, outcomes)}
@@ -534,6 +531,7 @@ function Appointments({ d }: { d: ReportData }) {
           unit="bookings"
         />
         <BarPanel
+          as="pie"
           title="Meeting channel"
           name="Channel"
           data={group(d.appointments, (a) => a.channel)}
@@ -600,6 +598,7 @@ function StageConversion({ d }: { d: ReportData }) {
       ])}
       <div className={grid}>
         <BarPanel
+          as="funnel"
           title="Leads in each stage"
           note="Current stage, in pipeline order"
           name="Stage"
@@ -640,6 +639,7 @@ function Services({ d }: { d: ReportData }) {
       ])}
       <div className={grid}>
         <BarPanel
+          as="donut"
           title="Cases by service"
           name="Service"
           data={group(d.cases, (c) => c.serviceType)}
@@ -661,6 +661,7 @@ function Services({ d }: { d: ReportData }) {
           unit="cases"
         />
         <BarPanel
+          as="pie"
           title="Cases by case status"
           name="Status"
           data={group(d.cases, (c) => c.status)}
@@ -707,6 +708,7 @@ function Revenue({ d }: { d: ReportData }) {
       ])}
       <div className={grid}>
         <BarPanel
+          as="donut"
           title="Bills by status"
           name="Status"
           data={group(
@@ -719,7 +721,7 @@ function Revenue({ d }: { d: ReportData }) {
         />
         <Panel
           title="Asked and paid, bill by bill"
-          note={isLive ? "CRM records" : "Sample records"}
+          note={`Latest 8, ${isLive ? "CRM" : "sample"} records. All are in the data table.`}
           table={{
             head: ["Bill", "Status", "Amount", "Paid"],
             rows: d.invoices.map((i) => [
@@ -730,7 +732,7 @@ function Revenue({ d }: { d: ReportData }) {
             ]),
           }}
         >
-          <div className="mb-3 flex gap-4 text-[0.8125rem] text-ink-2">
+          <div className="mb-3 flex gap-4 text-[0.875rem] text-ink-2">
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-[2px] bg-chart-1" />
               Paid
@@ -740,8 +742,8 @@ function Revenue({ d }: { d: ReportData }) {
               Not yet paid
             </span>
           </div>
-          <ul className="space-y-1.5 text-[0.8125rem]">
-            {d.invoices.map((i) => (
+          <ul className="space-y-1.5 text-[0.875rem]">
+            {d.invoices.slice(-8).map((i) => (
               <li
                 key={i.id}
                 title={`${i.number}: ${formatMoney({ amount: i.paid, currency: i.total.currency })} paid of ${formatMoney(i.total)} asked (${plain("bill", i.status)})`}
@@ -810,16 +812,16 @@ function CashMovement({ d }: { d: ReportData }) {
       ])}
       <div className={grid}>
         <Panel title="How much has been checked">
-          <ShareBar
-            parts={[
-              ["Checked with bank", matched.length, "first"],
-              ["Not yet checked", base - matched.length, "second"],
-            ]}
+          <Gauge
+            label="Checked with bank"
+            value={matched.length}
+            base={base}
+            color={2}
           />
         </Panel>
         <Panel
           title="Payments checked with bank"
-          note={isLive ? "Oldest first" : "Oldest first, sample amounts"}
+          note={`Latest 8${isLive ? "" : ", sample amounts"}. All are in the data table.`}
           table={{
             head: ["Reference", "Type", "Date", "Amount"],
             rows: matched.map((p) => [
@@ -830,8 +832,8 @@ function CashMovement({ d }: { d: ReportData }) {
             ]),
           }}
         >
-          <ul className="space-y-1.5 text-[0.8125rem]">
-            {matched.map((p) => (
+          <ul className="space-y-1.5 text-[0.875rem]">
+            {matched.slice(-8).map((p) => (
               <li
                 key={p.id}
                 title={`${plain("kind", p.kind)} ${p.reference}, ${formatDate(p.at)}: ${formatMoney(p.amount)}`}
@@ -873,7 +875,7 @@ function CashMovement({ d }: { d: ReportData }) {
         >
           {movement.length ? (
             <div>
-              <div className="mb-3 flex gap-4 text-[0.8125rem] text-ink-2">
+              <div className="mb-3 flex gap-4 text-[0.875rem] text-ink-2">
                 <span className="flex items-center gap-1.5">
                   <span className="size-2.5 rounded-[2px] bg-chart-1" />
                   Received
@@ -898,10 +900,10 @@ function CashMovement({ d }: { d: ReportData }) {
                       <div
                         key={name}
                         title={`${m.label}, ${name.toLowerCase()}: BDT ${value.toLocaleString("en-US")}`}
-                        className="flex h-full w-full max-w-6 flex-col justify-end"
+                        className="flex h-full w-full max-w-8 flex-col justify-end"
                       >
                         <span
-                          className={`block rounded-t-[4px] ${color}`}
+                          className={`grow-y block rounded-t-[8px] ${color}`}
                           style={{ height: `${(value / top) * 100}%` }}
                         />
                       </div>
@@ -909,7 +911,7 @@ function CashMovement({ d }: { d: ReportData }) {
                   </div>
                 ))}
               </div>
-              <div className="mt-1 flex gap-4 text-xs text-ink-2">
+              <div className="mt-1 flex gap-4 text-[0.8125rem] text-ink-2">
                 {movement.map((m) => (
                   <span key={m.label} className="flex-1 text-center">
                     {m.label}
@@ -1044,14 +1046,15 @@ function Chatbot({ d }: { d: ReportData }) {
           series={series}
         />
         <Panel title="Handed to staff" note={`Base: ${base} conversations`}>
-          <ShareBar
-            parts={[
-              ["Handed to staff", withHandoff, "first"],
-              ["No handoff", base - withHandoff, "rest"],
-            ]}
+          <Gauge
+            label="Handed to staff"
+            value={withHandoff}
+            base={base}
+            color={3}
           />
         </Panel>
         <BarPanel
+          as="donut"
           title="Why people were handed over"
           name="Reason"
           data={group(d.handoffs, (h) => h.reason)}
@@ -1059,6 +1062,7 @@ function Chatbot({ d }: { d: ReportData }) {
           unit="handoffs"
         />
         <BarPanel
+          as="funnel"
           title="Handoff progress"
           name="Status"
           data={group(d.handoffs, (h) => h.status, [

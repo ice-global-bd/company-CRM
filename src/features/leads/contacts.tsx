@@ -224,7 +224,7 @@ export function Duplicates() {
                   Needs verification
                 </Button>
               </div>
-              <p className="mt-2 text-xs text-ink-2">
+              <p className="mt-2 text-[0.8125rem] text-ink-2">
                 Merging real records is future backend work; this only records
                 your choice on screen.
               </p>

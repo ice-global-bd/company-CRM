@@ -3,6 +3,7 @@ import { CircleAlert, Upload } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/card";
+import { DateField } from "@/components/ui/date-field";
 import { Dialog } from "@/components/ui/overlay";
 import { toast, withToast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
@@ -36,7 +37,7 @@ export function FilePicker({
         <span className="font-semibold">
           {file ? file.name : "Choose a file or drop it here"}
         </span>
-        <span className="text-xs text-ink-2">
+        <span className="text-[0.8125rem] text-ink-2">
           PDF, JPG, JPEG, PNG or DOCX, up to {maxFileMb} MB
         </span>
         <input
@@ -49,7 +50,7 @@ export function FilePicker({
       {error ? (
         <p
           role="alert"
-          className="mt-1 flex items-center gap-1 text-[0.8125rem] text-danger"
+          className="mt-1 flex items-center gap-1 text-[0.875rem] text-danger"
         >
           <CircleAlert className="size-4" aria-hidden />
           {error}
@@ -132,7 +133,7 @@ export function UploadDialog({
           error={tried ? problem : file ? problem : ""}
         />
         <div className="grid gap-3 md:grid-cols-2">
-          <label className="text-[0.8125rem] font-semibold">
+          <label className="text-[0.875rem] font-semibold">
             Checklist item
             <select
               className="control mt-1 font-normal"
@@ -151,7 +152,7 @@ export function UploadDialog({
             value={category || wanted?.category || "Other"}
             onChange={setCategory}
           />
-          <label className="text-[0.8125rem] font-semibold">
+          <label className="text-[0.875rem] font-semibold">
             Document name
             <input
               className="control mt-1 font-normal"
@@ -160,17 +161,14 @@ export function UploadDialog({
               placeholder={wanted?.label ?? file?.name ?? ""}
             />
           </label>
-          <label className="text-[0.8125rem] font-semibold">
+          <label className="text-[0.875rem] font-semibold">
             Expiry date{" "}
             <span className="font-normal text-ink-2">(Optional)</span>
-            <input
-              type="date"
-              className="control mt-1 font-normal"
-              value={expires}
-              onChange={(e) => setExpires(e.target.value)}
-            />
+            <span className="mt-1 block font-normal">
+              <DateField value={expires} onChange={setExpires} clearable />
+            </span>
           </label>
-          <label className="text-[0.8125rem] font-semibold md:col-span-2">
+          <label className="text-[0.875rem] font-semibold md:col-span-2">
             Description{" "}
             <span className="font-normal text-ink-2">(Optional)</span>
             <textarea

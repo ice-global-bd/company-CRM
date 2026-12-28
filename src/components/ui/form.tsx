@@ -7,6 +7,7 @@ import { z } from "zod";
 import { isLive } from "@/config/env";
 import { cn } from "@/lib/format";
 import { Button } from "./button";
+import { DateField } from "./date-field";
 import { Dialog } from "./overlay";
 
 type Option = string | [value: string, label: string];
@@ -148,7 +149,7 @@ export function Form({
       {errorList.length > 1 ? (
         <div
           role="alert"
-          className="mb-4 rounded-card bg-danger-bg p-3 text-[0.8125rem] text-danger"
+          className="mb-4 rounded-card bg-danger-bg p-3 text-[0.875rem] text-danger"
         >
           <p className="font-bold">Please fix {errorList.length} fields:</p>
           <ul className="list-inside list-disc">
@@ -185,7 +186,7 @@ export function Form({
             >
               <Label
                 {...(group ? { id: `${inputId}-label` } : { htmlFor: inputId })}
-                className="mb-1 block text-[0.8125rem] font-semibold"
+                className="mb-1 block text-[0.875rem] font-semibold"
               >
                 {f.label}
                 {f.optional ? (
@@ -237,7 +238,7 @@ export function Form({
                   <input
                     id={inputId}
                     type="file"
-                    className="mx-auto mt-2 block max-w-full text-[0.8125rem]"
+                    className="mx-auto mt-2 block max-w-full text-[0.875rem]"
                     onChange={(e) =>
                       form.setValue(f.name, e.target.files?.[0]?.name ?? "", {
                         shouldDirty: true,
@@ -245,21 +246,34 @@ export function Form({
                       })
                     }
                   />
-                  <p className="mt-1 text-xs text-ink-2">
+                  <p className="mt-1 text-[0.8125rem] text-ink-2">
                     {isLive
                       ? "Only the file name is recorded."
                       : "Mock only: the file name is used, nothing is uploaded."}
                   </p>
                 </div>
+              ) : f.type === "date" || f.type === "datetime" ? (
+                <DateField
+                  id={inputId}
+                  value={String(values[f.name] ?? "")}
+                  withTime={f.type === "datetime"}
+                  clearable={f.optional}
+                  invalid={!!error}
+                  describedBy={describe}
+                  onChange={(next) =>
+                    form.setValue(f.name, next, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                />
               ) : (
                 <>
                   <input
                     type={
-                      f.type === "datetime"
-                        ? "datetime-local"
-                        : f.type === "combobox" || f.type === "url" || !f.type
-                          ? "text"
-                          : f.type
+                      f.type === "combobox" || f.type === "url" || !f.type
+                        ? "text"
+                        : f.type
                     }
                     list={f.type === "combobox" ? `${inputId}-list` : undefined}
                     autoComplete={f.type === "password" ? "off" : undefined}
@@ -275,18 +289,18 @@ export function Form({
                 </>
               )}
               {f.type === "datetime" ? (
-                <p className="text-xs text-ink-2">Time zone: Asia/Dhaka</p>
+                <p className="text-[0.8125rem] text-ink-2">Time zone: Asia/Dhaka</p>
               ) : null}
               {error ? (
                 <p
                   id={describe}
-                  className="mt-1 flex items-center gap-1 text-[0.8125rem] text-danger"
+                  className="mt-1 flex items-center gap-1 text-[0.875rem] text-danger"
                 >
                   <CircleAlert className="size-4 shrink-0" aria-hidden />
                   {error}
                 </p>
               ) : f.helper ? (
-                <p id={describe} className="mt-1 text-xs text-ink-2">
+                <p id={describe} className="mt-1 text-[0.8125rem] text-ink-2">
                   {f.helper}
                 </p>
               ) : null}

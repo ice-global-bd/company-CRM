@@ -134,7 +134,7 @@ function Sidebar({ rail }: { rail: boolean }) {
             <>
               <span
                 className={cn(
-                  "text-xs tabular-nums",
+                  "text-[0.8125rem] tabular-nums",
                   active ? "font-semibold" : "text-on-brand/75",
                   wide,
                 )}
@@ -212,7 +212,7 @@ function DevTools() {
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-warning-bg px-3 text-xs font-bold text-warning pointer-coarse:min-h-11"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-warning-bg px-3 text-[0.8125rem] font-bold text-warning pointer-coarse:min-h-11"
         >
           <Wrench className="size-3.5" aria-hidden />
           <span className="max-xs:sr-only">{t.demoData}</span>
@@ -222,7 +222,7 @@ function DevTools() {
         <Popover.Content
           align="end"
           sideOffset={6}
-          className="z-60 w-72 rounded-card border border-line bg-surface p-4 text-[0.8125rem] shadow-overlay"
+          className="z-60 w-72 rounded-card border border-line bg-surface p-4 text-[0.875rem] shadow-overlay"
         >
           <p className="mb-3 text-ink-2">{t.demoNote}</p>
           <label className="block font-semibold">
@@ -273,7 +273,7 @@ function OfflineBanner() {
   return online ? null : (
     <div
       role="status"
-      className="flex items-center gap-2 bg-warning-bg px-4 py-2 text-[0.8125rem] text-warning"
+      className="flex items-center gap-2 bg-warning-bg px-4 py-2 text-[0.875rem] text-warning"
     >
       <WifiOff className="size-4" aria-hidden />
       {t.offline}
@@ -343,7 +343,7 @@ function TopBar() {
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate max-lg:sr-only">{t.search}</span>
-        <kbd className="ml-auto whitespace-nowrap text-xs max-lg:hidden">
+        <kbd className="ml-auto whitespace-nowrap text-[0.8125rem] max-lg:hidden">
           Ctrl K
         </kbd>
       </button>
@@ -390,7 +390,7 @@ function TopBar() {
                 <Popover.Close asChild>
                   <Link
                     href="/notifications"
-                    className="text-[0.8125rem] font-semibold text-navy underline"
+                    className="text-[0.875rem] font-semibold text-navy underline"
                   >
                     View all
                   </Link>
@@ -422,7 +422,7 @@ function TopBar() {
             >
               <Avatar name={name || roleLabels[role]} />
               <span className="text-left leading-4 max-xl:hidden">
-                <span className="block text-[0.8125rem] font-semibold">
+                <span className="block text-[0.875rem] font-semibold">
                   {name}
                 </span>
                 <Badge>{roleLabels[role]}</Badge>

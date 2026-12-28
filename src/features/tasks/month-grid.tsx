@@ -27,7 +27,7 @@ export function MonthGrid({
     <>
       <div className="hidden grid-cols-7 gap-px bg-line-2 p-px md:grid">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-          <div key={d} className="bg-page px-2 py-1 text-xs font-semibold">
+          <div key={d} className="bg-page px-2 py-1 text-[0.8125rem] font-semibold">
             {d}
           </div>
         ))}
@@ -38,7 +38,7 @@ export function MonthGrid({
           <div key={day} className="min-h-24 min-w-0 space-y-1 bg-surface p-1">
             <span
               className={cn(
-                "inline-block rounded-full px-1.5 text-xs font-semibold",
+                "inline-block rounded-full px-1.5 text-[0.8125rem] font-semibold",
                 day === today && "bg-gold text-on-gold",
               )}
             >
@@ -53,7 +53,7 @@ export function MonthGrid({
           .filter(([, items]) => items.length)
           .map(([day, items]) => (
             <li key={day}>
-              <p className="text-[0.8125rem] font-bold">
+              <p className="text-[0.875rem] font-bold">
                 {new Intl.DateTimeFormat("en-GB", {
                   weekday: "short",
                   day: "numeric",

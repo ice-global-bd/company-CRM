@@ -80,6 +80,7 @@ Last updated: 5 December 2026.
   Gemini key (encrypted, write-only); answers only when the office is closed (or "any time"), never
   while a person is handling the conversation; daily limits; hands over to a person on request;
   free fixed message and an owner alert when credit runs out. 65 server tests. Not tried with a real key.
+- [x] Theme made consistent (28 December 2026): styled dropdown lists (`appearance: base-select`), own date/time picker (`date-field.tsx`), notices without stripes, rounded calendar blocks and switches, text minimum 13 px. Audit of 30 pages clean apart from stat cells that sit inside a rounded panel.
 - [x] Page slide (28 December 2026): Apple-style slide between pages (View Transitions, 0.6 s); sidebar
   and bars stay still; page tabs and reduced-motion users do not slide.
 - [x] Progress feedback (28 December 2026, waiting for the owner's check): "Today's work" card on the
@@ -218,3 +219,4 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 - Branches: `beta` (new work) and `main` (reviewed, merged by the owner).
 - Run: `npm run dev` (port 3100). Demo controls: yellow "Demo data" button in the top bar.
 - The website project at `Documents/ice-global-site` is read only.
+- [x] Reports page reworked (28 December 2026): line, donut, pie, dial, pipeline and bar charts, animated; plain SVG.

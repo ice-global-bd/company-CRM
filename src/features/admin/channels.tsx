@@ -260,7 +260,7 @@ function AccountRow({
               {account.status === "Active" ? "On" : "Paused"}
             </Badge>
           </p>
-          <p className="text-[0.8125rem] text-ink-2">
+          <p className="text-[0.875rem] text-ink-2">
             {account.display ?? "Not checked with Meta yet"} · ID{" "}
             {account.externalId} · Key {account.tokenHint}
             {account.checkedAt
@@ -295,7 +295,7 @@ function AccountRow({
           </span>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 text-[0.8125rem]">
+      <div className="flex flex-wrap items-center gap-1.5 text-[0.875rem]">
         <span className="text-ink-2">Used by:</span>
         {account.memberIds.length ? (
           account.memberIds.map((id) => <Badge key={id}>{nameOf(id)}</Badge>)

@@ -35,7 +35,7 @@ function MoreFigures({ children }: { children: ReactNode }) {
     <details className="group rounded-card bg-surface shadow-card">
       <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-4 font-semibold text-navy">
         More figures
-        <span className="text-[0.8125rem] font-normal text-ink-2 group-open:hidden">
+        <span className="text-[0.875rem] font-normal text-ink-2 group-open:hidden">
           Upcoming appointments, cases, handoffs, recent activity, sources
         </span>
       </summary>
@@ -323,7 +323,7 @@ export function Overview() {
             <Card
               title="Money summary"
               action={
-                <span className="text-[0.8125rem] text-ink-2">{range}</span>
+                <span className="text-[0.875rem] text-ink-2">{range}</span>
               }
             >
               <StatGrid>
@@ -367,25 +367,25 @@ export function Overview() {
                   href="/finance/payments"
                 />
                 <div className="border-l-[3px] border-dashed border-line-3 px-3 py-1">
-                  <p className="text-[0.8125rem] font-semibold text-ink">
+                  <p className="text-[0.875rem] font-semibold text-ink">
                     Expected, not yet received
                   </p>
                   <p className="text-[1.625rem] font-bold">
                     {formatMoney(finance.forecast)}
                   </p>
-                  <p className="text-xs text-ink-2">
+                  <p className="text-[0.8125rem] text-ink-2">
                     A guess about future money. Not counted above.
                   </p>
                 </div>
               </div>
               {finance.received ? (
-                <p className="mt-3 text-xs text-ink-2">
+                <p className="mt-3 text-[0.8125rem] text-ink-2">
                   {isLive
                     ? "Totals of records held in the CRM."
                     : "Totals of the sample records."}
                 </p>
               ) : (
-                <p className="mt-3 text-xs text-ink-2">
+                <p className="mt-3 text-[0.8125rem] text-ink-2">
                   “—” means there are no figures to show.
                 </p>
               )}
@@ -491,7 +491,7 @@ export function Overview() {
                           {formatTime(a.start)}
                         </span>{" "}
                         · {leadName(allLeads, a.leadId)}
-                        <span className="block text-[0.8125rem] text-ink-2">
+                        <span className="block text-[0.875rem] text-ink-2">
                           {a.purpose} · {nameOf(a.counsellorId)}
                         </span>
                       </span>
@@ -507,7 +507,7 @@ export function Overview() {
           const workload = (
             <Card title="Counsellor workload">
               <div className="overflow-x-auto">
-                <table className="w-full text-[0.8125rem]">
+                <table className="w-full text-[0.875rem]">
                   <thead>
                     <tr className="bg-page text-left">
                       <th className="px-2 py-2">Counsellor</th>
@@ -624,7 +624,7 @@ export function Overview() {
                   .map((h) => (
                     <li key={h.id} className="py-2">
                       <span className="font-medium">{h.person}</span>
-                      <span className="flex flex-wrap gap-2 text-[0.8125rem] text-ink-2">
+                      <span className="flex flex-wrap gap-2 text-[0.875rem] text-ink-2">
                         <ChannelLabel channel={h.channel} />· {h.reason}
                       </span>
                     </li>

@@ -33,7 +33,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center rounded-[3px] px-1.5 text-xs font-medium leading-5",
+        "inline-flex max-w-full items-center rounded-[3px] px-1.5 text-[0.8125rem] font-medium leading-5",
         tone === "neutral"
           ? "text-ink-2 ring-1 ring-line-2 ring-inset"
           : toneClass[tone],
@@ -111,7 +111,7 @@ export function Avatar({
 }) {
   const box = {
     sm: "size-6 text-[0.625rem]",
-    md: "size-9 text-xs",
+    md: "size-9 text-[0.8125rem]",
     lg: "size-14 text-lg",
   }[size];
   return (

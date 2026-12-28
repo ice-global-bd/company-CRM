@@ -52,7 +52,7 @@ function Overlay({
                 {title}
               </RadixDialog.Title>
               {description ? (
-                <RadixDialog.Description className="text-[0.8125rem] text-ink-2">
+                <RadixDialog.Description className="text-[0.875rem] text-ink-2">
                   {description}
                 </RadixDialog.Description>
               ) : null}
@@ -129,7 +129,7 @@ export function ConfirmDialog({
       <div className="space-y-4">
         {children}
         {reason ? (
-          <label className="block text-[0.8125rem] font-semibold">
+          <label className="block text-[0.875rem] font-semibold">
             Reason
             <textarea
               value={why}
@@ -140,7 +140,7 @@ export function ConfirmDialog({
           </label>
         ) : null}
         {confirmWord ? (
-          <label className="block text-[0.8125rem] font-semibold">
+          <label className="block text-[0.875rem] font-semibold">
             Type {confirmWord} to confirm
             <input
               value={typed}

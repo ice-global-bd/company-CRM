@@ -46,7 +46,7 @@ export function SummaryCard({ conversation }: { conversation: Conversation }) {
     );
   const list = (title: string, items: string[]) => (
     <div>
-      <p className="text-xs font-bold">{title}</p>
+      <p className="text-[0.8125rem] font-bold">{title}</p>
       <ul className="list-inside list-disc">
         {items.map((i) => (
           <li key={i}>{i}</li>
@@ -55,14 +55,14 @@ export function SummaryCard({ conversation }: { conversation: Conversation }) {
     </div>
   );
   return (
-    <section className="space-y-2 rounded-card bg-ai-bg p-3 text-[0.8125rem]">
+    <section className="space-y-2 rounded-card bg-ai-bg p-3 text-[0.875rem]">
       <h3 className="flex items-center gap-1.5 font-bold text-ai">
         <Sparkles className="size-4" aria-hidden />
         AI summary — {s.state === "confirmed" ? "confirmed" : "unconfirmed"}
       </h3>
       {s.edited ? (
         <p className="rounded-control bg-surface p-2">
-          <span className="text-xs font-bold">Staff edit: </span>
+          <span className="text-[0.8125rem] font-bold">Staff edit: </span>
           {s.edited}
         </p>
       ) : null}
@@ -174,7 +174,7 @@ export function AssessmentCard({ leadId }: { leadId: string }) {
               <h3 className="text-lg font-bold">Preliminary assessment</h3>
               <Badge tone="ai">AI · not a decision</Badge>
             </div>
-            <p className="text-[0.8125rem] text-ink-2">
+            <p className="text-[0.875rem] text-ink-2">
               Programme: {a.programme} · Checked: {formatDate(a.generatedAt)}
             </p>
             {stale ? (
@@ -194,7 +194,7 @@ export function AssessmentCard({ leadId }: { leadId: string }) {
               ))}
             </ul>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[460px] text-[0.8125rem]">
+              <table className="w-full min-w-[460px] text-[0.875rem]">
                 <thead>
                   <tr className="bg-page text-left">
                     <th className="p-2">Requirement</th>
@@ -217,13 +217,13 @@ export function AssessmentCard({ leadId }: { leadId: string }) {
                 </tbody>
               </table>
             </div>
-            <p className="text-[0.8125rem]">
+            <p className="text-[0.875rem]">
               <b>Missing:</b> {a.missing.join(", ")}
             </p>
-            <p className="text-[0.8125rem]">
+            <p className="text-[0.875rem]">
               <b>Alternatives suggested:</b> {a.alternatives.join(", ")}
             </p>
-            <div className="text-[0.8125rem]">
+            <div className="text-[0.875rem]">
               <b>Sources:</b>
               <ul>
                 {used.map((s) => (
@@ -254,7 +254,7 @@ export function AssessmentCard({ leadId }: { leadId: string }) {
                 Add counsellor outcome
               </Button>
             </div>
-            <p className="text-xs italic text-ink-2">
+            <p className="text-[0.8125rem] italic text-ink-2">
               Final decisions belong to institutions and government authorities.
             </p>
             {adding ? (

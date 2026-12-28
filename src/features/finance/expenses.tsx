@@ -141,7 +141,7 @@ export function Expenses() {
                             aria-hidden
                           />
                           <p>{e.evidence}</p>
-                          <p className="text-xs text-ink-2">
+                          <p className="text-[0.8125rem] text-ink-2">
                             {isLive
                               ? "File name only; the file is not stored"
                               : "Mock preview"}
@@ -177,7 +177,7 @@ export function Expenses() {
                         {own ? (
                           <p
                             id="own-note"
-                            className="text-[0.8125rem] text-warning"
+                            className="text-[0.875rem] text-warning"
                           >
                             You added this, so another person must approve or
                             reject it.

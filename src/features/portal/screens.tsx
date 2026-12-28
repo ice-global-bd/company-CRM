@@ -53,7 +53,7 @@ function DemoChooser() {
   const [id, setId] = useState("");
   return (
     <div className="mt-5 border-t border-line pt-4">
-      <p className="mb-2 text-[0.8125rem] text-ink-2">
+      <p className="mb-2 text-[0.875rem] text-ink-2">
         Demonstration: there are no client accounts. Choose a sample client to
         see their page.
       </p>
@@ -134,7 +134,7 @@ export function PortalSignIn() {
           }
         }}
       />
-      <p className="mt-3 text-[0.8125rem] text-ink-2">
+      <p className="mt-3 text-[0.875rem] text-ink-2">
         Forgotten your password, or no account yet? Ask your counsellor for a
         new link.
       </p>
@@ -191,7 +191,7 @@ export function PortalSetPassword() {
         }}
       />
       {isLive ? null : (
-        <p className="mt-3 text-xs text-ink-2">
+        <p className="mt-3 text-[0.8125rem] text-ink-2">
           Demonstration only: nothing is stored. Do not enter a real password.
         </p>
       )}

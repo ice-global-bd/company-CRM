@@ -76,7 +76,7 @@ export function RevealPhone({ phone }: { phone?: string }) {
         <button
           type="button"
           onClick={() => setShown(!shown)}
-          className="cursor-pointer text-xs font-semibold text-navy underline"
+          className="cursor-pointer text-[0.8125rem] font-semibold text-navy underline"
         >
           {shown ? "Hide" : "Reveal"}
         </button>
@@ -144,12 +144,12 @@ function BoardCard({
           <span className="block break-words text-[0.875rem] font-semibold leading-5">
             {lead.fullName}
           </span>
-          <span className="block text-[0.8125rem] leading-5 text-ink-2">
+          <span className="block text-[0.875rem] leading-5 text-ink-2">
             {[lead.destination, lead.type === "work" ? occupation : lead.level]
               .filter(Boolean)
               .join(", ") || "Not sure"}
           </span>
-          <span className="block text-[0.8125rem] leading-5 text-ink-2">
+          <span className="block text-[0.875rem] leading-5 text-ink-2">
             {lead.intake ? `${lead.intake} intake` : typeLabel(lead)}
           </span>
         </button>
@@ -166,7 +166,7 @@ function BoardCard({
           ]}
         />
       </div>
-      <div className="mt-1.5 flex items-center gap-1.5 pr-2 text-xs text-ink-2">
+      <div className="mt-1.5 flex items-center gap-1.5 pr-2 text-[0.8125rem] text-ink-2">
         <ChannelLabel channel={lead.source} iconOnly />
         <span className="min-w-0 flex-1 truncate">{owner}</span>
         {lead.fromChatbot ? (
@@ -189,7 +189,7 @@ function BoardCard({
         ) : null}
       </div>
       {flags.length ? (
-        <ul className="mt-0.5 flex flex-wrap gap-x-3 pr-2 text-xs font-medium">
+        <ul className="mt-0.5 flex flex-wrap gap-x-3 pr-2 text-[0.8125rem] font-medium">
           {flags.map(([text, color]) => (
             <li key={text} className={color}>
               {text}
@@ -266,7 +266,7 @@ function Board({
               });
             }}
             className={cn(
-              "min-h-11 shrink-0 cursor-pointer rounded-control px-3.5 text-[0.8125rem] font-semibold",
+              "min-h-11 shrink-0 cursor-pointer rounded-control px-3.5 text-[0.875rem] font-semibold",
               phoneColumn === c.id
                 ? "bg-brand text-on-brand"
                 : "bg-surface text-ink shadow-card",
@@ -351,10 +351,10 @@ function Board({
                 )}
               >
                 <header className="flex items-baseline justify-between gap-2 px-2.5 py-2">
-                  <h2 className="text-[0.8125rem] font-semibold">
+                  <h2 className="text-[0.875rem] font-semibold">
                     {column.label}
                   </h2>
-                  <span className="text-[0.8125rem] tabular-nums text-ink-2">
+                  <span className="text-[0.875rem] tabular-nums text-ink-2">
                     {items.length}
                   </span>
                 </header>
@@ -380,7 +380,7 @@ function Board({
                     />
                   ))}
                   {!items.length ? (
-                    <li className="py-6 text-center text-xs text-ink-2">
+                    <li className="py-6 text-center text-[0.8125rem] text-ink-2">
                       No leads
                     </li>
                   ) : null}
@@ -424,7 +424,7 @@ export function LeadTable({
       cell: (l) => (
         <>
           {isOverdue(tasks, l.id) ? (
-            <span className="mr-1.5 rounded-[3px] bg-red px-1.5 text-xs font-bold text-on-brand">
+            <span className="mr-1.5 rounded-[3px] bg-red px-1.5 text-[0.8125rem] font-bold text-on-brand">
               Overdue
             </span>
           ) : null}

@@ -43,7 +43,7 @@ export function PreferencesGrid() {
         }}
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-[0.8125rem]">
+          <table className="w-full min-w-[560px] text-[0.875rem]">
             <thead>
               <tr className="bg-page text-left">
                 <th className="p-2">Event</th>

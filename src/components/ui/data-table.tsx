@@ -238,7 +238,7 @@ export function DataTable<T extends { id: string }>({
               key={key}
               type="button"
               onClick={() => setFilters((f) => ({ ...f, [key]: "" }))}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-pale px-3 py-1 text-xs font-semibold text-navy"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-pale px-3 py-1 text-[0.8125rem] font-semibold text-navy"
             >
               {byId.get(key)?.header}: {value}
               <X className="size-3" aria-label="Remove filter" />
@@ -250,7 +250,7 @@ export function DataTable<T extends { id: string }>({
         </div>
       ) : null}
       {bulkActions && selected.length ? (
-        <div className="flex flex-wrap items-center gap-2 bg-pale px-3 py-2 text-[0.8125rem] font-semibold">
+        <div className="flex flex-wrap items-center gap-2 bg-pale px-3 py-2 text-[0.875rem] font-semibold">
           {selected.length} selected{" "}
           {bulkActions(selected, () => setSelection({}))}
         </div>
@@ -270,7 +270,7 @@ export function DataTable<T extends { id: string }>({
           <div className="hidden max-h-[70vh] overflow-auto md:block">
             <table
               className={cn(
-                "w-full border-collapse text-[0.8125rem]",
+                "w-full border-collapse text-[0.875rem]",
                 fixed && "table-fixed",
               )}
               style={
@@ -316,7 +316,7 @@ export function DataTable<T extends { id: string }>({
                               : "none"
                         }
                         className={cn(
-                          "relative whitespace-nowrap px-3 py-2 text-xs font-semibold first:sticky first:left-0 first:bg-page",
+                          "relative whitespace-nowrap px-3 py-2 text-[0.8125rem] font-semibold first:sticky first:left-0 first:bg-page",
                           right ? "text-right" : "text-left",
                         )}
                       >
@@ -482,10 +482,10 @@ export function DataTable<T extends { id: string }>({
                     </div>
                     {rowActions?.(row.original)}
                   </div>
-                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.8125rem]">
+                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.875rem]">
                     {rest.slice(0, 6).map((cell) => (
                       <div key={cell.id} className="min-w-0 break-words">
-                        <dt className="text-xs text-ink-2">
+                        <dt className="text-[0.8125rem] text-ink-2">
                           {byId.get(cell.column.id)?.header}
                         </dt>
                         <dd>
@@ -519,7 +519,7 @@ export function DataTable<T extends { id: string }>({
           </Button>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[0.8125rem] text-ink-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[0.875rem] text-ink-2">
         <span>
           {total} {total === 1 ? "record" : "records"}
           {isLive ? "" : " · Demo data"}

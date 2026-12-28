@@ -54,7 +54,7 @@ const published: Settings = {
 function Preview({ s }: { s: Settings }) {
   return (
     <div className="space-y-3">
-      <p className="text-[0.8125rem] font-semibold text-ink">Live preview</p>
+      <p className="text-[0.875rem] font-semibold text-ink">Live preview</p>
       <div
         data-theme="light"
         className="text-ink flex h-[640px] w-full max-w-[400px] flex-col overflow-hidden rounded-card bg-surface shadow-overlay"
@@ -67,13 +67,13 @@ function Preview({ s }: { s: Settings }) {
             <span className="block truncate font-bold">
               {s.name || "Assistant"}
             </span>
-            <span className="flex items-center gap-1 text-xs">
+            <span className="flex items-center gap-1 text-[0.8125rem]">
               <span className="size-2 rounded-full bg-gold" aria-hidden />
               Preview
             </span>
           </span>
         </header>
-        <p className="bg-chat-preview px-3 py-1.5 text-center text-xs">
+        <p className="bg-chat-preview px-3 py-1.5 text-center text-[0.8125rem]">
           Preview — sample replies only
         </p>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-light p-3 text-[0.875rem]">
@@ -90,13 +90,13 @@ function Preview({ s }: { s: Settings }) {
             {s.questions.map((q, i) => (
               <span
                 key={i}
-                className="rounded-full border border-navy bg-surface px-3 py-1 text-[0.8125rem] text-navy"
+                className="rounded-full border border-navy bg-surface px-3 py-1 text-[0.875rem] text-navy"
               >
                 {q}
               </span>
             ))}
           </div>
-          <p className="text-xs text-ink-2">{s.guidance}</p>
+          <p className="text-[0.8125rem] text-ink-2">{s.guidance}</p>
         </div>
         <div className="flex gap-2 border-t border-line p-3">
           <span className="flex-1 rounded-control border border-line-2 px-3 py-2 text-[0.875rem] text-ink-2">
@@ -143,7 +143,7 @@ export function ChatbotSettings() {
       | "outOfHours",
     label: string,
   ) => (
-    <label className="block text-[0.8125rem] font-semibold">
+    <label className="block text-[0.875rem] font-semibold">
       {label}
       <textarea
         rows={key === "name" || key === "queue" ? 1 : 2}
@@ -228,7 +228,7 @@ export function ChatbotSettings() {
                     {text("name", "Assistant name")}
                     {text("welcome", "Welcome message")}
                     <fieldset>
-                      <legend className="text-[0.8125rem] font-semibold">
+                      <legend className="text-[0.875rem] font-semibold">
                         Suggested questions
                       </legend>
                       <ul className="space-y-2">
@@ -349,7 +349,7 @@ export function ChatbotSettings() {
                 <Card title="Handoff">
                   <div className="space-y-4">
                     <div>
-                      <p className="text-[0.8125rem] font-semibold">Reasons</p>
+                      <p className="text-[0.875rem] font-semibold">Reasons</p>
                       <ul className="list-inside list-disc">
                         {handoffReasons.map((r) => (
                           <li key={r}>{r}</li>
@@ -377,7 +377,7 @@ export function ChatbotSettings() {
           {changes.map((k) => (
             <li
               key={k}
-              className="rounded-card border border-line-2 p-3 text-[0.8125rem]"
+              className="rounded-card border border-line-2 p-3 text-[0.875rem]"
             >
               <p className="font-bold capitalize">{k}</p>
               <p className="text-danger line-through">{show(saved[k])}</p>

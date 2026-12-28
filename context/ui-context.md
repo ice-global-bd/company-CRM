@@ -115,3 +115,7 @@ Own components in `src/components/ui/` on Radix primitives. Preview all of them 
 ## Icons
 
 Lucide React. 16px inline, 18–20px in buttons and nav.
+
+**Pickers (28 December 2026):** dates and times use `DateField` (`components/ui/date-field.tsx`), never `type="date"` or
+`datetime-local`. Dropdown lists are styled by `select:not([multiple])` with `appearance: base-select`. Notices and
+cards carry no coloured side stripes; text is never below 13 px.

@@ -52,7 +52,7 @@ export function CategoryField({
 
   if (adding)
     return (
-      <div className="text-[0.8125rem] font-semibold">
+      <div className="text-[0.875rem] font-semibold">
         <label htmlFor={id}>New category</label>
         <div className="mt-1 flex gap-2">
           <input
@@ -78,14 +78,14 @@ export function CategoryField({
             Cancel
           </Button>
         </div>
-        <p className="mt-1 text-xs font-normal text-ink-2">
+        <p className="mt-1 text-[0.8125rem] font-normal text-ink-2">
           Everyone can choose it after this upload.
         </p>
       </div>
     );
 
   return (
-    <label className="text-[0.8125rem] font-semibold">
+    <label className="text-[0.875rem] font-semibold">
       Category
       <select
         className="control mt-1 font-normal"
