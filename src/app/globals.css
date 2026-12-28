@@ -159,6 +159,10 @@ body {
 }
 
 @layer base {
+  /* Dropdowns inside the navy title panel would inherit white and turn white on white. */
+  select {
+    color: var(--text-primary);
+  }
   /* Keeps absolutely positioned (screen-reader) text inside its scroll area. */
   .overflow-x-auto,
   .overflow-auto,
