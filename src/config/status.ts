@@ -18,6 +18,8 @@ const groups: Record<Tone, string[]> = {
     "Resolved",
     "Given",
     "Active",
+    "Paid in full",
+    "Matches",
   ],
   warning: [
     "Needs counsellor review",
@@ -40,6 +42,9 @@ const groups: Record<Tone, string[]> = {
     "Under review",
     "Needs correction",
     "Expiring soon",
+    "To be confirmed",
+    "Waiting for approval",
+    "No matching payment",
   ],
   danger: [
     "Missing",
@@ -56,6 +61,9 @@ const groups: Record<Tone, string[]> = {
     "Unsupported file",
     "Suspended",
     "Sensitive",
+    "Late",
+    "Did not go through",
+    "Amount differs",
   ],
   info: [
     "Open",
@@ -69,6 +77,7 @@ const groups: Record<Tone, string[]> = {
     "Contacted",
     "Uploaded",
     "Decision pending",
+    "Waiting for payment",
   ],
   neutral: [
     "Not enough information",
@@ -92,6 +101,8 @@ const groups: Record<Tone, string[]> = {
     "Not provided",
     "Closed",
     "Low",
+    "Not finalised",
+    "Undone",
   ],
   ai: ["Extracted from CV", "AI summary"],
 };

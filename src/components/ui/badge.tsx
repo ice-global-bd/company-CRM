@@ -21,6 +21,19 @@ export const toneClass: Record<Tone, string> = {
   ai: "bg-ai-bg text-ai",
 };
 
+/**
+ * Colour says how much attention a status needs: solid red is a problem, solid
+ * amber is waiting for someone, green is finished, blue is moving, grey is idle.
+ */
+const badgeClass: Record<Tone, string> = {
+  danger: "bg-[var(--danger-solid)] text-white",
+  warning: "bg-[#f7b500] text-[#231a00]",
+  success: "bg-success-bg text-success ring-1 ring-current/45 ring-inset",
+  info: "bg-info-bg text-info ring-1 ring-current/35 ring-inset",
+  neutral: "bg-neutral-bg text-neutral",
+  ai: "bg-ai-bg text-ai ring-1 ring-current/35 ring-inset",
+};
+
 export function Badge({
   tone = "neutral",
   children,
@@ -33,10 +46,8 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center rounded-[3px] px-1.5 text-[0.8125rem] font-medium leading-5",
-        tone === "neutral"
-          ? "text-ink-2 ring-1 ring-line-2 ring-inset"
-          : toneClass[tone],
+        "inline-flex max-w-full items-center rounded-full px-2.5 text-[0.8125rem] font-bold leading-6",
+        badgeClass[tone],
         className,
       )}
     >
