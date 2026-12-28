@@ -103,7 +103,9 @@ export function ColumnChart({
                 dataKey={s.key}
                 name={s.label}
                 fill={colors[s.color]}
-                isAnimationActive={false}
+                radius={[8, 8, 0, 0]}
+                maxBarSize={36}
+                isAnimationActive="auto"
               />
             ))}
           </BarChart>

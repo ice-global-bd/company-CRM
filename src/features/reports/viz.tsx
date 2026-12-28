@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { cn } from "@/lib/format";
 
@@ -598,48 +599,55 @@ function CountUp({ value }: { value: ReactNode }) {
 /** A report's headline figures: the first is filled navy, the rest are white cards. */
 export function Kpis({
   items,
+  className = "md:grid-cols-4",
 }: {
-  items: [string, ReactNode, string?, ("danger" | "info")?][];
+  items: [string, ReactNode, string?, ("danger" | "info")?, string?][];
+  className?: string;
 }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {items.map(([label, value, hint, tone], i) => (
-        <div
+    <div className={cn("grid grid-cols-2 gap-3", className)}>
+      {items.map(([label, value, hint, tone, href], i) => {
+        const Box = href ? Link : "div";
+        return (
+        <Box
           key={label}
+          href={href as string}
           style={{ animationDelay: `${i * 70}ms` }}
           className={cn(
-            "rise min-w-0 rounded-[1.25rem] p-4",
+            "rise block min-w-0 rounded-[1.25rem] p-4",
+            href && "transition-transform hover:-translate-y-0.5",
             i ? "surface-card" : "bg-[var(--navy-deep)] text-white",
           )}
         >
-          <dt
+          <p
             className={cn(
               "text-[0.875rem] font-medium",
               i ? "text-ink-2" : "text-white/85",
             )}
           >
             {label}
-          </dt>
-          <dd
+          </p>
+          <p
             className={cn(
-              "mt-1 break-words text-[1.75rem] font-bold leading-tight tabular-nums",
+              "mt-1 break-words text-[1.25rem] sm:text-[1.75rem] font-bold leading-tight tabular-nums",
               i ? (tone === "danger" ? "text-danger" : "text-navy") : "",
             )}
           >
             <CountUp value={value} />
-          </dd>
+          </p>
           {hint ? (
-            <dd
+            <p
               className={cn(
                 "text-[0.8125rem]",
                 i ? "text-ink-2" : "text-white/75",
               )}
             >
               {hint}
-            </dd>
+            </p>
           ) : null}
-        </div>
-      ))}
-    </dl>
+        </Box>
+        );
+      })}
+    </div>
   );
 }
