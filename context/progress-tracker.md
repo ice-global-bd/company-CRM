@@ -230,3 +230,4 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 - [x] Tags aligned in every table and phone card, new priority colours (29 December 2026, waiting for the owner's check).
 - [x] One smooth open and close motion for every menu, panel, dialog and fold-out (29 December 2026, waiting for the owner's check): `overlay-motion.css`.
 - [x] Inbox redesigned in the manner of Apple's Messages (29 December 2026, waiting for the owner's check): `inbox.tsx`, `inbox.css`.
+- [x] Adding a number, page or Instagram account subscribes it to the Meta app; tested with 3 numbers, 3 pages, 1 Instagram (29 December 2026, not yet tried with real Meta keys).

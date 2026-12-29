@@ -39,6 +39,11 @@ class AccountDto {
   @Matches(/^\d{1,30}$/, { message: "The id is digits only, as Meta shows it." })
   externalId!: string;
   @ApiProperty() @IsString() @Length(20, 1000) token!: string;
+  /** WhatsApp only: the business account the number belongs to. */
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @Matches(/^\d{1,30}$/, { message: "The id is digits only, as Meta shows it." })
+  businessAccountId?: string;
   @ApiProperty({ required: false })
   @IsOptional()
   @IsArray()
@@ -132,6 +137,12 @@ export class ChannelsController implements OnModuleInit {
       body.externalId,
       body.token,
     );
+    await this.messaging.subscribe(
+      body.channel,
+      body.externalId,
+      body.token,
+      body.businessAccountId,
+    );
     return this.channels.create({ ...body, display }, user);
   }
 
@@ -151,6 +162,11 @@ export class ChannelsController implements OnModuleInit {
         current.externalId,
         body.token,
       );
+      await this.messaging.subscribe(
+        current.channel as ChannelKind,
+        current.externalId,
+        body.token,
+      );
     }
     return this.channels.update(id, { ...body, display }, user);
   }
@@ -162,6 +178,11 @@ export class ChannelsController implements OnModuleInit {
     this.manager(user);
     const current = await this.channels.get(id);
     const display = await this.messaging.check(
+      current.channel as ChannelKind,
+      current.externalId,
+      this.channels.token(current),
+    );
+    await this.messaging.subscribe(
       current.channel as ChannelKind,
       current.externalId,
       this.channels.token(current),

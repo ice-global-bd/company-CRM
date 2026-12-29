@@ -188,6 +188,8 @@ export interface ChannelInput {
   channel: ChannelAccount["channel"];
   name: string;
   externalId: string;
+  /** WhatsApp only: the business account the number belongs to. */
+  businessAccountId?: string;
   token: string;
   memberIds: string[];
 }

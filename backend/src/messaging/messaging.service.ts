@@ -130,6 +130,9 @@ class GraphError extends Error {
   }
 }
 
+const PAGE_FIELDS =
+  "?subscribed_fields=messages,messaging_postbacks,message_echoes,message_deliveries,message_reads";
+
 @Injectable()
 export class MessagingService {
   constructor(
@@ -201,6 +204,37 @@ export class MessagingService {
         error instanceof GraphError
           ? `Meta did not accept this id and key: ${error.message}`
           : "Meta could not be checked. Try again.",
+      );
+    }
+  }
+
+  /**
+   * Tells Meta to send this page's or number's messages to our app. Without it
+   * the key works but no message ever arrives. Asking twice does no harm.
+   */
+  async subscribe(
+    channel: MessagingChannel,
+    externalId: string,
+    token: string,
+    businessAccountId?: string,
+  ) {
+    // WhatsApp subscribes the business account, not the single number.
+    if (channel === "whatsapp" && !businessAccountId) return;
+    const path = {
+      whatsapp: `${businessAccountId}/subscribed_apps`,
+      messenger: `${encodeURIComponent(externalId)}/subscribed_apps${PAGE_FIELDS}`,
+      // The key is the linked Page's, so "me" is that Page. Same fields as
+      // Messenger: Meta replaces the list, and both may share one Page.
+      instagram: `me/subscribed_apps${PAGE_FIELDS}`,
+    }[channel];
+    try {
+      const done = await this.graph(path, token, { method: "POST" });
+      if (done.success === false) throw new GraphError("It gave no reason.", 0);
+    } catch (error) {
+      throw new BadRequestException(
+        `The key is right, but Meta would not send messages to the CRM: ${
+          error instanceof GraphError ? error.message : "try again."
+        }`,
       );
     }
   }

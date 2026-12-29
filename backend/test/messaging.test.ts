@@ -61,6 +61,14 @@ before(async () => {
       );
     };
     const url = req.url ?? "";
+    if (url.includes("/subscribed_apps"))
+      return req.headers.authorization === "Bearer no-subscribe-token-xxxxx"
+        ? (res.writeHead(403), res.end('{"error":{"message":"Needs pages_manage_metadata."}}'))
+        : reply({ success: true });
+    // The company's real set: ids 71xx are numbers, 72xx are pages, 7300 is Instagram.
+    if (/^\/v1\/7\d{3}\/messages$/.test(url))
+      return reply({ messages: [{ id: `wamid.OUT${++counter}` }] });
+    if (/^\/v1\/7\d{3}\?/.test(url)) return reply({ name: "ICE Global" });
     if (url === `/v1/${PHONE_ID}/messages`)
       return reply({ messages: [{ id: `wamid.OUT${++counter}` }] });
     if (url === "/v1/2222/messages")
@@ -817,5 +825,117 @@ describe("Instagram", () => {
       200,
     );
     assert.equal((await thread()).items[0].text, "[Deleted by the sender]");
+  });
+});
+
+describe("three WhatsApp numbers, three pages and one Instagram account", () => {
+  const set = [
+    ...["7101", "7102", "7103"].map((id) => ["whatsapp", id] as const),
+    ...["7201", "7202", "7203"].map((id) => ["messenger", id] as const),
+    ["instagram", "7300"] as const,
+  ];
+  const key = (id: string) => `key-of-${id}-for-tests-only`;
+
+  it("keeps all seven apart, and answers each with its own key", async () => {
+    sent = [];
+    const accounts = new Map<string, string>();
+    for (const [channel, id] of set) {
+      const added = expect(
+        await post("/channels", {
+          channel,
+          name: `Account ${id}`,
+          externalId: id,
+          token: key(id),
+          ...(channel === "whatsapp" ? { businessAccountId: "7999" } : {}),
+        }),
+        201,
+      );
+      accounts.set(id, added.id);
+      // Meta was told to send this one's messages here, with its own key.
+      const asked = sent.at(-1)!;
+      assert.equal(asked.method, "POST");
+      assert.equal(asked.auth, `Bearer ${key(id)}`);
+      assert.ok(
+        asked.url.startsWith(
+          `/v1/${{ whatsapp: "7999", messenger: id, instagram: "me" }[channel]}/subscribed_apps`,
+        ),
+      );
+    }
+
+    // The same person writes to all seven at once.
+    const statuses = await Promise.all(
+      set.map(([channel, id]) => {
+        if (channel === "whatsapp") {
+          const payload = whatsapp(text(`seven.${id}`, `To ${id}`, "8801555000111"));
+          payload.entry[0]!.changes[0]!.value.metadata.phone_number_id = id;
+          return webhook(payload);
+        }
+        return webhook({
+          object: channel === "messenger" ? "page" : "instagram",
+          entry: [
+            {
+              id,
+              messaging: [
+                {
+                  sender: { id: `SEVEN${id}` },
+                  recipient: { id },
+                  timestamp: Date.now(),
+                  message: { mid: `seven.${id}`, text: `To ${id}` },
+                },
+              ],
+            },
+          ],
+        });
+      }),
+    );
+    assert.deepEqual(statuses, set.map(() => 200));
+
+    for (const [channel, id] of set) {
+      const rows = await app.db
+        .select()
+        .from(conversations)
+        .where(eq(conversations.accountId, accounts.get(id)!));
+      assert.equal(rows.length, 1, `one conversation on ${id}`);
+      const list = expect(
+        await get(`/messages?conversationId=${rows[0]!.id}`),
+        200,
+      );
+      assert.deepEqual(
+        list.items.map((m: { text: string }) => m.text),
+        [`To ${id}`],
+      );
+      sent = [];
+      expect(
+        await post("/messages", {
+          conversationId: rows[0]!.id,
+          author: "staff",
+          text: `Reply from ${id}`,
+        }),
+        201,
+      );
+      const out = sent.find((s) => s.url.endsWith("/messages"))!;
+      assert.equal(out.auth, `Bearer ${key(id)}`);
+      assert.equal(
+        out.url,
+        channel === "whatsapp" ? `/v1/${id}/messages` : "/v1/me/messages",
+      );
+    }
+  });
+
+  it("does not save a page Meta will not send messages for", async () => {
+    const refused = expect(
+      await post("/channels", {
+        channel: "messenger",
+        name: "No permission",
+        externalId: "7204",
+        token: "no-subscribe-token-xxxxx",
+      }),
+      400,
+    );
+    assert.match(refused.message, /pages_manage_metadata/);
+    const list = expect(await get("/channels"), 200);
+    assert.ok(
+      !list.accounts.some((a: { externalId: string }) => a.externalId === "7204"),
+    );
   });
 });

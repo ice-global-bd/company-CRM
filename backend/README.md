@@ -205,7 +205,9 @@ reports "read" but not "delivered". A message the sender deletes is hidden in th
    Subscribe WhatsApp to `messages`; subscribe Messenger to `messages`, `messaging_postbacks`,
    `message_echoes`, `message_deliveries` and `message_reads`.
 4. *Add WhatsApp number* / *Add Facebook page* / *Add Instagram account* for each one: name, id
+   (a WhatsApp number also needs its WhatsApp Business Account ID)
    and access key; tick its staff.
+   Adding one also subscribes it to the app (`subscribed_apps`), without which Meta sends nothing.
 5. Meta needs a public HTTPS address, so the server must be deployed first (or use a tunnel while
    testing on a computer).
 

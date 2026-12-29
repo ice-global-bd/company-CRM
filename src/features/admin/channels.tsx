@@ -40,7 +40,7 @@ const kinds = {
     idHelp:
       "Meta developer app → WhatsApp → API Setup. A long number, not the phone number itself.",
     keyHelp:
-      "A permanent System User access token with the whatsapp_business_messaging permission (Meta Business settings → System users).",
+      "A permanent System User access token with the whatsapp_business_messaging and whatsapp_business_management permissions (Meta Business settings → System users).",
   },
   messenger: {
     title: "Facebook pages",
@@ -49,7 +49,7 @@ const kinds = {
     idHelp:
       "Facebook page → About → Page transparency, or Meta developer app → Messenger → API Setup.",
     keyHelp:
-      "A Page access token (or System User token) with the pages_messaging permission.",
+      "This page's own Page access token, with the pages_messaging and pages_manage_metadata permissions. A System User token does not work here.",
   },
   instagram: {
     title: "Instagram accounts",
@@ -426,7 +426,13 @@ export function Channels() {
           title={`Add ${kinds[adding].one}`}
           description="The ID and key are checked with Meta before anything is saved."
           submitLabel="Check and add"
-          initial={{ name: "", externalId: "", token: "", memberIds: [] }}
+          initial={{
+            name: "",
+            externalId: "",
+            businessAccountId: "",
+            token: "",
+            memberIds: [],
+          }}
           fields={[
             {
               name: "name",
@@ -438,6 +444,17 @@ export function Channels() {
               label: kinds[adding].idLabel,
               helper: kinds[adding].idHelp,
             },
+            ...(adding === "whatsapp"
+              ? [
+                  {
+                    name: "businessAccountId",
+                    label: "WhatsApp Business Account ID",
+                    helper:
+                      "On the same API Setup page, beside the Phone number ID. Needed for messages to arrive.",
+                    full: true,
+                  },
+                ]
+              : []),
             {
               name: "token",
               label: "Access key (token)",
@@ -459,6 +476,11 @@ export function Channels() {
             const errors: Record<string, string> = {};
             if (v.externalId && !/^\d{1,30}$/.test(String(v.externalId)))
               errors.externalId = "Digits only, as Meta shows it";
+            if (
+              v.businessAccountId &&
+              !/^\d{1,30}$/.test(String(v.businessAccountId))
+            )
+              errors.businessAccountId = "Digits only, as Meta shows it";
             if (v.token && String(v.token).trim().length < 20)
               errors.token = "This looks too short for a Meta access key";
             return errors;
@@ -469,6 +491,8 @@ export function Channels() {
                 channel: adding,
                 name: String(v.name),
                 externalId: String(v.externalId).trim(),
+                businessAccountId:
+                  String(v.businessAccountId ?? "").trim() || undefined,
                 token: String(v.token).trim(),
                 memberIds: (v.memberIds as string[]) ?? [],
               }),
