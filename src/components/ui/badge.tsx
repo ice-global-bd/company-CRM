@@ -151,12 +151,13 @@ export function Avatar({
 }: {
   name: string;
   photo?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }) {
   const box = {
     sm: "size-7 text-2xs",
     md: "size-9 text-xs",
     lg: "size-14 text-lg",
+    xl: "size-24 text-3xl",
   }[size];
   return (
     <span

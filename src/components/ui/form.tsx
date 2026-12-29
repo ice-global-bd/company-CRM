@@ -321,7 +321,8 @@ export function Form({
         })}
       </div>
       {aside ? <div className="mt-4">{aside(values)}</div> : null}
-      <div className="sticky -bottom-5 mt-5 flex justify-end gap-2 border-t border-line bg-surface py-3">
+      {/* Stays in view only in a pop-up; on a page it would cover the fields. */}
+      <div className="mt-5 [.sheet_&]:sticky [.sheet_&]:-bottom-5 flex justify-end gap-2 border-t border-line bg-surface py-3">
         {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
         <Button type="submit" variant="primary" loading={isSubmitting}>
           {submitLabel}

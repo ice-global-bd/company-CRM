@@ -62,13 +62,13 @@ const moduleLabels: Record<string, [label: string, explains: string]> = {
   self: ["Own profile", "Everyone's own account"],
 };
 
-const levelLabels: Record<Access, string> = {
+export const levelLabels: Record<Access, string> = {
   full: "Full",
   limited: "Limited",
   none: "No access",
 };
 
-const levelTone = {
+export const levelTone = {
   full: "success",
   limited: "info",
   none: "neutral",
