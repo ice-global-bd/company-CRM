@@ -49,9 +49,12 @@ export function Contacts() {
                   .map((i) => channelLabels[i.channel])
                   .join(", "),
               cell: (c) => (
-                <span className="flex flex-col gap-1">
+                <span className="tag-stack !max-w-none">
                   {c.channelIdentities.map((i) => (
-                    <span key={i.handle} className="flex flex-wrap gap-2">
+                    <span
+                      key={i.handle}
+                      className="grid gap-1.5 md:grid-cols-[9rem_6rem]"
+                    >
                       <ChannelLabel channel={i.channel} />
                       <Badge tone={i.verified ? "success" : "neutral"}>
                         {i.verified ? "Verified" : "Unverified"}

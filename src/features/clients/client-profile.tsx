@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Avatar, StatusBadge } from "@/components/ui/badge";
+import { Avatar, StageTag, StatusBadge } from "@/components/ui/badge";
 import { Button, LinkButton } from "@/components/ui/button";
 import {
   Card,
@@ -912,8 +912,11 @@ function Workspace({ view, types }: { view: ClientView; types: VisaType[] }) {
                 <span className="block text-xs font-bold">
                   {visaLabels[c.category]}, {c.country}
                 </span>
-                <span className="block text-xs text-ink-2">
-                  {c.status === "Active" ? c.stage : `${c.status}: ${c.stage}`}
+                <span className="my-1.5 flex flex-wrap items-center gap-1.5">
+                  <StageTag stage={c.stage} />
+                  {c.status === "Active" ? null : (
+                    <StatusBadge status={c.status} />
+                  )}
                 </span>
                 <DocumentProgress approved={s.approved} required={s.required} />
               </button>

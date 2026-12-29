@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { labelColor } from "@/config/colors";
 import { EmptyState } from "./states";
 
 /** Single-series horizontal bars. The labels and counts are the text alternative. */
@@ -38,7 +39,10 @@ export function BarList({
           >
             <span
               className="grow-x block h-full rounded-full bg-navy"
-              style={{ width: `${(d.value / max) * 100}%` }}
+              style={{
+                width: `${(d.value / max) * 100}%`,
+                background: labelColor(d.label),
+              }}
             />
           </span>
           <span className="text-right font-semibold tabular-nums">

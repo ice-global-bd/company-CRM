@@ -2,7 +2,7 @@
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge, NameFlag, StageTag, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, PageHeader, StatCard, StatGrid } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
@@ -23,7 +23,13 @@ import {
 } from "./model";
 
 export function VisaTag({ category }: { category: VisaCategoryId }) {
-  return <Badge>{visaTags[category]}</Badge>;
+  return (
+    <Badge
+      fill={{ background: "var(--brand-navy)", color: "var(--on-brand)" }}
+    >
+      {visaTags[category]}
+    </Badge>
+  );
 }
 
 
@@ -47,12 +53,8 @@ export function ClientList() {
       value: (v) => v.client.fullName,
       cell: (v) => (
         <>
-          {isUrgent(v) ? (
-            <span className="mr-1.5 rounded-full bg-danger-solid px-2 py-0.5 text-2xs font-bold text-white">
-              Urgent
-            </span>
-          ) : null}
           {v.client.fullName}
+          {isUrgent(v) ? <NameFlag>Urgent</NameFlag> : null}
         </>
       ),
     },
@@ -61,7 +63,7 @@ export function ClientList() {
       header: "Visa category",
       value: (v) => v.cases.map((c) => visaLabels[c.category]).join(", "),
       cell: (v) => (
-        <span className="flex gap-1">
+        <span className="tag-stack">
           {v.cases.map((c) => (
             <VisaTag key={c.id} category={c.category} />
           ))}
@@ -74,9 +76,10 @@ export function ClientList() {
       value: (v) => v.open[0]?.stage ?? v.client.status,
       cell: (v) =>
         v.open.length ? (
-          <span>
-            {v.open[0]?.stage}
-            {v.open.length > 1 ? ` (+${v.open.length - 1} more)` : ""}
+          <span className="tag-stack">
+            {v.open.map((c) => (
+              <StageTag key={c.id} stage={c.stage} />
+            ))}
           </span>
         ) : (
           <StatusBadge status={v.client.status} />

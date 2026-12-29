@@ -365,20 +365,20 @@ function TopBar() {
           </div>
         ) : null}
         <Popover.Root>
-          <Popover.Trigger asChild>
-            <span className="relative">
+          <span className="relative">
+            <Popover.Trigger asChild>
               <IconButton
                 label={`${t.notifications}${unread ? `, ${unread} unread` : ""}`}
                 icon={Bell}
               />
-              {unread ? (
-                <span
-                  className="pointer-events-none absolute right-1.5 top-1.5 size-2.5 rounded-full bg-red"
-                  aria-hidden
-                />
-              ) : null}
-            </span>
-          </Popover.Trigger>
+            </Popover.Trigger>
+            {unread ? (
+              <span
+                className="pointer-events-none absolute right-1.5 top-1.5 size-2.5 rounded-full bg-red"
+                aria-hidden
+              />
+            ) : null}
+          </span>
           <Popover.Portal>
             <Popover.Content
               align="end"

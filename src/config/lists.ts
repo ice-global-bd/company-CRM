@@ -1,20 +1,19 @@
-import type { Channel, RoleId, Tone } from "@/data/types";
+import type { Channel, RoleId } from "@/data/types";
 
 /** Configurable lists. Components never hard-code these names. */
 export const leadStages: {
   id: string;
   label: string;
-  tone: Tone;
   column: string;
 }[] = [
-  { id: "new", label: "New", tone: "info", column: "new" },
-  { id: "contacted", label: "Contacted", tone: "info", column: "contacted" },
-  { id: "qualified", label: "Qualified", tone: "success", column: "qualified" },
-  { id: "booked", label: "Consultation booked", tone: "ai", column: "booked" },
-  { id: "proposal", label: "Proposal", tone: "ai", column: "proposal" },
-  { id: "won", label: "Won", tone: "success", column: "closed" },
-  { id: "nurture", label: "Nurture", tone: "neutral", column: "closed" },
-  { id: "lost", label: "Closed – lost", tone: "neutral", column: "closed" },
+  { id: "new", label: "New", column: "new" },
+  { id: "contacted", label: "Contacted", column: "contacted" },
+  { id: "qualified", label: "Qualified", column: "qualified" },
+  { id: "booked", label: "Consultation booked", column: "booked" },
+  { id: "proposal", label: "Proposal", column: "proposal" },
+  { id: "won", label: "Won", column: "closed" },
+  { id: "nurture", label: "Nurture", column: "closed" },
+  { id: "lost", label: "Closed – lost", column: "closed" },
 ];
 
 export const boardColumns = [

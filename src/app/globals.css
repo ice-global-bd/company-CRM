@@ -2,6 +2,8 @@
 @import "../styles/tokens.css";
 @import "../styles/mobile.css";
 @import "../styles/page-slide.css";
+@import "../styles/overlay-motion.css";
+@import "../styles/inbox.css";
 
 @font-face {
   font-family: "Albert Sans";
@@ -49,15 +51,13 @@
   --color-danger: var(--danger-fg);
   --color-danger-bg: var(--danger-bg);
   --color-danger-solid: var(--danger-solid);
+  --color-ai-solid: var(--ai-solid);
   --color-info: var(--info-fg);
   --color-info-bg: var(--info-bg);
   --color-neutral: var(--neutral-fg);
   --color-neutral-bg: var(--neutral-bg);
   --color-ai: var(--ai-fg);
   --color-ai-bg: var(--ai-bg);
-  --color-whatsapp: var(--whatsapp);
-  --color-messenger: var(--messenger);
-  --color-instagram: var(--instagram);
   --color-chat-preview: var(--chat-preview);
   /* Albert Sans has no Bangla, so Noto Sans Bengali stays as the fallback. */
   --font-sans: "Albert Sans", var(--font-bengali), system-ui, sans-serif;
@@ -247,7 +247,7 @@ input:is([type="checkbox"], [type="radio"]):focus-visible {
 }
 
 /* Switches inside a page (tabs, views, filters): the same navy pill as the section tabs. */
-.pill-tabs.quiet .pill-tab:is([data-state="active"], [aria-pressed="true"], [aria-selected="true"]) {
+.pill-tabs.quiet .pill-tab:is([data-state="active"], [aria-pressed="true"], [aria-selected="true"], [aria-current="true"]) {
   background: var(--brand-navy);
   color: var(--on-brand);
 }
@@ -262,13 +262,13 @@ input:is([type="checkbox"], [type="radio"]):focus-visible {
     position: relative;
     z-index: 1;
   }
-  .pill-tabs.quiet .pill-tab:is([data-state="active"], [aria-pressed="true"], [aria-selected="true"]) {
+  .pill-tabs.quiet .pill-tab:is([data-state="active"], [aria-pressed="true"], [aria-selected="true"], [aria-current="true"]) {
     anchor-name: --pill;
     background: transparent;
     /* White text waits for the navy to reach it. */
     transition-delay: 0.08s;
   }
-  .pill-tabs.quiet:has(.pill-tab:is([data-state="active"], [aria-pressed="true"], [aria-selected="true"]))::before {
+  .pill-tabs.quiet:has(.pill-tab:is([data-state="active"], [aria-pressed="true"], [aria-selected="true"], [aria-current="true"]))::before {
     content: "";
     position: absolute;
     position-anchor: --pill;
@@ -281,6 +281,13 @@ input:is([type="checkbox"], [type="radio"]):focus-visible {
     transition:
       left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Links that jump down the page (JumpLinks in card.tsx) glide there. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.jump-links) {
+    scroll-behavior: smooth;
   }
 }
 
@@ -311,11 +318,37 @@ input:is([type="checkbox"], [type="radio"]):focus-visible {
   }
 }
 
-/* Tags alone in a table cell share the column's width, so both edges line up. */
+/* Tags in a table fill the column, so both edges line up. A cell with several
+   tags, or a tag and a word, must wrap them in .tag-stack (one per line). */
+.tag-stack {
+  display: inline-grid;
+  gap: 0.25rem;
+}
+td > .tag-stack {
+  display: grid;
+  max-width: 12rem;
+}
+td .badge {
+  vertical-align: middle;
+  justify-content: center;
+}
 td > .badge:only-child {
   width: 100%;
-  max-width: 10rem;
+  max-width: 12rem;
+}
+/* The same table as phone cards: tags fill their half of the card. */
+.card-fields .tag-stack {
+  display: grid;
+}
+.card-fields .badge {
+  width: 100%;
   justify-content: center;
+  font-size: var(--text-2xs);
+}
+/* Source tags start at the left, so the platform icons line up down the column. */
+td .source-tag,
+.card-fields .source-tag {
+  justify-content: flex-start;
 }
 
 /* Fold-out headings: a full-height target. */
@@ -463,6 +496,12 @@ select:not([multiple]) {
   }
 }
 
+/* Slim scroll bars everywhere, in the theme's colour. */
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 /* The floating top bar: frosted white, fully round. */
 .glass-bar {
   background: color-mix(in srgb, var(--surface) 86%, transparent);
@@ -607,41 +646,22 @@ select:not([multiple]) {
   }
 }
 
-/* Overdue leads: a red fill light enough to read on, framed in full-strength
-   red. Left unlayered so it wins over the backgrounds of the parts inside. */
-.card-urgent,
-.row-urgent {
-  --text-secondary: #43262c;
-  --danger-fg: #8c0720;
-  --warning-fg: #664300;
-  --ai-fg: #3b2b93;
-}
-:root[data-theme="dark"] :is(.card-urgent, .row-urgent) {
-  --text-secondary: #f3ced4;
-  --danger-fg: #ffc2cb;
-  --warning-fg: #ffdc93;
-  --ai-fg: #d9d1ff;
-  --navy-ink: #c4defb;
-}
+/* Overdue leads: a white card in a strong red frame, so the solid tags inside
+   keep their colours. Left unlayered so it wins over the backgrounds of the parts inside. */
 .card-urgent {
-  background: var(--urgent-bg);
-  border: 2px solid var(--brand-red);
-  border-left-width: 6px;
+  background: var(--surface);
+  border: 3px solid var(--danger-solid);
+  box-shadow: var(--shadow-card);
 }
 .card-urgent:hover {
-  background: var(--urgent-bg-hover);
+  box-shadow: var(--shadow-raised);
 }
-.row-urgent > td,
-.row-urgent:hover > td {
-  background: var(--urgent-bg);
-  border-bottom: 1px solid var(--brand-red);
-  border-top: 1px solid var(--brand-red);
-}
-.row-urgent:hover > td {
-  background: var(--urgent-bg-hover);
+.row-urgent > td {
+  border-bottom: 1px solid var(--danger-solid);
+  border-top: 1px solid var(--danger-solid);
 }
 .row-urgent > td:first-child {
-  box-shadow: inset 6px 0 0 var(--brand-red);
+  box-shadow: inset 6px 0 0 var(--danger-solid);
 }
 
 @layer components {

@@ -2,6 +2,7 @@ import type { Tone } from "@/data/types";
 
 const groups: Record<Tone, string[]> = {
   success: [
+    "Low",
     "Possible match",
     "Done",
     "Confirmed",
@@ -38,7 +39,6 @@ const groups: Record<Tone, string[]> = {
     "New file requested",
     "Invited",
     "Documents pending",
-    "High",
     "Under review",
     "Needs correction",
     "Expiring soon",
@@ -47,6 +47,7 @@ const groups: Record<Tone, string[]> = {
     "No matching payment",
   ],
   danger: [
+    "High",
     "Missing",
     "Expired",
     "Overdue",
@@ -66,6 +67,7 @@ const groups: Record<Tone, string[]> = {
     "Amount differs",
   ],
   info: [
+    "Normal",
     "Open",
     "Rescheduled",
     "Issued",
@@ -96,11 +98,9 @@ const groups: Record<Tone, string[]> = {
     "Deactivated",
     "Revoked",
     "Preparing",
-    "Normal",
     "On hold",
     "Not provided",
     "Closed",
-    "Low",
     "Not finalised",
     "Undone",
   ],

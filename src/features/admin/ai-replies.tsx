@@ -162,7 +162,7 @@ export function AiReplies() {
             {
               name: "model",
               label: "Model name",
-              helper: "A small, cheap model is enough. For Claude: claude-haiku-5-5.",
+              helper: "A small, cheap model is enough. For Claude: claude-haiku-5-5. For Gemini: gemini-3.5-flash-lite.",
             },
             {
               name: "apiKey",

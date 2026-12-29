@@ -30,7 +30,10 @@ Opening and closing the sidebar glides in 0.35 s; its words and counts fade.
 The gold highlight of the side menu and phone bar glides too (`.menu-glide`, `.menu-chosen`).
 Switches inside a page (`.pill-tabs.quiet`) glide their pill by CSS anchor positioning, and `SwitchMotion`
 (`components/shell/switch-motion.tsx`) slides the new content in, 0.42 s, without blocking clicks. A new switch needs
-no code; put `data-no-slide` around one that does not change what is below it. Put `data-no-slide` on any link that must first ask "Leave
+no code; put `data-no-slide` around one that does not change what is below it. Bars that jump down a long
+page (Reports, How to use) use `JumpLinks` (`card.tsx`): the pill glides to the clicked link and follows
+the reader's scrolling, and the page scrolls smoothly. Its sections need an `id` and `scroll-mt-36`.
+Put `data-no-slide` on any link that must first ask "Leave
 without saving?".
 
 ## Colors
@@ -64,11 +67,11 @@ The first look read as generic. These rules replace parts of spec 3.2–3.8 and 
 - Figures share one ruled panel (`StatGrid`); no icon circles. A figure that needs action is a solid tile: red for a problem, amber for waiting. All others stay white.
 - The chosen option in a dropdown list is solid navy with white text, like the switches.
 - Tick boxes, option buttons, on/off switches and file pickers are drawn by `globals.css` (`@layer base`), never the browser's own. A Yes/No field in a form is one bordered row with a switch.
-- Status colour is always solid (`solidClass` in `badge.tsx`), never a pale fill with an outline (owner request, 28 December 2026). Pale fills are only for notices and notes that are read as text. The overdue lead card below is the one exception.
+- Status colour is always solid (`solidClass` in `badge.tsx`), never a pale fill with an outline (owner request, 28 December 2026). Pale fills are only for notices and notes that are read as text.
 - No eyebrow labels, no all-caps labels, no decorative dots or sparkles in tags.
 - Colour marks what needs attention (overdue, due, consent, handoff).
-- Board cards: no avatar circles; flags are short coloured text.
-- An overdue lead (open task past its due day) has a soft red fill (`--urgent-bg`) with a full-strength red frame and dark text (light text in dark theme), on board cards, lead table rows and phone cards (`.card-urgent`, `.row-urgent`). Overdue leads are listed first and labelled “Overdue”. Solid red was rejected as hard to read.
+- Board cards: no avatar circles; flags, source and consent are solid tags, never coloured text.
+- An overdue lead (open task past its due day) is a white card in a 3px solid red frame with a solid red “Overdue” tag; table rows get red lines and a red left edge (`.card-urgent`, `.row-urgent`). Overdue leads are listed first. Rejected: solid red fill (hard to read) and light red fill (dull, and it muddied the tags).
 
 ## Reports
 
@@ -131,9 +134,23 @@ Lucide React. 16px inline, 18–20px in buttons and nav.
 cards carry no coloured side stripes; text is never below 14 px, apart from `text-2xs`.
 
 **Status pills (28 December 2026):** solid red = a problem, solid amber = waiting for someone, solid green = finished,
-solid blue = in progress, grey = idle (owner asked for bold green and blue too). Labels that are not a status, such
-as visa type or permission, stay grey. New status wording must be added to `config/status.ts`, or it shows grey.
-A tag alone in a table cell fills the column (up to 10rem) with centred text, so both edges line up.
+solid blue = in progress, solid slate = idle or a plain label such as visa type (owner asked for bold green and blue too).
+New status wording must be added to `config/status.ts`, or it shows slate.
+**Table alignment (owner request, 29 December 2026):** in every table, all tags in a column share the same left and
+right edge. A tag fills its column (up to 12rem) with centred text. Several tags in one cell go in `.tag-stack`, one per
+line; never put loose text such as "+1 more" beside a tag. A flag on a name goes under it (`NameFlag`), so names start
+at the same edge. Progress bars have equal length. Phone cards follow the same rule.
+**Priority:** High and Sensitive red, Normal blue, Low green. Visa category is always navy, so it does not compete with stage.
+
+**Stage and source colours (owner request, 29 December 2026).** Every lead stage and every source has its own bold
+colour, set once in `config/colors.ts` (tokens `--stage-*`, `--source-*`) and used by tags, board headings and charts.
+- Stages are round pills: New blue, Contacted teal, Qualified violet, Consultation booked magenta, Proposal burnt orange,
+  Won green, Nurture slate, Closed – lost near-black (near-white in dark theme). Visa case stages use the same set.
+- Sources are squarer tags with an icon, so they never read as a status: WhatsApp green, Messenger blue, Instagram pink,
+  Website chat navy, Website form orange, Manual slate, Referral brown.
+- Consent: given green, not recorded amber, withdrawn red.
+- Text on every colour is at least 4.5:1. The name is always written; colour is never the only sign.
+- A new stage or source must be added to `config/colors.ts`, or it shows slate.
 
 **Modern pass (28 December 2026):** figure tiles are separate cards (`StatGrid`); tabs are
 pill switches (`.pill-tabs`); lists of people show an `Avatar`.
@@ -145,3 +162,13 @@ pill switches (`.pill-tabs`); lists of people show an `Avatar`.
   rejected). Switches inside a page use `.pill-tabs.quiet`, which adds the glide.
 - A table row opens its record wherever it is clicked, and row buttons stay in view when the table scrolls sideways (`.row-actions`).
 - The dashboard shows one "Next up" task with its button. A repeated warning is one line, with the detail folded away.
+
+**Opening and closing (owner request, 29 December 2026).** Nothing may pop in or out. `src/styles/overlay-motion.css` holds
+the one motion for menus, panels, pickers, dialogs, drawers, dropdown lists, fold-outs and the light/dark switch; new
+overlays built on `Menu`, `Dialog`, `Drawer` or a Radix popover get it without extra code. Dialogs that are removed at
+once still leave smoothly (`useLeaveMotion` in `overlay-sheet.ts`). With "less motion" set on the device, all open at once.
+
+**Inbox (owner request, 29 December 2026).** Laid out like Apple's Messages (`src/styles/inbox.css`): the customer on the
+left; staff (navy) and the AI (`--ai-solid`) on the right; writer and time shown once per run of messages; frosted header
+and reply bar that messages slide under; one navy highlight that glides down the list. On a phone the conversation slides
+over the list and back. Scroll bars are slim and in the theme's colour on every page.

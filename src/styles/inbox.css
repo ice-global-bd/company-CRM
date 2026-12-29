@@ -1,0 +1,115 @@
+/* The inbox, in the manner of Apple's Messages. */
+.glass-strip {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* Conversation list: rounded rows and one navy highlight that glides between them. */
+.thread-row {
+  position: relative;
+  z-index: 1;
+  border-radius: 1rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    scale 0.35s var(--spring, ease-out);
+}
+.thread-row:hover {
+  background: var(--brand-pale);
+}
+.thread-row:active {
+  scale: 0.98;
+}
+.thread-row[aria-current="true"] {
+  background: var(--brand-navy);
+  color: var(--on-brand);
+}
+.thread-row[aria-current="true"] .text-ink-2 {
+  color: rgb(255 255 255 / 85%);
+}
+/* Keeps the navy "Website chat" tag visible on the navy row. */
+.thread-row[aria-current="true"] .source-tag {
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 85%);
+}
+@supports (anchor-scope: --thread) {
+  .thread-list {
+    position: relative;
+    anchor-scope: --thread;
+  }
+  .thread-row[aria-current="true"] {
+    anchor-name: --thread;
+    background: transparent;
+  }
+  .thread-list:has([aria-current="true"])::before {
+    content: "";
+    position: absolute;
+    position-anchor: --thread;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    border-radius: 1rem;
+    background: var(--brand-navy);
+    transition:
+      top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+.thread-filters .pill-tabs {
+  width: 100%;
+}
+.thread-filters .pill-tab {
+  flex: 1 0 auto;
+  min-height: 2.25rem;
+  padding-inline: 0.625rem;
+}
+
+.bubble {
+  max-width: min(85%, 36rem);
+  border-radius: 1.25rem;
+  padding: 0.5rem 0.875rem;
+}
+/* The last bubble in a run points at whoever wrote it. */
+.bubble.last-left {
+  border-bottom-left-radius: 0.3rem;
+}
+.bubble.last-right {
+  border-bottom-right-radius: 0.3rem;
+}
+.composer-box {
+  field-sizing: content;
+  min-height: 2.75rem;
+  max-height: 10rem;
+  resize: none;
+  border-radius: 1.375rem;
+  padding: 0.5625rem 1rem;
+  transition: background-color 0.25s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thread-messages {
+    animation: fade-in 0.3s ease-out;
+  }
+  .thread-messages > li:last-child {
+    animation: bubble-in 0.5s var(--spring) backwards;
+  }
+  .contact-card {
+    animation: dialog-in 0.5s var(--spring) backwards;
+  }
+  /* On a phone the conversation slides over the list, and back. */
+  @media (max-width: 39.99rem) {
+    .thread-pane {
+      animation: drawer-in 0.45s var(--spring) backwards;
+    }
+    .thread-pane.leaving {
+      animation: drawer-out 0.22s var(--close) both;
+    }
+  }
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.9);
+  }
+}

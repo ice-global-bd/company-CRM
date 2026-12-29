@@ -191,7 +191,7 @@ function RoleAccess() {
             {data.modules.map((module) => {
               const [label, explains] = moduleLabels[module] ?? [module, ""];
               return (
-                <tr key={module} className="border-t border-line align-top">
+                <tr key={module} className="border-t border-line">
                   <th scope="row" className="px-3 py-2 text-left">
                     <span className="block font-semibold">{label}</span>
                     <span className="block font-normal text-ink-2">
@@ -205,7 +205,7 @@ function RoleAccess() {
                     return (
                       <td key={r} className="px-2 py-2">
                         {fixed || !owner ? (
-                          <span className="inline-flex items-center gap-1">
+                          <span className="flex min-w-28 items-center gap-1 [&_.badge]:flex-1">
                             {fixed ? (
                               <Lock
                                 className="size-3.5 text-ink-2"

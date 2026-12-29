@@ -326,7 +326,7 @@ export const guideTopics: GuideTopic[] = [
     steps: [
       "Open Inbox. Conversations waiting for a reply are marked.",
       "Click one, type your reply and click Send via WhatsApp (or the channel shown). It goes out from the number or page shown after via.",
-      "Tick Internal note under the reply box to write something only staff can see.",
+      "Choose Internal note above the reply box to write something only staff can see.",
       "Under the message you can see sent, delivered, read or failed.",
     ],
     notes: [

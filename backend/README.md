@@ -231,6 +231,11 @@ limits not reached; nobody answered the latest message. Any staff reply pauses t
 conversation. No credit, a bad key or a wrong model stop it and alert the owner; customers then get
 the fixed office-closed message instead. `AI_BASE_URL` exists only for tests.
 
+`GEMINI_API_KEY` in `.env` works without entering a key in the CRM (model `gemini-3.5-flash-lite`
+unless changed there). A key saved in the CRM wins. The AI still has to be switched on. A free key
+is for testing with made-up messages only: Google may use what is sent to improve its products,
+which the paid plan does not do.
+
 ## Client portal
 
 Clients sign in to see their applications' milestones. Their accounts and sessions are separate

@@ -3,7 +3,12 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DetailList, FilterSelect, PageHeader } from "@/components/ui/card";
+import {
+  DetailList,
+  FilterSelect,
+  JumpLinks,
+  PageHeader,
+} from "@/components/ui/card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
@@ -82,20 +87,10 @@ export function ReportView({
         </p>
       )}
       {single ? null : (
-        <nav
-          aria-label="Report sections"
-          className="app-chrome no-scrollbar !sticky top-[calc(56px+env(safe-area-inset-top))] z-20 pill-tabs quiet lg:top-[92px]"
-        >
-          {list.map((r) => (
-            <a
-              key={r.slug}
-              href={`#${r.slug}`}
-              className="pill-tab flex items-center"
-            >
-              {r.title}
-            </a>
-          ))}
-        </nav>
+        <JumpLinks
+          label="Report sections"
+          items={list.map((r) => [r.slug, r.title])}
+        />
       )}
       {error ? (
         <ErrorState error={error} onRetry={retry} />

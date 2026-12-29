@@ -43,9 +43,28 @@
   --neutral-bg: #eeeff4;
   --ai-fg: #4b3aa8;
   --ai-bg: #eeebff;
-  --whatsapp: #25d366;
-  --messenger: #0866ff;
-  --instagram: #d62976;
+  --neutral-solid: #64748b;
+  --ai-solid: #5b3fd6;
+  /* One bold colour per stage. White text unless an -ink is given; all 4.5:1 or better. */
+  --stage-new: #2563eb;
+  --stage-contacted: #0e7490;
+  --stage-qualified: #7c3aed;
+  --stage-booked: #c026d3;
+  --stage-proposal: #c2410c;
+  --stage-won: #15803d;
+  --stage-lost: #1f2937;
+  --stage-lost-ink: #ffffff;
+  --stage-offer: #be185d;
+  --stage-permit: #92400e;
+  /* One per source: the platform's own colour where it has one. */
+  --source-chat: #0f3f6b;
+  --source-whatsapp: #25d366;
+  --source-whatsapp-ink: #1a1206;
+  --source-messenger: #0866ff;
+  --source-instagram: #d62976;
+  --source-form: #ff8a1f;
+  --source-form-ink: #1a1206;
+  --source-referral: #92400e;
   --chat-preview: #fff8e6;
   /* Fixed roles, separate from surfaces so they can differ per theme. */
   --navy-ink: var(--brand-navy); /* navy used as text, icons and outlines */
@@ -67,8 +86,6 @@
   --cat-4: #e0654a;
   --cat-5: #7a5bc7;
   --cat-6: #8a94a8;
-  --urgent-bg: #ffd9df;
-  --urgent-bg-hover: #ffccd4;
 }
 
 /* [PROPOSED] dark theme, requested by the owner. Same hues, contrast kept. */
@@ -114,6 +131,7 @@
   --cat-4: #f0826a;
   --cat-5: #a38be6;
   --cat-6: #9aa3b5;
-  --urgent-bg: #4a1520;
-  --urgent-bg-hover: #581a27;
+  --stage-lost: #cbd5e1;
+  --stage-lost-ink: #1a1206;
+  --source-chat: #2c6cab;
 }

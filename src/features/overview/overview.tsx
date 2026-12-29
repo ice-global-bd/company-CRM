@@ -628,7 +628,7 @@ export function Overview() {
                     <li key={h.id} className="py-2">
                       <span className="font-medium">{h.person}</span>
                       <span className="flex flex-wrap gap-2 text-xs text-ink-2">
-                        <ChannelLabel channel={h.channel} />· {h.reason}
+                        <ChannelLabel channel={h.channel} /> {h.reason}
                       </span>
                     </li>
                   ))}

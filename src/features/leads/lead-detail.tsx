@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/states";
 import { toast, withToast } from "@/components/ui/toast";
 import { isLive } from "@/config/env";
+import { labelFill } from "@/config/colors";
 import { channelLabels, leadStages } from "@/config/lists";
 import { useList, useSave } from "@/data";
 import type { Field, Lead } from "@/data/types";
@@ -549,10 +550,10 @@ export function LeadSummary({
                       key={s.id}
                       title={s.label}
                       aria-current={i === current ? "step" : undefined}
-                      className={cn(
-                        "h-2.5 flex-1 rounded-full",
-                        i <= current ? "bg-navy" : "bg-neutral-bg",
-                      )}
+                      style={
+                        i <= current ? labelFill(s.label) : undefined
+                      }
+                      className="h-2.5 flex-1 rounded-full bg-neutral-bg"
                     >
                       <span className="sr-only">{s.label}</span>
                     </li>

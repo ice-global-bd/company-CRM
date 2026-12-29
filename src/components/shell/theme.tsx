@@ -8,6 +8,7 @@ import {
   setPreferences,
   usePreferences,
 } from "@/data/preferences";
+import { cn } from "@/lib/format";
 import { chromeColor } from "./theme-script";
 
 const query = "(prefers-color-scheme: dark)";
@@ -27,7 +28,14 @@ function useSystemDark() {
 function applyTheme(theme: Preferences["theme"], systemDark: boolean) {
   const resolved =
     theme === "dark" || (theme === "system" && systemDark) ? "dark" : "light";
-  document.documentElement.dataset.theme = resolved;
+  const root = document.documentElement;
+  const change = () => {
+    root.dataset.theme = resolved;
+  };
+  // Fade between the two, but not on the first load.
+  if (root.dataset.theme && root.dataset.theme !== resolved && document.startViewTransition)
+    document.startViewTransition(change);
+  else change();
   for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
     meta.setAttribute("content", chromeColor[resolved]);
 }
@@ -55,7 +63,7 @@ export function ThemeButton({ className }: { className?: string }) {
     <IconButton
       label={dark ? "Switch to light mode" : "Switch to dark mode"}
       icon={dark ? Sun : Moon}
-      className={className}
+      className={cn("theme-button", className)}
       onClick={() => setPreferences({ theme: dark ? "light" : "dark" })}
     />
   );

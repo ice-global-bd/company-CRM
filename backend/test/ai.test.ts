@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { after, before, describe, it } from "node:test";
+import { classify } from "../src/ai/ai.service.js";
 import { expect, Harness, startApp } from "./harness.js";
 
 const SECRET = "app-secret-for-tests-only";
 const PHONE_ID = "1111";
+const GEMINI_KEY = "gemini-test-key-for-tests-only";
 const AI_KEY = "sk-test-key-for-tests-only-1234";
 
 let fake: Server;
@@ -57,6 +59,11 @@ before(async () => {
         content: [{ type: "text", text: `A counsellor will confirm that.${handoff}` }],
       });
     }
+    // Gemini's route, answering in two pieces as the real one does.
+    if (path.includes(":generateContent") && req.headers["x-goog-api-key"] === GEMINI_KEY)
+      return reply(200, {
+        candidates: [{ content: { parts: [{ text: "First piece," }, { text: " second piece." }] } }],
+      });
     res.writeHead(404);
     res.end("{}");
   });
@@ -296,5 +303,42 @@ describe("when there is no credit", () => {
     await customer("Now with credit");
     await until(() => sent.length === 1, "the AI reply");
     assert.match(sent[0]!.body!.text!.body!, /A counsellor will confirm that\./);
+  });
+});
+
+describe("Gemini key in the server settings", () => {
+  it("works without a saved key, sends the whole answer, and is never shown", async () => {
+    const other = await startApp(
+      { appSecret: SECRET, verifyToken: "verify-token-for-tests", graphUrl: url, graphVersion: "v1" },
+      { aiBaseUrl: url, geminiKey: GEMINI_KEY },
+    );
+    const main = { app, owner };
+    try {
+      app = other;
+      owner = await other.staff("owner", "owner");
+      const channel = { channel: "whatsapp", name: "Main", externalId: PHONE_ID, token: "wa-token-for-tests-only-000" };
+      expect(await call("POST", "/channels", channel), 201);
+      const view = expect(await settings({ enabled: true, office: CLOSED, delaySeconds: 0 }), 200);
+      assert.equal(view.hasKey, true);
+      assert.equal(view.provider, "gemini");
+      assert.ok(!JSON.stringify(view).includes(GEMINI_KEY));
+      assert.deepEqual(expect(await call("POST", "/ai/check"), 201), { ok: true });
+      sent = [];
+      await customer("Hello");
+      await until(() => sent.length === 1, "the Gemini reply");
+      assert.match(sent[0]!.body!.text!.body!, /^First piece, second piece\./);
+    } finally {
+      ({ app, owner } = main);
+      await other.stop();
+    }
+  });
+
+  it("tells a busy minute from a used-up limit and a wrong key", () => {
+    const kind = (status: number, message: string) => classify(status, { error: { message } }).kind;
+    const quota = `You exceeded your current quota, please check your plan. ${"More words. ".repeat(30)}`;
+    assert.equal(kind(429, `${quota} limit: 15, Requests per minute limit exceeded on Free Tier.`), "transient");
+    assert.equal(kind(429, `${quota} limit: 0, tokens per minute limit exceeded on Free Tier.`), "credit");
+    assert.equal(kind(429, `${quota} limit: 500, Requests per day limit exceeded.`), "credit");
+    assert.equal(kind(400, "API key not valid. Please pass a valid API key."), "key");
   });
 });

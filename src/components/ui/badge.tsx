@@ -7,6 +7,7 @@ import {
   PenLine,
   Share2,
 } from "lucide-react";
+import { labelFill } from "@/config/colors";
 import { channelLabels, leadStages } from "@/config/lists";
 import { statusTones } from "@/config/status";
 import type { Channel, Consent, Origin, Tone } from "@/data/types";
@@ -24,32 +25,36 @@ export const toneClass: Record<Tone, string> = {
 
 /**
  * Colour says how much attention a status needs: solid red is a problem, solid
- * amber is waiting for someone, green is finished, blue is moving, grey is idle.
- * Labels that are not a status (visa type, permission) stay grey.
+ * amber is waiting for someone, green is finished, blue is moving, slate is idle.
+ * Stages and sources have their own colours in config/colors.ts.
  */
 export const solidClass: Record<Tone, string> = {
   danger: "bg-[var(--danger-solid)] text-white",
   warning: "bg-[var(--warning-solid)] text-[var(--on-warning)]",
   success: "bg-[var(--success-solid)] text-white",
   info: "bg-[var(--info-solid)] text-white",
-  neutral: "bg-neutral-bg text-neutral",
-  ai: "bg-ai-bg text-ai ring-1 ring-current/35 ring-inset",
+  neutral: "bg-[var(--neutral-solid)] text-white",
+  ai: "bg-[var(--ai-solid)] text-white",
 };
 
 export function Badge({
   tone = "neutral",
+  fill,
   children,
   className,
 }: {
   tone?: Tone;
+  /** A colour of its own (labelFill) instead of a tone. */
+  fill?: React.CSSProperties;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <span
+      style={fill}
       className={cn(
         "badge inline-flex max-w-full items-center rounded-full px-2.5 text-xs font-bold leading-6",
-        solidClass[tone],
+        fill ? undefined : solidClass[tone],
         className,
       )}
     >
@@ -62,9 +67,39 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={statusTones[status] ?? "neutral"}>{status}</Badge>;
 }
 
+/** A red word under a name in a table. Below, so every name starts at the same edge. */
+export function NameFlag({ children }: { children: string }) {
+  return (
+    <span className="block w-fit rounded-full bg-danger-solid px-2 text-2xs font-bold leading-5 text-white">
+      {children}
+    </span>
+  );
+}
+
+/** A visa case stage, by name. */
+export function StageTag({ stage }: { stage: string }) {
+  return <Badge fill={labelFill(stage)}>{stage}</Badge>;
+}
+
 export function StageBadge({ stageId }: { stageId: string }) {
-  const stage = leadStages.find((s) => s.id === stageId);
-  return <Badge tone={stage?.tone}>{stage?.label ?? stageId}</Badge>;
+  return (
+    <StageTag
+      stage={leadStages.find((s) => s.id === stageId)?.label ?? stageId}
+    />
+  );
+}
+
+/** Board column heading, in the same colour as the stage's tag. */
+export function StageHeading({ stage, count }: { stage: string; count: number }) {
+  return (
+    <header
+      style={labelFill(stage)}
+      className="mb-1.5 flex items-baseline justify-between gap-2 rounded-control px-3 py-2 text-xs font-bold"
+    >
+      <h2>{stage}</h2>
+      <span className="tabular-nums">{count}</span>
+    </header>
+  );
 }
 
 export function ConsentBadge({ consent }: { consent: Consent }) {
@@ -85,32 +120,26 @@ export function OriginBadge({ origin }: { origin: Origin }) {
   return <StatusBadge status={originLabels[origin]} />;
 }
 
-const channelIcons: Record<Channel, [LucideIcon, string]> = {
-  web_chat: [MessageSquare, "text-navy"],
-  whatsapp: [MessageCircle, "text-whatsapp"],
-  messenger: [MessageCircle, "text-messenger"],
-  instagram: [AtSign, "text-instagram"],
-  web_form: [Mail, "text-navy"],
-  manual: [PenLine, "text-ink-2"],
-  other: [Share2, "text-ink-2"],
+const channelIcons: Record<Channel, LucideIcon> = {
+  web_chat: MessageSquare,
+  whatsapp: MessageCircle,
+  messenger: MessageCircle,
+  instagram: AtSign,
+  web_form: Mail,
+  manual: PenLine,
+  other: Share2,
 };
-export function ChannelLabel({
-  channel,
-  iconOnly,
-}: {
-  channel: Channel;
-  iconOnly?: boolean;
-}) {
-  const [Icon, color] = channelIcons[channel];
+/** Where an enquiry came from: a squarer tag with an icon, so it never reads as a status. */
+export function ChannelLabel({ channel }: { channel: Channel }) {
+  const Icon = channelIcons[channel];
+  const label = channelLabels[channel];
   return (
     <span
-      className="inline-flex items-center gap-1.5"
-      title={channelLabels[channel]}
+      style={labelFill(label)}
+      className="badge source-tag inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-bold leading-6"
     >
-      <Icon className={cn("size-4 shrink-0", color)} aria-hidden />
-      <span className={iconOnly ? "sr-only" : undefined}>
-        {channelLabels[channel]}
-      </span>
+      <Icon className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
+      <span className="truncate">{label}</span>
     </span>
   );
 }

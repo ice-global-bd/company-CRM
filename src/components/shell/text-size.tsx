@@ -110,7 +110,7 @@ export function TextSizeButton({ className }: { className?: string }) {
           aria-label="Text size"
           title="Text size"
           className={cn(
-            "relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-navy hover:bg-pale pointer-coarse:size-11",
+            "relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-navy hover:bg-pale data-[state=open]:bg-pale pointer-coarse:size-11",
             className,
           )}
         >

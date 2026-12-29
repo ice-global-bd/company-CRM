@@ -43,6 +43,7 @@ export async function startApp(
     autoMigrate: true,
     jwtSecret: "test-secret-test-secret-test-secret-1",
     encryptionKey: "test-key-test-key-test-key-test-key-1",
+    geminiKey: "",
     aiBaseUrl: "",
     supabaseUrl: "",
     supabaseKey: "",

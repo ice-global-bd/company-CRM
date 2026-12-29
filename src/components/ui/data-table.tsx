@@ -486,7 +486,7 @@ export function DataTable<T extends { id: string }>({
                     </div>
                     {rowActions?.(row.original)}
                   </div>
-                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                  <dl className="card-fields mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     {rest.slice(0, 6).map((cell) => (
                       <div key={cell.id} className="min-w-0 break-words">
                         <dt className="text-xs text-ink-2">

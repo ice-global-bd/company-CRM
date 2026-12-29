@@ -82,6 +82,9 @@ export const defaults: AiConfig = {
   state: { failures: 0 },
 };
 
+/** Used with the key from GEMINI_API_KEY until the owner chooses something else. */
+const geminiModel = "gemini-3.5-flash-lite";
+
 /** What went wrong at the provider, in terms the owner can act on. */
 export class AiError extends Error {
   constructor(
@@ -130,7 +133,7 @@ export function officeOpen(office: AiConfig["office"], now = new Date()) {
 /** Words the model must follow. The owner's own instructions are added after these, never instead. */
 const rules = (cfg: AiConfig, channel: string, now: Date) => `You are the automated assistant of ICE Global, a study-abroad and visa consultancy in Bangladesh. You are replying on ${channel} for the counsellors.
 Rules you must always follow:
-- Reply in the language the customer wrote in (English or Bangla). Plain text only, no markdown.
+- Reply in the language the customer wrote in (English or Bangla). In Bangla, call a counsellor "আমাদের প্রতিনিধি" and never use the English word. Plain text only, no markdown.
 - Keep it short: at most 3 sentences and under 450 characters.
 - Answer only from the verified facts below. If the answer is not there, say a counsellor will confirm it, and when the office opens.
 - Never promise admission, a visa, a price or any result. Never give legal advice.
@@ -165,7 +168,11 @@ function normalise(turns: Turn[]) {
 /** Sorts the provider's refusal into what the owner can do about it. */
 export function classify(status: number, body: unknown): AiError {
   const error = (body as { error?: { message?: string; status?: string } })?.error;
-  const message = String(error?.message ?? "The AI service refused the request.").slice(0, 300);
+  const message = String(error?.message ?? "The AI service refused the request.");
+  // Too many requests in one minute passes by itself. "limit: 0" does not: this plan lacks the model.
+  const full = JSON.stringify(error ?? "");
+  if (status === 429 && /per ?minute/i.test(full) && !/per ?day|limit: 0\b/i.test(full))
+    return new AiError("transient", "Too many AI requests in one minute.");
   if (
     status === 402 ||
     /credit balance|billing|insufficient|quota|exhausted|payment/i.test(message)
@@ -174,11 +181,11 @@ export function classify(status: number, body: unknown): AiError {
       "credit",
       "The AI account is out of credit or over its limit. Add credit with the provider.",
     );
-  if (status === 401 || status === 403)
+  if (status === 401 || status === 403 || /api key not valid/i.test(message))
     return new AiError("key", "The AI service rejected the key. Check it is correct and active.");
   if (status === 404)
     return new AiError("model", "The AI service does not know this model name.");
-  return new AiError("transient", message);
+  return new AiError("transient", message.slice(0, 300));
 }
 
 @Injectable()
@@ -202,10 +209,17 @@ export class AiService {
     const saved = (row?.value ?? {}) as Partial<AiConfig>;
     return {
       ...defaults,
+      ...(this.env.geminiKey ? { provider: "gemini" as const, model: geminiModel } : {}),
       ...saved,
       office: { ...defaults.office, ...saved.office },
       state: { ...defaults.state, ...saved.state },
     };
+  }
+
+  /** The key saved on the Configuration page, or else the server's own Gemini key. */
+  private key(cfg: AiConfig) {
+    if (cfg.keyEncrypted) return decrypt(cfg.keyEncrypted, this.env.encryptionKey);
+    return cfg.provider === "gemini" ? this.env.geminiKey : "";
   }
 
   private async store(cfg: AiConfig, by: string) {
@@ -229,8 +243,15 @@ export class AiService {
 
   /** Never includes the key. */
   async view() {
-    const { keyEncrypted: _, ...cfg } = await this.config();
-    return { ...cfg, hasKey: Boolean(_), stats: await this.stats() };
+    const config = await this.config();
+    const { keyEncrypted, ...cfg } = config;
+    const hasKey = Boolean(keyEncrypted || this.key(config));
+    return {
+      ...cfg,
+      hasKey,
+      ...(hasKey && !keyEncrypted ? { keyHint: "in the server settings" } : {}),
+      stats: await this.stats(),
+    };
   }
 
   private async stats() {
@@ -300,8 +321,8 @@ export class AiService {
     turns: Turn[],
     maxTokens: number,
   ): Promise<string> {
-    if (!cfg.keyEncrypted) throw new AiError("key", "No AI key has been added.");
-    const key = decrypt(cfg.keyEncrypted, this.env.encryptionKey);
+    const key = this.key(cfg);
+    if (!key) throw new AiError("key", "No AI key has been added.");
     const base = this.env.aiBaseUrl;
     const anthropic = cfg.provider === "anthropic";
     const url = anthropic
@@ -339,7 +360,11 @@ export class AiService {
     if (!response.ok) throw classify(response.status, reply);
     const text = anthropic
       ? reply.content?.find?.((c: { type: string }) => c.type === "text")?.text
-      : reply.candidates?.[0]?.content?.parts?.[0]?.text;
+      : // Gemini may send one answer in several pieces.
+        reply.candidates?.[0]?.content?.parts
+          ?.filter((p: { thought?: boolean }) => !p.thought)
+          .map((p: { text?: string }) => p.text ?? "")
+          .join("");
     if (typeof text !== "string" || !text.trim())
       throw new AiError("transient", "The AI service sent an empty answer.");
     return text;
@@ -492,7 +517,7 @@ export class AiService {
     // Inside office hours people answer, unless the owner chose "always".
     if (cfg.mode === "after_hours" && officeOpen(cfg.office)) return;
 
-    const unavailable = !cfg.keyEncrypted || cfg.state.blocked;
+    const unavailable = !this.key(cfg) || cfg.state.blocked;
     const day = sql`(date_trunc('day', now() AT TIME ZONE ${cfg.office.timeZone}) AT TIME ZONE ${cfg.office.timeZone})`;
     const count = async (extra: ReturnType<typeof sql> | undefined) => {
       const [row] = await this.db

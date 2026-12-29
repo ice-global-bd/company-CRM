@@ -42,7 +42,9 @@ export function DocumentProgress({
           style={{ width: `${required ? (approved / required) * 100 : 0}%` }}
         />
       </span>
-      {approved}/{required}
+      <span className="w-10 shrink-0 text-right">
+        {approved}/{required}
+      </span>
     </span>
   );
 }

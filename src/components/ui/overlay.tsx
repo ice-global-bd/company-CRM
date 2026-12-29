@@ -4,7 +4,7 @@ import { DropdownMenu, Dialog as RadixDialog } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/format";
 import { Button, IconButton } from "./button";
-import { useSwipeDown } from "./overlay-sheet";
+import { useLeaveMotion, useSwipeDown } from "./overlay-sheet";
 
 interface OverlayProps {
   open: boolean;
@@ -23,11 +23,16 @@ function Overlay({
   className,
 }: OverlayProps & { className: string }) {
   const swipe = useSwipeDown(onClose);
+  const { scrim, panel } = useLeaveMotion();
   return (
     <RadixDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-scrim" />
+        <RadixDialog.Overlay
+          ref={scrim}
+          className="scrim fixed inset-0 z-40 bg-scrim"
+        />
         <RadixDialog.Content
+          ref={panel}
           className={cn(
             "sheet fixed z-50 flex flex-col bg-surface shadow-overlay",
             // Below tablet width every overlay is a bottom sheet.
@@ -84,7 +89,7 @@ export function Drawer(props: OverlayProps) {
   return (
     <Overlay
       {...props}
-      className="max-md:h-[92dvh] md:inset-y-0 md:right-0 md:w-[440px] md:rounded-l-card"
+      className="drawer max-md:h-[92dvh] md:inset-y-0 md:right-0 md:w-[440px] md:rounded-l-card"
     />
   );
 }

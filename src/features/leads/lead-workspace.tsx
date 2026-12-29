@@ -1,7 +1,15 @@
 "use client";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import { useRef, useState } from "react";
-import { ChannelLabel, ConsentBadge, StageBadge } from "@/components/ui/badge";
+import {
+  Badge,
+  ChannelLabel,
+  ConsentBadge,
+  NameFlag,
+  StageBadge,
+  StageHeading,
+  StatusBadge,
+} from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   FilterSelect,
@@ -71,7 +79,7 @@ export function RevealPhone({ phone }: { phone?: string }) {
   if (!phone) return <span className="text-ink-2">Not provided</span>;
   return (
     <span className="inline-flex flex-wrap items-center gap-2 whitespace-nowrap">
-      {shown ? phone : maskPhone(phone)}
+      <span className="min-w-28">{shown ? phone : maskPhone(phone)}</span>
       {allowed ? (
         <button
           type="button"
@@ -112,18 +120,6 @@ function BoardCard({
         ? "Due today"
         : null
     : null;
-  const flags: [string, string][] = [];
-  if (handoff) flags.push(["Handoff waiting", "text-warning"]);
-  if (lead.consent.status !== "Given")
-    flags.push([
-      `Consent ${lead.consent.status.toLowerCase()}`,
-      lead.consent.status === "Withdrawn" ? "text-danger" : "text-warning",
-    ]);
-  if (["nurture", "lost", "won"].includes(lead.stageId))
-    flags.push([
-      leadStages.find((s) => s.id === lead.stageId)?.label ?? lead.stageId,
-      "text-ink-2",
-    ]);
   return (
     <li
       draggable
@@ -166,37 +162,25 @@ function BoardCard({
           ]}
         />
       </div>
-      <div className="mt-1.5 flex items-center gap-1.5 pr-2 text-xs text-ink-2">
-        <ChannelLabel channel={lead.source} iconOnly />
-        <span className="min-w-0 flex-1 truncate">{owner}</span>
+      <p className="truncate pr-2 text-xs leading-5 text-ink-2">{owner}</p>
+      <div className="mt-1.5 flex flex-wrap gap-1.5 pr-1.5">
+        {due ? <StatusBadge status={due} /> : null}
         {lead.fromChatbot ? (
-          <abbr
-            title="From chatbot"
-            className="font-semibold text-ai no-underline"
-          >
-            AI
-          </abbr>
+          <Badge tone="ai">
+            <abbr title="From chatbot" className="no-underline">
+              AI
+            </abbr>
+          </Badge>
         ) : null}
-        {due ? (
-          <span
-            className={cn(
-              "shrink-0 font-semibold",
-              due === "Overdue" ? "text-danger" : "text-warning",
-            )}
-          >
-            {due}
-          </span>
+        <ChannelLabel channel={lead.source} />
+        {["nurture", "lost", "won"].includes(lead.stageId) ? (
+          <StageBadge stageId={lead.stageId} />
+        ) : null}
+        {handoff ? <Badge tone="warning">Handoff waiting</Badge> : null}
+        {lead.consent.status !== "Given" ? (
+          <ConsentBadge consent={lead.consent} />
         ) : null}
       </div>
-      {flags.length ? (
-        <ul className="mt-0.5 flex flex-wrap gap-x-3 pr-2 text-xs font-medium">
-          {flags.map(([text, color]) => (
-            <li key={text} className={color}>
-              {text}
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </li>
   );
 }
@@ -337,22 +321,13 @@ function Board({
                     move(lead, column.dropStage);
                 }}
                 className={cn(
-                  "min-w-0 flex-1 border-t-[3px] bg-neutral-bg/50",
+                  "min-w-0 flex-1 rounded-control",
                   over === column.id
-                    ? "border-gold bg-pale"
-                    : column.id === "closed"
-                      ? "border-line-3"
-                      : "border-navy",
+                    ? "bg-pale outline-2 outline-gold"
+                    : "bg-neutral-bg/50",
                 )}
               >
-                <header className="flex items-baseline justify-between gap-2 px-2.5 py-2">
-                  <h2 className="text-xs font-semibold">
-                    {column.label}
-                  </h2>
-                  <span className="text-xs tabular-nums text-ink-2">
-                    {items.length}
-                  </span>
-                </header>
+                <StageHeading stage={column.label} count={items.length} />
                 <ul className="min-h-40 space-y-1.5 px-1.5 pb-1.5">
                   {items.map((lead) => (
                     <BoardCard
@@ -418,12 +393,8 @@ export function LeadTable({
       // The label sits with the name so it shows in narrow tables and phone cards.
       cell: (l) => (
         <>
-          {isOverdue(tasks, l.id) ? (
-            <span className="mr-1.5 rounded-full bg-danger-solid px-2 py-0.5 text-2xs font-bold text-white">
-              Overdue
-            </span>
-          ) : null}
           {l.fullName}
+          {isOverdue(tasks, l.id) ? <NameFlag>Overdue</NameFlag> : null}
         </>
       ),
     },
@@ -459,13 +430,13 @@ export function LeadTable({
         leadStages.find((s) => s.id === l.stageId)?.label ?? l.stageId,
       cell: (l) => <StageBadge stageId={l.stageId} />,
     },
-    { id: "owner", header: "Owner", value: (l) => nameOf(l.ownerId) },
     {
       id: "source",
       header: "Source",
       value: (l) => channelLabels[l.source],
       cell: (l) => <ChannelLabel channel={l.source} />,
     },
+    { id: "owner", header: "Owner", value: (l) => nameOf(l.ownerId) },
     {
       id: "consent",
       header: "Consent",

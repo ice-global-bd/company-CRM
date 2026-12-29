@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Avatar,
   Badge,
@@ -21,7 +21,6 @@ import {
 import { Button, IconButton, LinkButton } from "@/components/ui/button";
 import {
   Card,
-  DetailList,
   FilterSelect,
   Notice,
   PageHeader,
@@ -41,7 +40,6 @@ import {
   formatDate,
   formatDateTime,
   formatTime,
-  relativeTime,
 } from "@/lib/format";
 import { SummaryCard } from "./ai-cards";
 
@@ -65,40 +63,58 @@ function AccountName({ id }: { id?: string }) {
   ) : null;
 }
 
+/** Our side (staff and the AI) on the right, the customer on the left. */
+const isOurs = (m: Message) => m.author !== "visitor";
+const sameWriter = (a?: Message, b?: Message) =>
+  !!a &&
+  !!b &&
+  a.author === b.author &&
+  a.authorName === b.authorName &&
+  formatDate(a.at) === formatDate(b.at);
+
+const dayName = (at: string) =>
+  formatDate(at) === formatDate(new Date().toISOString())
+    ? "Today"
+    : formatDate(at);
+
 function Bubble({
   m,
+  first,
+  last,
   sources,
   onRetry,
 }: {
   m: Message;
+  /** First and last of a run by the same writer. */
+  first: boolean;
+  last: boolean;
   sources: Source[];
   onRetry: () => void;
 }) {
   if (m.author === "system")
     return (
-      <li className="text-center">
-        <span className="inline-block rounded-full bg-neutral-bg px-3 py-0.5 text-xs">
-          {m.text}
-        </span>
+      <li className="py-2 text-center text-xs font-semibold text-ink-2">
+        {m.text}
       </li>
     );
-  const right = m.author === "staff" || m.author === "note";
+  const right = isOurs(m);
   const style = {
-    visitor: "bg-surface border border-line-2",
-    ai: "bg-ai-bg",
+    visitor: "bg-surface border border-line",
+    ai: "bg-ai-solid text-white",
     staff: "bg-brand text-on-brand",
-    note: "bg-warning-bg",
+    note: "bg-warning-bg text-warning",
   }[m.author];
   const used = sources.filter((s) => m.sourceIds?.includes(s.id));
   return (
-    <li className={cn("flex", right ? "justify-end" : "justify-start")}>
-      <div
-        className={cn(
-          "max-w-[85%] rounded-card px-3 py-2 text-xs",
-          style,
-        )}
-      >
-        <p className="text-xs font-bold opacity-80">
+    <li
+      className={cn(
+        "flex flex-col",
+        right ? "items-end" : "items-start",
+        first && "pt-2",
+      )}
+    >
+      {first ? (
+        <p className="px-3 pb-0.5 text-xs font-semibold text-ink-2">
           {m.author === "ai"
             ? "AI"
             : m.author === "visitor"
@@ -107,6 +123,14 @@ function Bubble({
                 ? `Internal note · Only staff see this · ${m.authorName}`
                 : m.authorName}
         </p>
+      ) : null}
+      <div
+        className={cn(
+          "bubble",
+          last && (right ? "last-right" : "last-left"),
+          style,
+        )}
+      >
         <p className="whitespace-pre-wrap break-words">{m.text}</p>
         {used.length ? (
           <details className="mt-1 text-xs">
@@ -132,21 +156,30 @@ function Bubble({
             </ul>
           </details>
         ) : null}
-        <p className="text-right text-2xs opacity-70">
-          {formatTime(m.at)}
-          {m.delivery ? ` · ${m.delivery}` : ""}
-        </p>
-        {m.delivery === "failed" && !isLive ? (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="flex cursor-pointer items-center gap-1 text-xs font-bold underline"
-          >
-            <RotateCw className="size-3" aria-hidden />
-            Retry
-          </button>
-        ) : null}
       </div>
+      {last || m.delivery === "failed" ? (
+        <p
+          className={cn(
+            "flex items-center gap-2 px-3 pt-0.5 text-xs",
+            m.delivery === "failed" ? "font-semibold text-danger" : "text-ink-2",
+          )}
+        >
+          {formatTime(m.at)}
+          {m.delivery
+            ? ` · ${m.delivery[0].toUpperCase()}${m.delivery.slice(1)}`
+            : ""}
+          {m.delivery === "failed" && !isLive ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="flex cursor-pointer items-center gap-1 font-bold underline"
+            >
+              <RotateCw className="size-3" aria-hidden />
+              Retry
+            </button>
+          ) : null}
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -165,45 +198,46 @@ function Context({
   return (
     <div className="space-y-3">
       {lead ? (
-        <Card
-          title="Lead"
-          action={
-            <LinkButton href={`/leads/${lead.id}`} size="sm">
-              Open
-            </LinkButton>
-          }
-        >
-          <p className="font-semibold">{lead.fullName}</p>
-          <p className="flex flex-wrap gap-2">
-            <StageBadge stageId={lead.stageId} />
-            <ConsentBadge consent={lead.consent} />
-          </p>
-          <div className="mt-2">
-            <DetailList
-              columns={1}
-              items={[
-                ["Destination", lead.destination],
-                [
-                  "Enquiry type",
-                  lead.type === "work"
-                    ? "Work"
-                    : lead.type === "study"
-                      ? "Study"
-                      : "General",
-                ],
-                ["Intake", lead.intake],
-                [
-                  "Next task",
-                  task
-                    ? `${task.title} · ${formatDateTime(task.dueAt)}`
-                    : "None",
-                ],
-              ]}
-            />
+        <Card className="contact-card">
+          <div className="flex flex-col items-center gap-2 text-center">
+            <Avatar name={lead.fullName} size="lg" />
+            <h2 className="text-lg font-bold leading-6">{lead.fullName}</h2>
+            <p className="flex flex-wrap justify-center gap-2">
+              <StageBadge stageId={lead.stageId} />
+              <ConsentBadge consent={lead.consent} />
+            </p>
           </div>
-          <Button size="sm" className="mt-2" onClick={() => setDialog("task")}>
-            Create task
-          </Button>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <LinkButton href={`/leads/${lead.id}`} size="sm">
+              Open lead
+            </LinkButton>
+            <Button size="sm" onClick={() => setDialog("task")}>
+              Create task
+            </Button>
+          </div>
+          <dl className="mt-4 divide-y divide-line rounded-control bg-light px-3 text-xs">
+            {[
+              ["Destination", lead.destination],
+              [
+                "Enquiry type",
+                lead.type === "work"
+                  ? "Work"
+                  : lead.type === "study"
+                    ? "Study"
+                    : "General",
+              ],
+              ["Intake", lead.intake],
+              ["Next task", task?.title ?? "None"],
+              ...(task ? [["Due", formatDateTime(task.dueAt)]] : []),
+            ].map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-3 py-2.5">
+                <dt className="shrink-0 text-ink-2">{label}</dt>
+                <dd className="min-w-0 break-words text-right font-semibold">
+                  {value || "Not provided"}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </Card>
       ) : (
         <Card title="Not linked to a lead">
@@ -281,6 +315,20 @@ function Thread({
   const [attachment, setAttachment] = useState("");
   const optedOut = lead?.consent.status === "Withdrawn";
   const templateOnly = c.windowNote?.startsWith("Template");
+  const sorted = [...messages].sort((a, b) => a.at.localeCompare(b.at));
+  // Open on the newest message, and glide down to each new one.
+  const scroller = useRef<HTMLDivElement>(null);
+  const shown = useRef(0);
+  useEffect(() => {
+    const smooth =
+      shown.current > 0 &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    shown.current = messages.length;
+    scroller.current?.scrollTo({
+      top: scroller.current.scrollHeight,
+      behavior: smooth ? "smooth" : "instant",
+    });
+  }, [messages.length]);
   const send = async () => {
     const value = [text.trim(), attachment && `[Attachment: ${attachment}]`]
       .filter(Boolean)
@@ -323,17 +371,23 @@ function Thread({
     }
   };
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex flex-wrap items-center gap-2 border-b border-line p-3">
+    <div
+      ref={scroller}
+      className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-light"
+    >
+      <header className="glass-strip sticky top-0 z-2 flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
         <IconButton
           label="Back to threads"
           icon={ArrowLeft}
           onClick={onBack}
           className="sm:hidden"
         />
+        <span className="max-sm:hidden">
+          <Avatar name={c.name} />
+        </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{c.name}</p>
-          <p className="flex flex-wrap items-center gap-2 text-xs">
+          <p className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
             <ChannelLabel channel={c.channel} />
             <AccountName id={c.accountId} />
             <Badge tone={c.aiState === "active" ? "ai" : "neutral"}>
@@ -373,12 +427,12 @@ function Thread({
         />
       </header>
       {c.windowNote ? (
-        <div className="px-3 pt-2">
+        <div className="mx-auto max-w-full px-3 pt-3">
           <Notice tone="warning">{c.windowNote}</Notice>
         </div>
       ) : null}
       {optedOut ? (
-        <div className="px-3 pt-2">
+        <div className="mx-auto max-w-full px-3 pt-3">
           <Notice tone="danger">
             Consent withdrawn. Do not send marketing messages.
           </Notice>
@@ -387,14 +441,25 @@ function Thread({
       <ul
         aria-live="polite"
         aria-label="Messages"
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-light p-3"
+        className="thread-messages flex flex-1 flex-col gap-1 px-4 py-3"
       >
-        {[...messages]
-          .sort((a, b) => a.at.localeCompare(b.at))
-          .map((m) => (
+        {sorted.flatMap((m, i) => {
+          const before = sorted[i - 1];
+          const newDay = !before || formatDate(before.at) !== formatDate(m.at);
+          return [
+            newDay ? (
+              <li
+                key={`day-${m.id}`}
+                className="py-2 text-center text-xs font-bold text-ink-2"
+              >
+                {dayName(m.at)}
+              </li>
+            ) : null,
             <Bubble
               key={m.id}
               m={m}
+              first={!sameWriter(before, m)}
+              last={!sameWriter(m, sorted[i + 1])}
               sources={sources}
               onRetry={() =>
                 void withToast(
@@ -402,38 +467,38 @@ function Thread({
                   "Retried",
                 ).catch(() => {})
               }
-            />
-          ))}
+            />,
+          ];
+        })}
       </ul>
       <form
-        className="space-y-2 border-t border-line p-3"
+        className="glass-strip sticky bottom-0 z-2 space-y-2 border-t border-line p-3"
         onSubmit={(e) => {
           e.preventDefault();
           void send();
         }}
       >
-        <label className="sr-only" htmlFor="composer">
-          {note ? "Internal note" : "Reply"}
-        </label>
-        <textarea
-          id="composer"
-          rows={2}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={
-            note
-              ? "Internal note — only staff see this"
-              : templateOnly
-                ? "Reply window closed: choose a template"
-                : "Write a reply…"
-          }
-          readOnly={templateOnly && !note}
-          className={cn("control", note && "!bg-warning-bg")}
-        />
         <div className="flex flex-wrap items-center gap-2">
+          <fieldset className="pill-tabs quiet no-scrollbar">
+            <legend className="sr-only">Write a reply or a staff note</legend>
+            {[
+              [false, "Reply"] as const,
+              [true, "Internal note"] as const,
+            ].map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={note === value}
+                onClick={() => setNote(value)}
+                className="pill-tab"
+              >
+                {label}
+              </button>
+            ))}
+          </fieldset>
           <select
             aria-label="Insert template"
-            className="control !min-h-9 !w-40"
+            className="control !min-h-11 !w-36 !rounded-full ml-auto"
             value=""
             onChange={(e) => setText(e.target.value)}
           >
@@ -442,10 +507,19 @@ function Thread({
               <option key={x}>{x}</option>
             ))}
           </select>
+        </div>
+        <div className="flex items-end gap-2">
           {isLive ? null : (
-            <label className="flex min-h-9 cursor-pointer items-center gap-1 text-xs font-semibold text-navy">
-              <Paperclip className="size-4" aria-hidden />
-              {attachment || "Attach (mock)"}
+            <label
+              title="Attach (mock)"
+              className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-pale px-3 text-xs font-semibold text-navy transition-colors focus-within:outline-2 hover:bg-line"
+            >
+              <Paperclip className="size-5 shrink-0" aria-hidden />
+              <span
+                className={attachment ? "max-w-20 truncate sm:max-w-40" : "sr-only"}
+              >
+                {attachment || "Attach (mock)"}
+              </span>
               <input
                 type="file"
                 className="sr-only"
@@ -453,23 +527,38 @@ function Thread({
               />
             </label>
           )}
-          <label className="flex min-h-9 items-center gap-1 text-xs">
-            <input
-              type="checkbox"
-              checked={note}
-              onChange={(e) => setNote(e.target.checked)}
-            />
-            Internal note
+          <label className="sr-only" htmlFor="composer">
+            {note ? "Internal note" : "Reply"}
           </label>
+          <textarea
+            id="composer"
+            rows={1}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={
+              note
+                ? "Only staff see this"
+                : templateOnly
+                  ? "Reply window closed: choose a template"
+                  : `Reply on ${channelLabels[c.channel]}…`
+            }
+            readOnly={templateOnly && !note}
+            className={cn(
+              "control composer-box min-w-0 flex-1",
+              note && "!bg-warning-bg",
+            )}
+          />
           <Button
             type="submit"
             variant="secondary"
             icon={Send}
-            className="ml-auto"
+            className="!min-h-11 !rounded-full"
             disabled={!text.trim() && !attachment}
             loading={save.isPending}
           >
-            {note ? "Save note" : `Send via ${channelLabels[c.channel]}`}
+            <span className="max-lg:sr-only">
+              {note ? "Save note" : `Send via ${channelLabels[c.channel]}`}
+            </span>
           </Button>
         </div>
       </form>
@@ -503,13 +592,22 @@ export function Inbox() {
   const save = useSave("conversations");
   const [openId, setOpenId] = useState("");
   const [sheet, setSheet] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  // On a phone the conversation slides away before the list takes over.
+  const back = () => {
+    setLeaving(true);
+    setTimeout(() => {
+      setOpenId("");
+      setLeaving(false);
+    }, 220);
+  };
   const [filter, setFilter] = useState({ channel: "", mode: "", state: "" });
 
   return (
     <>
       <PageHeader
         title="Inbox"
-        subtitle={`Conversations on your WhatsApp numbers, Facebook pages, Instagram accounts and the website chat. A reply goes out from the one the conversation came in on.${isLive ? "" : " Mock only."}`}
+        subtitle={`A reply goes out from the same number or page the customer wrote to.${isLive ? "" : " Mock only."}`}
       />
       <AiBanner />
       <DataState queries={[conversations, messages, sources, tasks, leads]}>
@@ -538,45 +636,58 @@ export function Inbox() {
             (t) => t.leadId === lead?.id && t.state !== "Done",
           );
           return (
-            <div className="grid h-[calc(100dvh-250px)] min-h-[420px] lg:h-[calc(100dvh-230px)] lg:min-h-[480px] min-w-0 overflow-hidden rounded-card border border-line bg-surface sm:grid-cols-[240px_minmax(0,1fr)] md:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_320px]">
+            <div className="grid sm:h-[calc(100dvh-27rem)] sm:min-h-[480px] lg:h-[calc(100dvh-20.625rem)] lg:min-h-[480px] min-w-0 overflow-hidden surface-card rounded-card bg-surface sm:grid-cols-[16rem_minmax(0,1fr)] md:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)_20rem]">
               <div
                 className={cn(
                   "flex min-h-0 min-w-0 flex-col border-line sm:border-r",
                   current && "max-sm:hidden",
                 )}
               >
-                <div className="swipe-row flex flex-wrap gap-1.5 border-b border-line p-2">
-                  <FilterSelect
-                    label="Channel"
-                    value={filter.channel}
-                    options={[
-                      ["web_chat", "Website chat"],
-                      ["whatsapp", "WhatsApp"],
-                      ["messenger", "Messenger"],
-                      ["instagram", "Instagram"],
-                    ]}
-                    onChange={(v) => setFilter((f) => ({ ...f, channel: v }))}
-                  />
-                  <FilterSelect
-                    label="Handled by"
-                    value={filter.mode}
-                    options={[
-                      ["active", "AI"],
-                      ["paused", "Human"],
-                    ]}
-                    onChange={(v) => setFilter((f) => ({ ...f, mode: v }))}
-                  />
-                  <FilterSelect
-                    label="State"
-                    value={filter.state}
-                    options={[
-                      ["unread", "Unread"],
-                      ["reply", "Needs reply"],
-                    ]}
-                    onChange={(v) => setFilter((f) => ({ ...f, state: v }))}
-                  />
+                <div className="thread-filters space-y-2 border-b border-line p-3">
+                  <fieldset className="pill-tabs quiet no-scrollbar">
+                    <legend className="sr-only">State</legend>
+                    {(
+                      [
+                        ["", "All"],
+                        ["unread", "Unread"],
+                        ["reply", "Needs reply"],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={filter.state === id}
+                        onClick={() => setFilter((f) => ({ ...f, state: id }))}
+                        className="pill-tab"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </fieldset>
+                  <div className="grid grid-cols-2 gap-2 sm:max-md:grid-cols-1 [&_label]:grid [&_select]:w-full [&_select]:!max-w-none">
+                    <FilterSelect
+                      label="Channel"
+                      value={filter.channel}
+                      options={[
+                        ["web_chat", "Website chat"],
+                        ["whatsapp", "WhatsApp"],
+                        ["messenger", "Messenger"],
+                        ["instagram", "Instagram"],
+                      ]}
+                      onChange={(v) => setFilter((f) => ({ ...f, channel: v }))}
+                    />
+                    <FilterSelect
+                      label="Handled by"
+                      value={filter.mode}
+                      options={[
+                        ["active", "AI"],
+                        ["paused", "Human"],
+                      ]}
+                      onChange={(v) => setFilter((f) => ({ ...f, mode: v }))}
+                    />
+                  </div>
                 </div>
-                <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
+                <ul className="thread-list min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
                   {rows.map((c) => (
                     <li key={c.id}>
                       <button
@@ -587,44 +698,52 @@ export function Inbox() {
                           if (c.unread)
                             save.mutate({ id: c.id, patch: { unread: 0 } });
                         }}
-                        className={cn(
-                          "flex w-full cursor-pointer gap-3 p-3 text-left hover:bg-pale",
-                          c.id === openId && "bg-pale",
-                        )}
+                        className="thread-row flex w-full cursor-pointer gap-3 p-3 text-left"
                       >
-                        <Avatar name={c.name} size="sm" />
+                        <Avatar name={c.name} />
                         <span className="block min-w-0 flex-1">
-                        <span className="flex items-center gap-2">
-                          {c.unread ? (
-                            <span className="size-2 rounded-full bg-red">
-                              <span className="sr-only">{c.unread} unread</span>
+                          <span className="flex items-baseline gap-2">
+                            <span
+                              className={cn(
+                                "min-w-0 flex-1 truncate",
+                                c.unread ? "font-extrabold" : "font-semibold",
+                              )}
+                            >
+                              {c.name}
                             </span>
-                          ) : null}
-                          <span className="min-w-0 flex-1 truncate font-semibold">
-                            {c.name}
+                            <span className="shrink-0 text-xs text-ink-2">
+                              {dayName(c.lastAt) === "Today"
+                                ? formatTime(c.lastAt)
+                                : formatDate(c.lastAt)}
+                            </span>
                           </span>
-                          <span className="text-xs text-ink-2">
-                            {relativeTime(c.lastAt)}
+                          <span className="flex items-center gap-2 text-xs text-ink-2">
+                            <span className="min-w-0 flex-1 truncate">
+                              {
+                                msgs
+                                  .filter(
+                                    (m) =>
+                                      m.conversationId === c.id &&
+                                      m.author !== "note",
+                                  )
+                                  .sort((a, b) => b.at.localeCompare(a.at))[0]
+                                  ?.text
+                              }
+                            </span>
+                            {c.unread ? (
+                              <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-danger-solid px-1.5 text-2xs font-bold text-white">
+                                {c.unread}
+                                <span className="sr-only"> unread</span>
+                              </span>
+                            ) : null}
                           </span>
-                        </span>
-                        <span className="flex flex-wrap items-center gap-2 text-xs">
-                          <ChannelLabel channel={c.channel} />
-                          <AccountName id={c.accountId} />
-                          {c.needsReply ? (
-                            <Badge tone="warning">Needs reply</Badge>
-                          ) : null}
-                        </span>
-                        <span className="block truncate text-xs text-ink-2">
-                          {
-                            msgs
-                              .filter(
-                                (m) =>
-                                  m.conversationId === c.id &&
-                                  m.author !== "note",
-                              )
-                              .sort((a, b) => b.at.localeCompare(a.at))[0]?.text
-                          }
-                        </span>
+                          <span className="flex flex-wrap items-center gap-1.5 pt-1.5 text-xs">
+                            <ChannelLabel channel={c.channel} />
+                            {c.needsReply ? (
+                              <Badge tone="warning">Needs reply</Badge>
+                            ) : null}
+                            <AccountName id={c.accountId} />
+                          </span>
                         </span>
                       </button>
                     </li>
@@ -638,7 +757,8 @@ export function Inbox() {
               </div>
               <div
                 className={cn(
-                  "flex min-h-0 min-w-0 flex-col",
+                  "thread-pane flex min-h-0 min-w-0 flex-col",
+                  leaving && "leaving",
                   !current && "max-sm:hidden",
                   current &&
                     "max-sm:fixed max-sm:inset-0 max-sm:z-40 max-sm:bg-surface max-sm:pb-[env(safe-area-inset-bottom)] max-sm:pt-[env(safe-area-inset-top)]",
@@ -653,7 +773,7 @@ export function Inbox() {
                     )}
                     sources={srcs}
                     lead={lead}
-                    onBack={() => setOpenId("")}
+                    onBack={back}
                     onContext={() => setSheet(true)}
                   />
                 ) : (

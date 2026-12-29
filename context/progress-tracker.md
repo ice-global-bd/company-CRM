@@ -79,7 +79,8 @@ Last updated: 5 December 2026.
 - [x] AI replies (28 December 2026, waiting for the owner's check): *Configuration → AI replies*. Anthropic or
   Gemini key (encrypted, write-only); answers only when the office is closed (or "any time"), never
   while a person is handling the conversation; daily limits; hands over to a person on request;
-  free fixed message and an owner alert when credit runs out. 65 server tests. Not tried with a real key.
+  free fixed message and an owner alert when credit runs out. 69 server tests. Tried with a real free Gemini key on 29 December 2026
+  (`GEMINI_API_KEY`, testing only); replace it with the paid key before real clients are answered.
 - [x] Theme made consistent (28 December 2026): styled dropdown lists (`appearance: base-select`), own date/time picker (`date-field.tsx`), notices without stripes, rounded calendar blocks and switches, text minimum 13 px. Audit of 30 pages clean apart from stat cells that sit inside a rounded panel.
 - [x] Page slide (28 December 2026): Apple-style slide between pages (View Transitions, 0.6 s); sidebar
   and bars stay still; page tabs and reduced-motion users do not slide.
@@ -224,3 +225,8 @@ Spec section 18 items 1–15 are all unresolved. Additional ones:
 - [x] Ease-of-work redesign (28 December 2026, waiting for the owner's check): one type scale, colour only where action is needed, one gold button per page or dialog, "Next up" task, clickable rows, gliding navy switches, solid status colours and dropdown choice. Rules in `ui-context.md`.
 - [x] Staff profile photo (28 December 2026): add, change, remove (JPG, PNG); migration `0006_staff_photo.sql`.
 - [x] Modern pass on the other pages (28 December 2026): separate figure tiles, pill tabs, quieter tables, avatars in lists, ring for the day's work, inbox list and empty state.
+- [x] Gliding highlight on the Reports and How to use section rows (29 December 2026): `JumpLinks`; follows scrolling.
+- [x] Bold colours for stages, sources and consent on every page (29 December 2026, waiting for the owner's check): `config/colors.ts`; overdue cards are white with a red frame.
+- [x] Tags aligned in every table and phone card, new priority colours (29 December 2026, waiting for the owner's check).
+- [x] One smooth open and close motion for every menu, panel, dialog and fold-out (29 December 2026, waiting for the owner's check): `overlay-motion.css`.
+- [x] Inbox redesigned in the manner of Apple's Messages (29 December 2026, waiting for the owner's check): `inbox.tsx`, `inbox.css`.

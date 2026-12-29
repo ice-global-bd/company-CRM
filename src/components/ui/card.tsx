@@ -2,7 +2,7 @@
 import { Info, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Tabs as RadixTabs } from "radix-ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Tone } from "@/data/types";
 import { cn, EMPTY, formatDateTime } from "@/lib/format";
 import { toneClass } from "./badge";
@@ -245,6 +245,92 @@ export function Tabs({
         </RadixTabs.Content>
       ))}
     </RadixTabs.Root>
+  );
+}
+
+/** Links to the sections below, kept in view. The chosen one follows the reader's scrolling. */
+export function JumpLinks({
+  label,
+  items,
+}: {
+  label: string;
+  items: [id: string, label: string][];
+}) {
+  const nav = useRef<HTMLElement>(null);
+  const [chosen, setChosen] = useState("");
+  const jumping = useRef(false);
+  const ids = items.map(([id]) => id).join(" ");
+  const current = ids.split(" ").includes(chosen) ? chosen : items[0]?.[0];
+
+  useEffect(() => {
+    const follow = () => {
+      if (jumping.current || !nav.current) return;
+      // A jump stops a section up to 38px below the bar (scroll-mt-36, on a phone).
+      const line = nav.current.getBoundingClientRect().bottom + 40;
+      const page = document.documentElement;
+      const found = ids.split(" ").filter((id) => document.getElementById(id));
+      const atEnd =
+        scrollY > 0 && scrollY + innerHeight >= page.scrollHeight - 2;
+      const passed = found.filter(
+        (id) =>
+          (document.getElementById(id)?.getBoundingClientRect().top ?? 0) <=
+          line,
+      );
+      setChosen((atEnd ? found : passed).at(-1) ?? "");
+    };
+    // After a click the highlight goes straight to that link, not through those on the way.
+    const release = () => {
+      jumping.current = false;
+    };
+    follow();
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("scrollend", release);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", follow);
+      window.removeEventListener("scrollend", release);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+    };
+  }, [ids]);
+
+  // On a narrow screen the chosen link may be off to the side.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run again for each chosen link
+  useEffect(() => {
+    const row = nav.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (row && tab)
+      row.scrollTo({
+        left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  }, [current]);
+
+  return (
+    <nav
+      ref={nav}
+      aria-label={label}
+      className="jump-links app-chrome no-scrollbar !sticky top-[calc(56px+env(safe-area-inset-top))] z-20 pill-tabs quiet lg:top-[92px]"
+    >
+      {items.map(([id, text]) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={id === current ? "true" : undefined}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+            jumping.current = true;
+            setChosen(id);
+          }}
+          className="pill-tab flex items-center"
+        >
+          {text}
+        </a>
+      ))}
+    </nav>
   );
 }
 

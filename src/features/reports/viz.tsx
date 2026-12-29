@@ -1,6 +1,7 @@
 "use client";
 import { type ReactNode, useEffect, useState } from "react";
 import { StatCard, StatGrid } from "@/components/ui/card";
+import { labelColor } from "@/config/colors";
 import { cn } from "@/lib/format";
 
 /**
@@ -163,7 +164,9 @@ export function Bars({
               className="grow-x absolute inset-y-0 left-0 rounded-full"
               style={{
                 width: `${(d.value / max) * 100}%`,
-                background: "linear-gradient(90deg, var(--cat-1), var(--cat-3))",
+                background:
+                  labelColor(d.label) ??
+                  "linear-gradient(90deg, var(--cat-1), var(--cat-3))",
               }}
             />
           </span>
@@ -347,7 +350,7 @@ export function Donut({
                 cy="70"
                 r={r}
                 fill="none"
-                stroke={cat(i)}
+                stroke={labelColor(d.label) ?? cat(i)}
                 strokeWidth={pie ? 70 : 18}
                 strokeDasharray={`${Math.max(len - gap, 0)} ${c}`}
                 strokeDashoffset={-acc}
@@ -377,7 +380,7 @@ export function Donut({
           <li key={d.label} className="flex items-center gap-2">
             <span
               className="size-3 shrink-0 rounded-full"
-              style={{ background: cat(i) }}
+              style={{ background: labelColor(d.label) ?? cat(i) }}
               aria-hidden
             />
             <span className="min-w-0 flex-1 truncate" title={d.label}>
@@ -507,7 +510,7 @@ export function Funnel({ data, unit }: { data: Datum[]; unit: string }) {
               style={{
                 width: `${Math.max((d.value / max) * 100, 2)}%`,
                 transformOrigin: "center",
-                background: cat(i),
+                background: labelColor(d.label) ?? cat(i),
                 animationDelay: `${i * 80}ms`,
               }}
             />

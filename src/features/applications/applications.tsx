@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { StatusBadge } from "@/components/ui/badge";
+import { StageHeading, StageTag, StatusBadge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { FilterSelect, PageHeader, Segmented } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
@@ -65,7 +65,12 @@ export function Applications() {
       filter: true,
     },
     { id: "country", header: "Country", value: (c) => c.country, filter: true },
-    { id: "stage", header: "Stage", value: (c) => c.stage },
+    {
+      id: "stage",
+      header: "Stage",
+      value: (c) => c.stage,
+      cell: (c) => <StageTag stage={c.stage} />,
+    },
     {
       id: "status",
       header: "Status",
@@ -175,14 +180,9 @@ export function Applications() {
                       );
                       if (c && c.stage !== stage) move(c, stage);
                     }}
-                    className="border-t-[3px] border-navy bg-neutral-bg/50 sm:w-60 sm:shrink-0 sm:snap-start"
+                    className="rounded-control bg-neutral-bg/50 sm:w-60 sm:shrink-0 sm:snap-start"
                   >
-                    <h2 className="flex justify-between gap-2 px-2.5 py-2 text-xs font-semibold">
-                      {stage}
-                      <span className="font-normal text-ink-2">
-                        {here.length}
-                      </span>
-                    </h2>
+                    <StageHeading stage={stage} count={here.length} />
                     <ul className="min-h-16 space-y-1.5 px-1.5 pb-1.5">
                       {here.map((c) => (
                         <li

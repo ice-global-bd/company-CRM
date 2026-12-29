@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Notice, PageHeader, Segmented } from "@/components/ui/card";
+import { JumpLinks, Notice, PageHeader, Segmented } from "@/components/ui/card";
 import { roleLabels } from "@/config/lists";
 import { usePreferences } from "@/data/preferences";
 import { cn } from "@/lib/format";
@@ -13,6 +13,9 @@ import shotData from "./shots.json";
 
 const forRole = (topic: GuideTopic, role: string) =>
   !topic.who.length || topic.who.includes(role as GuideTopic["who"][number]);
+
+const groupId = (group: string) =>
+  `group-${group.replace(/\W+/g, "-").toLowerCase()}`;
 
 const text = (t: GuideTopic) =>
   [t.title, t.summary, ...(t.steps ?? []), ...(t.notes ?? []), t.group]
@@ -117,7 +120,7 @@ function Topic({ topic, open }: { topic: GuideTopic; open: boolean }) {
     <details
       id={topic.id}
       open={open}
-      className="group scroll-mt-24 rounded-card bg-surface shadow-card"
+      className="group scroll-mt-36 rounded-card bg-surface shadow-card"
     >
       <summary className="flex min-h-12 cursor-pointer items-start justify-between gap-3 px-4 py-3">
         <span>
@@ -237,17 +240,12 @@ export function Guide() {
             onChange={setScope}
           />
         </div>
-        <nav aria-label="Guide sections" className="pill-tabs quiet no-scrollbar">
-          {groups.map((g) => (
-            <a
-              key={g}
-              href={`#group-${g.replace(/\W+/g, "-").toLowerCase()}`}
-              className="pill-tab flex items-center"
-            >
-              {g}
-            </a>
-          ))}
-        </nav>
+        {groups.length ? (
+          <JumpLinks
+            label="Guide sections"
+            items={groups.map((g) => [groupId(g), g])}
+          />
+        ) : null}
         {groups.length ? null : (
           <p className="text-ink-2">
             Nothing matches. Try other words, or choose Everything.
@@ -256,8 +254,8 @@ export function Guide() {
         {groups.map((g) => (
           <section
             key={g}
-            id={`group-${g.replace(/\W+/g, "-").toLowerCase()}`}
-            className="scroll-mt-24 space-y-2"
+            id={groupId(g)}
+            className="scroll-mt-36 space-y-2"
           >
             <h2 className="pt-2 text-lg font-bold">{g}</h2>
             {shown

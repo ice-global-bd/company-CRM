@@ -191,7 +191,7 @@ const shots = [
       [{ text: "Take over" }, "Stop the chatbot answering this person."],
       [{ css: "textarea#composer" }, "Write your reply here."],
       [
-        { text: "Internal note", css: "label" },
+        { text: "Internal note", css: "button" },
         "Tick for a note only staff can see.",
       ],
       [

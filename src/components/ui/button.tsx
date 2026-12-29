@@ -13,7 +13,7 @@ const variants: Record<Variant, string> = {
   primary: `bg-gold text-on-gold font-extrabold shadow-[0_4px_14px_rgb(247_191_27/30%)] ${lift} not-disabled:hover:shadow-[0_10px_26px_rgb(247_191_27/50%)]`,
   secondary: `btn-secondary bg-brand text-on-brand font-semibold ${lift}`,
   outline:
-    "border border-line-2 text-navy bg-surface font-semibold hover:bg-pale",
+    "border border-line-2 text-navy bg-surface font-semibold hover:bg-pale data-[state=open]:bg-pale",
   ghost: "btn-ghost text-navy font-semibold hover:bg-pale",
   danger: "bg-danger-solid text-white font-semibold hover:brightness-90",
 };
@@ -104,7 +104,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-navy hover:bg-pale disabled:opacity-50 pointer-coarse:size-11",
+        "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-navy hover:bg-pale data-[state=open]:bg-pale disabled:opacity-50 pointer-coarse:size-11",
         className,
       )}
       {...rest}

@@ -18,7 +18,7 @@ import { Text } from "../common/validation.js";
 import { ENV, Env } from "../config/env.js";
 import { DB, Db } from "../database/db.js";
 import { apiClients, events, failures, settings } from "../database/schema.js";
-import { AI_KEY } from "../ai/ai.service.js";
+import { AI_KEY, AiService } from "../ai/ai.service.js";
 import { META_APP_KEY } from "../messaging/channels.service.js";
 import { MessagingService } from "../messaging/messaging.service.js";
 
@@ -31,7 +31,6 @@ class SettingDto {
 const pending = [
   ["email", "Email"],
   ["calendar", "Calendar"],
-  ["ai", "AI assistant"],
   ["accounting", "Accounting system"],
 ] as const;
 
@@ -44,6 +43,7 @@ export class SystemController {
     @Inject(ENV) private readonly env: Env,
     private readonly audit: AuditService,
     private readonly messaging: MessagingService,
+    private readonly ai: AiService,
   ) {}
 
   @Public()
@@ -105,6 +105,12 @@ export class SystemController {
         id: "instagram",
         name: "Instagram",
         ...(await this.messaging.status("instagram")),
+      },
+      {
+        id: "ai",
+        name: "AI assistant",
+        status: (await this.ai.status()).state === "working" ? "Connected" : "Not configured",
+        errors: 0,
       },
       ...pending.map(([id, name]) => ({
         id,
